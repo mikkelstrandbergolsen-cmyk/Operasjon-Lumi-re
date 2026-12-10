@@ -73,7 +73,7 @@ body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--f-ui);f
 @media(max-width:520px){.mn-seg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.hud{left:calc(max(16px,env(safe-area-inset-left,0px)) + 58px)!important}.chip.top .money{font-size:24px!important}}
 
-body.lobby>*:not(#start):not(#game):not(#game3d):not(script):not(style){visibility:hidden!important}#start{background:linear-gradient(90deg,rgba(5,7,11,.9) 0%,rgba(5,7,11,.72) 34%,rgba(5,7,11,.12) 70%,rgba(5,7,11,.35) 100%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important;overflow:auto}.lobby{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:32px;align-items:center;padding:clamp(24px,5vh,64px) clamp(20px,5vw,72px);box-sizing:border-box}.lb-left{display:flex;flex-direction:column;gap:28px;max-width:560px}.lb-logo{display:flex;flex-direction:column;line-height:.86}.lb-op{font:700 15px var(--f-ui);letter-spacing:.42em;text-transform:uppercase;color:#e9eef5;opacity:.75;margin-left:4px}.lb-lum{font-family:var(--f-display);font-weight:900;font-size:clamp(68px,11vw,148px);text-transform:uppercase;color:#fff;letter-spacing:-.01em;text-shadow:0 4px 30px rgba(0,0,0,.45)}.lb-tag{font:600 15px var(--f-ui);color:#ffd166;margin:10px 0 0 4px;letter-spacing:.04em}.lb-menu{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.lb-btn{position:relative;background:none;border:0;color:#e9eef5;font-family:var(--f-display);font-weight:800;font-size:clamp(26px,3.4vw,36px);text-transform:uppercase;letter-spacing:.02em;padding:6px 0 6px 0;cursor:pointer;transition:transform .15s,color .15s;text-align:left}.lb-btn::before{content:'';position:absolute;left:-22px;top:50%;width:12px;height:3px;background:#ffd166;transform:scaleX(0);transform-origin:left;transition:transform .15s}.lb-btn:hover,.lb-btn:focus-visible{color:#ffd166;transform:translateX(10px);outline:none}.lb-btn:hover::before,.lb-btn:focus-visible::before{transform:scaleX(1)}.lb-btn.pri{color:#ffd166;font-size:clamp(34px,4.6vw,52px)}.lb-keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 22px;font-size:15px;color:#c9d1dc;background:rgba(5,7,11,.55);padding:14px 16px;border-radius:8px}.lb-keys div{display:flex;gap:10px;align-items:baseline}.lb-keys kbd{min-width:54px}.lb-foot{margin:0;color:#aab4c2;font-size:15px;max-width:44ch;line-height:1.45}.lb-card{background:rgba(8,11,16,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}.lb-cap{font:700 12px var(--f-ui);letter-spacing:.18em;text-transform:uppercase;color:#8a96a8}.lb-card .charsel{gap:10px}.lb-card .charsel canvas{width:100%;height:auto;aspect-ratio:1}.lb-card .opt{padding:8px;border-radius:8px}@media(max-width:760px){#start{background:linear-gradient(180deg,rgba(5,7,11,.82) 0%,rgba(5,7,11,.55) 45%,rgba(5,7,11,.9) 100%)!important}.lobby{grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}.lb-left{gap:18px}.lb-right{order:2}.lb-foot{display:none}}
+body.lobby>*:not(#start):not(#game):not(#game3d):not(script):not(style){visibility:hidden!important}#start{background:linear-gradient(90deg,rgba(5,7,11,.9) 0%,rgba(5,7,11,.72) 34%,rgba(5,7,11,.12) 70%,rgba(5,7,11,.35) 100%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important;overflow:auto}.lobby{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:32px;align-items:center;padding:clamp(24px,5vh,64px) clamp(20px,5vw,72px);box-sizing:border-box}.lb-left{display:flex;flex-direction:column;gap:28px;max-width:560px}.lb-logo{display:flex;flex-direction:column;line-height:.86}.lb-op{font:700 15px var(--f-ui);letter-spacing:.42em;text-transform:uppercase;color:#e9eef5;opacity:.75;margin-left:4px}.lb-lum{font-family:var(--f-display);font-weight:900;font-size:clamp(68px,11vw,148px);text-transform:uppercase;color:#fff;letter-spacing:-.01em;text-shadow:0 4px 30px rgba(0,0,0,.45)}.lb-tag{font:600 15px var(--f-ui);color:#ffd166;margin:10px 0 0 4px;letter-spacing:.04em}.cloud-s{margin:6px 0 0;font-size:13px;color:#9aa4b2;line-height:1.4}.lb-cloud{margin:4px 0 14px 2px}.lb-menu{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.lb-btn{position:relative;background:none;border:0;color:#e9eef5;font-family:var(--f-display);font-weight:800;font-size:clamp(26px,3.4vw,36px);text-transform:uppercase;letter-spacing:.02em;padding:6px 0 6px 0;cursor:pointer;transition:transform .15s,color .15s;text-align:left}.lb-btn::before{content:'';position:absolute;left:-22px;top:50%;width:12px;height:3px;background:#ffd166;transform:scaleX(0);transform-origin:left;transition:transform .15s}.lb-btn:hover,.lb-btn:focus-visible{color:#ffd166;transform:translateX(10px);outline:none}.lb-btn:hover::before,.lb-btn:focus-visible::before{transform:scaleX(1)}.lb-btn.pri{color:#ffd166;font-size:clamp(34px,4.6vw,52px)}.lb-keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 22px;font-size:15px;color:#c9d1dc;background:rgba(5,7,11,.55);padding:14px 16px;border-radius:8px}.lb-keys div{display:flex;gap:10px;align-items:baseline}.lb-keys kbd{min-width:54px}.lb-foot{margin:0;color:#aab4c2;font-size:15px;max-width:44ch;line-height:1.45}.lb-card{background:rgba(8,11,16,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px}.lb-cap{font:700 12px var(--f-ui);letter-spacing:.18em;text-transform:uppercase;color:#8a96a8}.lb-card .charsel{gap:10px}.lb-card .charsel canvas{width:100%;height:auto;aspect-ratio:1}.lb-card .opt{padding:8px;border-radius:8px}@media(max-width:760px){#start{background:linear-gradient(180deg,rgba(5,7,11,.82) 0%,rgba(5,7,11,.55) 45%,rgba(5,7,11,.9) 100%)!important}.lobby{grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}.lb-left{gap:18px}.lb-right{order:2}.lb-foot{display:none}}
 
 #look .look-card{max-width:900px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:20px 22px}.look-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.look-head h2{margin:0}.look-body{display:grid;grid-template-columns:260px minmax(0,1fr);gap:22px}.look-pv canvas{width:240px;height:240px;border-radius:6px;border:1px solid var(--line);display:block}.lk-acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.lk-acts .btn{font-size:14px;padding:8px 12px}.lk-note{color:var(--muted);font-size:14px;margin:10px 0 0}.lk-row{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.lk-row.lk-off{opacity:.4}.lk-t{font:600 14px var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.lk-chips{display:flex;flex-wrap:wrap;gap:8px}.lk-chip{font:600 15px var(--f-ui);padding:8px 13px;min-height:40px;border-radius:3px;border:1px solid var(--line);background:var(--panel-2);color:var(--paper);cursor:pointer}.lk-chip[aria-pressed=true]{border-color:var(--gold);color:var(--gold-hi);box-shadow:inset 0 0 0 1px var(--gold)}.sw[aria-pressed=true]{outline:2px solid var(--gold-hi);outline-offset:2px}#b-look{margin-top:12px}@media(max-width:640px){.look-body{grid-template-columns:minmax(0,1fr)}.look-pv{display:flex;flex-direction:column;align-items:center}.look-pv canvas{width:180px;height:180px}.lk-row{grid-template-columns:minmax(0,1fr)}}
 
@@ -944,7 +944,9 @@ body.touch #ph-exit{bottom:auto;top:36px;right:36px}
         <button class="lb-btn" id="b-new" type="button" hidden>Nytt spill</button>
         <button class="lb-btn" id="b-look" type="button">Design agenten</button>
         <button class="lb-btn" id="lb-keys-b" type="button" aria-expanded="false">Kontroller</button>
+        <button class="lb-btn" id="b-cloud" type="button" hidden>Logg inn med Google</button>
       </nav>
+      <p class="cloud-s lb-cloud" id="lb-cloud" hidden></p>
       <div class="lb-keys" id="lb-keys" hidden>
         <div><kbd>W A S D</kbd><span>Gå og kjør</span></div>
         <div><kbd>Shift</kbd><span>Løp</span></div>
@@ -1258,6 +1260,9 @@ body.touch #ph-exit{bottom:auto;top:36px;right:36px}
       <button class="btn gold" id="mn-resume" type="button">Fortsett spillet</button>
       <button class="btn" id="mn-save" type="button">Lagre spillet</button>
       <button class="btn" id="mn-look" type="button">Endre utseende</button>
+      <button class="btn" id="mn-cloud" type="button" hidden>Logg inn med Google</button>
+      <button class="btn" id="mn-cloud-pull" type="button" hidden>Hent lagring fra skyen</button>
+      <p class="cloud-s" id="mn-cloud-s" hidden></p>
       <button class="btn" id="mn-ctrl" type="button">Vis kontroller</button>
       <div class="mn-set"><span>Kamera</span><div class="mn-seg" id="mn-cam" role="group" aria-label="Kamera"><button type="button" data-m="chase">Bak deg</button><button type="button" data-m="fp">Førsteperson</button><button type="button" data-m="top">Ovenfra</button><button type="button" data-m="2d">2D</button></div></div>
       <button class="btn ghost" id="mn-quit" type="button">Lagre og avslutt til hovedmenyen</button>
@@ -9726,6 +9731,98 @@ $('#b-look').addEventListener('click', openLook);
 $('#lb-keys-b').addEventListener('click', e => { const k = $('#lb-keys'); k.hidden = !k.hidden; e.currentTarget.setAttribute('aria-expanded', String(!k.hidden)); });
 $('#mn-look').addEventListener('click', openLook);
 renderCharsel();
+
+/* ================= SKYLAGRING (Google-innlogging, kun GitHub-versjonen) ================= */
+const CLOUD = { on: /github\.io$/.test(location.hostname) || /[?&]cloud=1/.test(location.search), ready: false, user: null, db: null, timer: 0, busy: false, pending: null };
+const CLOUD_CFG = {
+  apiKey: "AIzaSyAbMAZWU5msXLQXc49gR6IDahgR8nV4Ccs",
+  authDomain: "operasjon-lumiere.firebaseapp.com",
+  projectId: "operasjon-lumiere",
+  storageBucket: "operasjon-lumiere.firebasestorage.app",
+  messagingSenderId: "465038762994",
+  appId: "1:465038762994:web:8d3aed2b0d3da20080c16b"
+};
+const CLOUD_T = 'lumiere-local-t';
+function cloudLocalT(){ try { return +localStorage.getItem(CLOUD_T) || 0; } catch(e){ return 0; } }
+function cloudStatus(txt){
+  const name = CLOUD.user ? (CLOUD.user.displayName || CLOUD.user.email || 'Google') : '';
+  const label = !CLOUD.ready ? 'Logg inn med Google' : CLOUD.user ? 'Logg ut' : 'Logg inn med Google';
+  for (const id of ['b-cloud', 'mn-cloud']){ const b = document.getElementById(id); if (b){ b.hidden = !CLOUD.on; b.textContent = label; b.disabled = CLOUD.on && !CLOUD.ready && !CLOUD.failed; } }
+  const msg = txt || (CLOUD.failed ? 'Skylagring er utilgjengelig akkurat nå.' : CLOUD.user ? 'Lagres i skyen som ' + name : CLOUD.ready ? 'Logg inn for å lagre i skyen og spille på flere enheter.' : 'Kobler til skylagring…');
+  for (const id of ['lb-cloud', 'mn-cloud-s']){ const s = document.getElementById(id); if (s){ s.hidden = !CLOUD.on; s.textContent = msg; } }
+  const pull = document.getElementById('mn-cloud-pull'); if (pull) pull.hidden = !CLOUD.pending;
+}
+function cloudLoadScript(src){ return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+function cloudSnapshot(){ try { return { data: localStorage.getItem(SAVE_KEY) || '', av: localStorage.getItem('lumiere-av') || '', t: cloudLocalT() || Date.now() }; } catch(e){ return null; } }
+function cloudPush(){
+  if (!CLOUD.user || !CLOUD.db || CLOUD.busy) return;
+  const snap = cloudSnapshot(); if (!snap || !snap.data) return;
+  CLOUD.busy = true;
+  CLOUD.db.collection('saves').doc(CLOUD.user.uid).set(snap)
+    .then(() => { CLOUD.busy = false; cloudStatus(); })
+    .catch(e => { CLOUD.busy = false; console.warn('[sky] lagring feilet', e && e.code); cloudStatus('Kunne ikke lagre i skyen (' + (e && e.code || 'ukjent feil') + ').'); });
+}
+function cloudApply(doc, reload){
+  try {
+    localStorage.setItem(SAVE_KEY, doc.data);
+    if (doc.av) localStorage.setItem('lumiere-av', doc.av);
+    localStorage.setItem(CLOUD_T, String(doc.t || Date.now()));
+  } catch(e){ return; }
+  if (reload) location.reload();
+}
+function cloudSync(){
+  if (!CLOUD.user || !CLOUD.db) return;
+  cloudStatus('Henter skylagring…');
+  CLOUD.db.collection('saves').doc(CLOUD.user.uid).get().then(snap => {
+    const doc = snap.exists ? snap.data() : null, lt = cloudLocalT();
+    let hasLocal = false; try { hasLocal = !!localStorage.getItem(SAVE_KEY); } catch(e){}
+    if (doc && doc.data && (+doc.t || 0) > lt){
+      if (S.overlay === 'start'){ cloudApply(doc, true); return; }   // i lobbyen: last inn skylagringen med en gang
+      CLOUD.pending = doc; cloudStatus('Skyen har en nyere lagring. Hent den fra menyen.'); return;
+    }
+    if (hasLocal) cloudPush(); else cloudStatus();
+  }).catch(e => { console.warn('[sky] henting feilet', e && e.code); cloudStatus('Kunne ikke hente fra skyen (' + (e && e.code || 'ukjent feil') + ').'); });
+}
+function cloudSignIn(){
+  if (!CLOUD.ready) return;
+  const auth = firebase.auth();
+  if (CLOUD.user){ auth.signOut(); return; }
+  const prov = new firebase.auth.GoogleAuthProvider(); prov.setCustomParameters({ prompt: 'select_account' });
+  auth.signInWithPopup(prov).catch(e => {
+    const c = e && e.code || '';
+    if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment') auth.signInWithRedirect(prov);
+    else if (c !== 'auth/popup-closed-by-user' && c !== 'auth/cancelled-popup-request') cloudStatus('Innlogging feilet (' + c + ').');
+  });
+}
+function cloudInit(){
+  if (!CLOUD.on) return;
+  cloudStatus();
+  const base = 'https://cdn.jsdelivr.net/npm/firebase@10.12.2/';
+  cloudLoadScript(base + 'firebase-app-compat.js')
+    .then(() => Promise.all([cloudLoadScript(base + 'firebase-auth-compat.js'), cloudLoadScript(base + 'firebase-firestore-compat.js')]))
+    .then(() => {
+      firebase.initializeApp(CLOUD_CFG);
+      CLOUD.db = firebase.firestore(); CLOUD.ready = true;
+      firebase.auth().onAuthStateChanged(u => { CLOUD.user = u; CLOUD.pending = null; cloudStatus(); if (u) cloudSync(); });
+      firebase.auth().getRedirectResult().catch(e => cloudStatus('Innlogging feilet (' + (e && e.code) + ').'));
+    })
+    .catch(() => { CLOUD.failed = true; cloudStatus(); });
+}
+/* hver lokale lagring får et tidsstempel og lastes opp etter noen sekunder */
+{
+  const save0 = save;
+  save = function(){
+    const r = save0.apply(this, arguments);
+    try { localStorage.setItem(CLOUD_T, String(Date.now())); } catch(e){}
+    if (CLOUD.user){ clearTimeout(CLOUD.timer); CLOUD.timer = setTimeout(cloudPush, 4000); }
+    return r;
+  };
+  addEventListener('pagehide', () => { if (CLOUD.user && CLOUD.timer){ clearTimeout(CLOUD.timer); CLOUD.timer = 0; cloudPush(); } });
+}
+for (const id of ['b-cloud', 'mn-cloud']){ const b = document.getElementById(id); if (b) b.addEventListener('click', cloudSignIn); }
+{ const p = document.getElementById('mn-cloud-pull'); if (p) p.addEventListener('click', () => { if (CLOUD.pending) cloudApply(CLOUD.pending, true); }); }
+cloudInit();
+cloudStatus();
 
 /* ================= LØKKE ================= */
 let last = performance.now(), stockClock = 0;
