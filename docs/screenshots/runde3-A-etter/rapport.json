@@ -1,0 +1,342 @@
+{
+ "mac": {
+  "stats": {
+   "torvet": {
+    "pos": [
+     -37,
+     9
+    ],
+    "calls": 364,
+    "tris": 326138,
+    "geos": 481,
+    "tex": 118
+   },
+   "domkirken": {
+    "pos": [
+     -68,
+     41
+    ],
+    "calls": 387,
+    "tris": 359985,
+    "geos": 514,
+    "tex": 120
+   },
+   "posebyen": {
+    "pos": [
+     -111,
+     -229
+    ],
+    "calls": 453,
+    "tris": 298358,
+    "geos": 539,
+    "tex": 94
+   },
+   "markens": {
+    "pos": [
+     -469,
+     -149
+    ],
+    "calls": 746,
+    "tris": 373849,
+    "geos": 694,
+    "tex": 106
+   },
+   "fiskebrygga": {
+    "pos": [
+     -126,
+     535
+    ],
+    "calls": 251,
+    "tris": 349241,
+    "geos": 695,
+    "tex": 154
+   },
+   "kunstsilo": {
+    "pos": [
+     -49,
+     821
+    ],
+    "calls": 140,
+    "tris": 231590,
+    "geos": 663,
+    "tex": 103
+   },
+   "kilden": {
+    "pos": [
+     -63,
+     696
+    ],
+    "calls": 192,
+    "tris": 296015,
+    "geos": 687,
+    "tex": 122
+   },
+   "christiansholm": {
+    "pos": [
+     358,
+     200
+    ],
+    "calls": 93,
+    "tris": 249188,
+    "geos": 655,
+    "tex": 103
+   },
+   "odderoya": {
+    "pos": [
+     270,
+     1584
+    ],
+    "calls": 40,
+    "tris": 173962,
+    "geos": 655,
+    "tex": 103
+   },
+   "bystranda": {
+    "pos": [
+     605,
+     -5
+    ],
+    "calls": 236,
+    "tris": 309482,
+    "geos": 655,
+    "tex": 142
+   },
+   "kasino": {
+    "pos": [
+     -32,
+     430
+    ],
+    "calls": 634,
+    "tris": 348958,
+    "geos": 752,
+    "tex": 121
+   },
+   "natt-sentrum": {
+    "pos": [
+     -37,
+     9
+    ],
+    "calls": 393,
+    "tris": 373999,
+    "geos": 744,
+    "tex": 142
+   },
+   "natt-havn": {
+    "pos": [
+     -126,
+     535
+    ],
+    "calls": 243,
+    "tris": 350228,
+    "geos": 728,
+    "tex": 156
+   }
+  },
+  "errors": []
+ },
+ "mac-liten": {
+  "stats": {
+   "torvet": {
+    "pos": [
+     -37,
+     9
+    ],
+    "calls": 428,
+    "tris": 382030,
+    "geos": 515,
+    "tex": 160
+   },
+   "domkirken": {
+    "pos": [
+     -68,
+     41
+    ],
+    "calls": 512,
+    "tris": 457206,
+    "geos": 585,
+    "tex": 185
+   },
+   "posebyen": {
+    "pos": [
+     -111,
+     -229
+    ],
+    "calls": 473,
+    "tris": 296174,
+    "geos": 593,
+    "tex": 146
+   }
+  },
+  "errors": []
+ },
+ "iphone": {
+  "stats": {
+   "torvet": {
+    "pos": [
+     -37,
+     9
+    ],
+    "calls": 183,
+    "tris": 336085,
+    "geos": 380,
+    "tex": 126
+   },
+   "domkirken": {
+    "pos": [
+     -68,
+     41
+    ],
+    "calls": 184,
+    "tris": 397330,
+    "geos": 408,
+    "tex": 129
+   },
+   "posebyen": {
+    "pos": [
+     -111,
+     -229
+    ],
+    "calls": 259,
+    "tris": 284533,
+    "geos": 402,
+    "tex": 117
+   },
+   "markens": {
+    "pos": [
+     -469,
+     -149
+    ],
+    "calls": 338,
+    "tris": 343903,
+    "geos": 507,
+    "tex": 131
+   },
+   "fiskebrygga": {
+    "pos": [
+     -126,
+     535
+    ],
+    "calls": 222,
+    "tris": 312172,
+    "geos": 556,
+    "tex": 181
+   },
+   "kunstsilo": {
+    "pos": [
+     -49,
+     821
+    ],
+    "calls": 105,
+    "tris": 207540,
+    "geos": 549,
+    "tex": 122
+   },
+   "kilden": {
+    "pos": [
+     -63,
+     696
+    ],
+    "calls": 161,
+    "tris": 285130,
+    "geos": 573,
+    "tex": 132
+   },
+   "christiansholm": {
+    "pos": [
+     358,
+     200
+    ],
+    "calls": 64,
+    "tris": 222990,
+    "geos": 551,
+    "tex": 122
+   },
+   "odderoya": {
+    "pos": [
+     270,
+     1584
+    ],
+    "calls": 44,
+    "tris": 201403,
+    "geos": 551,
+    "tex": 122
+   },
+   "bystranda": {
+    "pos": [
+     605,
+     -5
+    ],
+    "calls": 152,
+    "tris": 312107,
+    "geos": 646,
+    "tex": 154
+   },
+   "kasino": {
+    "pos": [
+     -32,
+     430
+    ],
+    "calls": 365,
+    "tris": 270841,
+    "geos": 702,
+    "tex": 141
+   },
+   "natt-sentrum": {
+    "pos": [
+     -37,
+     9
+    ],
+    "calls": 198,
+    "tris": 309051,
+    "geos": 686,
+    "tex": 161
+   },
+   "natt-havn": {
+    "pos": [
+     -126,
+     535
+    ],
+    "calls": 216,
+    "tris": 338453,
+    "geos": 689,
+    "tex": 153
+   }
+  },
+  "errors": []
+ },
+ "iphone-stor": {
+  "stats": {
+   "torvet": {
+    "pos": [
+     -37,
+     9
+    ],
+    "calls": 226,
+    "tris": 381504,
+    "geos": 341,
+    "tex": 151
+   },
+   "domkirken": {
+    "pos": [
+     -68,
+     41
+    ],
+    "calls": 266,
+    "tris": 445098,
+    "geos": 404,
+    "tex": 167
+   },
+   "posebyen": {
+    "pos": [
+     -111,
+     -229
+    ],
+    "calls": 239,
+    "tris": 299955,
+    "geos": 403,
+    "tex": 129
+   }
+  },
+  "errors": []
+ }
+}

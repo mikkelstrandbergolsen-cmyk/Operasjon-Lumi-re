@@ -109,3 +109,14 @@ For hvert bygg:
 Til slutt i fasen:
 - `audit.py` (før: `docs/screenshots/runde3-A-for/`, etter: `runde3-A-etter/`);
 - egen spilling på Mac- og iPhone-størrelse.
+
+### Resultat fase A (runde 3)
+
+| Bygg | Commit | Fil | Tester |
+|---|---|---|---|
+| Kilden | `d403eaf` | `kilden.glb` 77 KB | csp `AV.ready = True`, playthrough 2/2 FERDIG (176 s, 105 s) |
+| Domkirken | `ddc3f6a` | `domkirken.glb` 115 KB, med kodemodellen som reserve | csp True, playthrough 2/2 FERDIG (103 s og én til) |
+| Fiskebrygga | `c09c3e9` | laget i kode (6 omriss, uteservering, bryggekant, broer) | csp True, playthrough FERDIG (52 s) |
+
+- `audit.py` før (`docs/screenshots/runde3-A-for/`) og etter (`runde3-A-etter/`): 0 feil i alle fire størrelser.
+- Tegnekall og trekanter med alle landemerkene: cirka 180–420 kall og 0,49–0,61 mill. trekanter, avhengig av utsikten. Ytelsen på iPhone er ikke målt på en ekte telefon (MÅ VERIFISERES av Mikkel).
