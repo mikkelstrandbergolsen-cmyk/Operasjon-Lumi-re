@@ -82,7 +82,13 @@ class Avatar {
     this.g.position.set(x, GROUND + 0.1 - this.y0 * this.s, z); this.g.rotation.y = a;
     this.set(speed > 3.2 ? 'run' : speed > 0.25 ? 'walk' : 'idle'); this.act.walk.timeScale = Math.max(0.6, Math.min(1.6, speed / 1.45)); this.act.run.timeScale = Math.max(0.7, Math.min(1.25, speed / 5.4)); }
   update(dt){ if (this.simple){ this.ph += dt * (this.sp || 0) * 3.2; const w = Math.min(1, (this.sp || 0) / 2) * 0.6, u = this.g.userData; u.lg[0].rotation.x = Math.sin(this.ph) * w; u.lg[1].rotation.x = -Math.sin(this.ph) * w; u.ar[0].rotation.x = -Math.sin(this.ph) * w; u.ar[1].rotation.x = Math.sin(this.ph) * w; return; } this.mixer.update(dt); }
-  dispose(){ scene.remove(this.g); }
+  dispose(){ if (this.g.parent) this.g.parent.remove(this.g); else scene.remove(this.g);
+    // frigi det som hører til akkurat denne figuren: beintekstur (lages av three.js per skjelett), klonede materialer og animasjoner.
+    // Geometri og teksturer deles med malen og skal ikke frigis.
+    if (this.simple || this.gone) return; this.gone = true;
+    if (this.mixer){ this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.root); }
+    const sk = new Set(); this.root.traverse(o => { if (o.isSkinnedMesh && o.skeleton) sk.add(o.skeleton); if (o.isMesh) o.material.dispose(); });
+    for (const k of sk){ if (k.dispose) k.dispose(); else if (k.boneTexture){ k.boneTexture.dispose(); k.boneTexture = null; } } }
 }
 
 /* ---------------- input ---------------- */

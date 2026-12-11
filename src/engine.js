@@ -117,7 +117,10 @@ function makeTextures(){
   // butikkfront (1 tekstur = 2 fag × 1 etasje)
   { const c = cnv(256, 128), g = c.getContext('2d'), e = cnv(256, 128), ge = e.getContext('2d'); ge.fillStyle = '#000'; ge.fillRect(0, 0, 256, 128);
     g.fillStyle = '#2b2d31'; g.fillRect(0, 0, 256, 128);
-    for (let fx = 0; fx < 2; fx++){ const x0 = fx * 128; g.fillStyle = '#d9d4ca'; g.fillRect(x0, 0, 8, 128); g.fillStyle = '#1d2a33'; g.fillRect(x0 + 12, 30, 112, 92); const gr = g.createLinearGradient(x0, 30, x0 + 120, 120); gr.addColorStop(0, 'rgba(190,215,230,.45)'); gr.addColorStop(1, 'rgba(255,255,255,.03)'); g.fillStyle = gr; g.fillRect(x0 + 12, 30, 112, 92); g.fillStyle = '#d9d4ca'; g.fillRect(x0 + 66, 30, 3, 92); g.fillStyle = '#3a3c41'; g.fillRect(x0 + 8, 6, 120, 20); ge.fillStyle = '#fff1d0'; ge.fillRect(x0 + 12, 30, 112, 92); }
+    for (let fx = 0; fx < 2; fx++){ const x0 = fx * 128; g.fillStyle = '#d9d4ca'; g.fillRect(x0, 0, 8, 128); g.fillStyle = '#1d2a33'; g.fillRect(x0 + 12, 30, 112, 92); const gr = g.createLinearGradient(x0, 30, x0 + 120, 120); gr.addColorStop(0, 'rgba(190,215,230,.45)'); gr.addColorStop(1, 'rgba(255,255,255,.03)'); g.fillStyle = gr; g.fillRect(x0 + 12, 30, 112, 92); g.fillStyle = '#d9d4ca'; g.fillRect(x0 + 66, 30, 3, 92); g.fillStyle = '#3a3c41'; g.fillRect(x0 + 8, 6, 120, 20); { const eg = ge.createLinearGradient(0, 30, 0, 122); eg.addColorStop(0, fx ? '#e9d3a8' : '#f1dcb4'); eg.addColorStop(1, fx ? '#7a5c38' : '#8a6a44'); ge.fillStyle = eg; ge.fillRect(x0 + 12, 30, 112, 92); /* opplyst butikk: varm gradient, taklys, hyller og varer, mørk sprosse */
+        ge.fillStyle = 'rgba(255,248,225,.9)'; for (let k = 0; k < 3; k++) ge.fillRect(x0 + 24 + k * 36, 34, 16, 3);
+        for (const y of [62, 86]){ ge.fillStyle = 'rgba(40,28,18,.55)'; ge.fillRect(x0 + 16, y, 104, 3); for (let k = 0; k < 9; k++){ ge.fillStyle = `rgba(${60 + (k * 37) % 90},${40 + (k * 53) % 60},${30 + (k * 29) % 50},.45)`; ge.fillRect(x0 + 18 + k * 11, y - 9 - (k % 3) * 2, 8, 9 + (k % 3) * 2); } }
+        ge.fillStyle = 'rgba(30,22,14,.5)'; ge.fillRect(x0 + 20 + fx * 50, 98, 34, 24); ge.fillStyle = '#000'; ge.fillRect(x0 + 66, 30, 3, 92); } }
     TX.shop = { map: tex(c), em: tex(e) }; }
   // takstein
   { const c = cnv(128, 128), g = c.getContext('2d'); g.fillStyle = '#9a9a9a'; g.fillRect(0, 0, 128, 128); for (let y = 0; y < 128; y += 12) for (let x = (y / 12) % 2 ? -8 : 0; x < 128; x += 16){ const v = 150 + R() * 60; g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.ellipse(x + 8, y + 8, 8, 7, 0, 0, Math.PI); g.fill(); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, y + 11, 16, 1); } TX.tile = tex(c); }
@@ -554,7 +557,7 @@ function setTime(h){
   scene.fog.color.copy(hor).convertSRGBToLinear().lerp(new THREE.Color(0, 0, 0), night * 0.3); scene.fog.near = 120 - night * 60; scene.fog.far = 1500 - night * 700;
   G.sunDir = dir; G.night = night;
   const em = night > 0.2 ? Math.min(1, (night - 0.2) * 2) : 0;
-  for (const k in W.bmats) if (W.bmats[k].emissiveMap){ W.bmats[k].emissive.setScalar(em * (k === 'shop' || k === 'sign' ? 1.0 : 0.85)); }
+  for (const k in W.bmats) if (W.bmats[k].emissiveMap){ W.bmats[k].emissive.setScalar(em * (k === 'sign' ? 1.0 : k === 'shop' ? 0.78 : 0.85)); }
   if (W.glow) W.glow.material.opacity = em; if (W.lampHead) W.lampHead.material.emissive.setScalar(em * 0.9);
   W.water.color.copy(lerpC('#2a5a72', '#0a1824', night)).convertSRGBToLinear();
   renderer.toneMappingExposure = 1.0 + night * 0.35;

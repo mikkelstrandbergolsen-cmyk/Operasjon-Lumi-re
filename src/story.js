@@ -65,7 +65,7 @@ let P = {};
 function places(){
   P = { torvet: poi('Torvet', -56, -6), dom: spotNear(-108, 6), werg: poi('Wergelandsparken', -84, -37), fisk: poi('Fiskebrygga', -111, 565), kino: poi('Kristiansand teater', -80, 363),
     kanal: poi('Kanalbyen', 53, 1039), silo: poi('Kunstsilo', 5, 888), kilden: poi('Kilden', 0, 772), fyr: poi('Odderøya Fyr', 311, 1641), batteri: poi('Hovedbatteriet', 522, 1496),
-    fort: poi('Christiansholm festning', 387, 230), otter: poi('Otterdalsparken', 196, 344), gjest: poi('Kristiansand gjestehavn', 317, 401), strand: spotNear(470, -40), tangen: poi('Tangen', 781, 31),
+    fort: poi('Christiansholm festning', 387, 230), otter: poi('Otterdalsparken', 196, 344), gjest: poi('Kristiansand gjestehavn', 317, 401), strand: spotNear(605, 25), tangen: poi('Tangen', 781, 31),
     stasjon: poi('Kristiansand stasjon', -507, 74), park: poi('Gravaneparken', 31, 428) };
 }
 const ING = { name: 'Ingrid Vik', k: 'f' }, ARNE = { name: 'Arne «Fiskeren» Tollefsen', k: 'm', look: { top: '#2f4a5c', bot: '#2a2a2a', hat: true, beard: true, height: 1.76 } };
@@ -223,7 +223,8 @@ const POKER = { on: false };
     const u = [...new Set(r)]; let st = -1; if (u.length === 5 && u[0] - u[4] === 4) st = u[0]; if (u.join() === '12,3,2,1,0') st = 3;
     const k = g.map(x => x[1]); if (st >= 0 && fl) return [8, st]; if (g[0][0] === 4) return [7, ...k]; if (g[0][0] === 3 && g[1][0] === 2) return [6, ...k]; if (fl) return [5, ...r]; if (st >= 0) return [4, st]; if (g[0][0] === 3) return [3, ...k]; if (g[0][0] === 2 && g[1][0] === 2) return [2, ...k]; if (g[0][0] === 2) return [1, ...k]; return [0, ...r]; }
   const cmp = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++){ const d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; };
-  function best(cs){ let b = null; for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++){ const h = cs.filter((_, k) => k !== i && k !== j); const r = rank5(h); if (!b || cmp(r, b) > 0) b = r; } return b; }
+  function best(cs){ if (cs.length <= 5) return rank5(cs); let b = null; // beste 5 av 6 eller 7 kort (på flopen er det bare 5)
+    const n = cs.length, out = n - 5; for (let i = 0; i < n; i++) for (let j = out === 2 ? i + 1 : n; j <= n; j++){ if (out === 2 && j === n) continue; const h = cs.filter((_, k) => k !== i && k !== j); const r = rank5(h); if (!b || cmp(r, b) > 0) b = r; } return b; }
   const HN = ['Høyeste kort', 'Ett par', 'To par', 'Tress', 'Straight', 'Flush', 'Hus', 'Fire like', 'Straight flush'];
   let me, op, pot, deck, hole, ohole, board, stage, onWin, onLose, hand, bet;
   const el = id => document.getElementById(id);

@@ -31,6 +31,7 @@ body.inlobby .hud,body.inlobby #ctl{display:none!important}
 #b-google{background:#fff;color:#1f1f1f;border-color:#fff} .ga:disabled{opacity:.55;cursor:default}
 #lb-cloud{margin:10px 0 0;color:#9aa6b2;font-size:13px;max-width:28em}
 body.editing #lobby{display:none}
+@media (max-width:700px){#lobby{background:linear-gradient(0deg,rgba(6,8,12,.94) 0%,rgba(6,8,12,.86) 48%,rgba(6,8,12,.25) 72%,rgba(6,8,12,0) 100%)}#lobby h2{color:#d3dae2}}
 #editor{position:fixed;z-index:31;right:max(4vw,env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:min(340px,92vw);background:rgba(10,12,16,.82);backdrop-filter:blur(8px);border-top:3px solid var(--acc);padding:18px 18px 16px;border-radius:3px;display:flex;flex-direction:column;gap:14px}
 #editor[hidden]{display:none}
 #editor h3{margin:0;font-size:22px;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
@@ -4446,7 +4447,10 @@ function makeTextures(){
   // butikkfront (1 tekstur = 2 fag × 1 etasje)
   { const c = cnv(256, 128), g = c.getContext('2d'), e = cnv(256, 128), ge = e.getContext('2d'); ge.fillStyle = '#000'; ge.fillRect(0, 0, 256, 128);
     g.fillStyle = '#2b2d31'; g.fillRect(0, 0, 256, 128);
-    for (let fx = 0; fx < 2; fx++){ const x0 = fx * 128; g.fillStyle = '#d9d4ca'; g.fillRect(x0, 0, 8, 128); g.fillStyle = '#1d2a33'; g.fillRect(x0 + 12, 30, 112, 92); const gr = g.createLinearGradient(x0, 30, x0 + 120, 120); gr.addColorStop(0, 'rgba(190,215,230,.45)'); gr.addColorStop(1, 'rgba(255,255,255,.03)'); g.fillStyle = gr; g.fillRect(x0 + 12, 30, 112, 92); g.fillStyle = '#d9d4ca'; g.fillRect(x0 + 66, 30, 3, 92); g.fillStyle = '#3a3c41'; g.fillRect(x0 + 8, 6, 120, 20); ge.fillStyle = '#fff1d0'; ge.fillRect(x0 + 12, 30, 112, 92); }
+    for (let fx = 0; fx < 2; fx++){ const x0 = fx * 128; g.fillStyle = '#d9d4ca'; g.fillRect(x0, 0, 8, 128); g.fillStyle = '#1d2a33'; g.fillRect(x0 + 12, 30, 112, 92); const gr = g.createLinearGradient(x0, 30, x0 + 120, 120); gr.addColorStop(0, 'rgba(190,215,230,.45)'); gr.addColorStop(1, 'rgba(255,255,255,.03)'); g.fillStyle = gr; g.fillRect(x0 + 12, 30, 112, 92); g.fillStyle = '#d9d4ca'; g.fillRect(x0 + 66, 30, 3, 92); g.fillStyle = '#3a3c41'; g.fillRect(x0 + 8, 6, 120, 20); { const eg = ge.createLinearGradient(0, 30, 0, 122); eg.addColorStop(0, fx ? '#e9d3a8' : '#f1dcb4'); eg.addColorStop(1, fx ? '#7a5c38' : '#8a6a44'); ge.fillStyle = eg; ge.fillRect(x0 + 12, 30, 112, 92); /* opplyst butikk: varm gradient, taklys, hyller og varer, mørk sprosse */
+        ge.fillStyle = 'rgba(255,248,225,.9)'; for (let k = 0; k < 3; k++) ge.fillRect(x0 + 24 + k * 36, 34, 16, 3);
+        for (const y of [62, 86]){ ge.fillStyle = 'rgba(40,28,18,.55)'; ge.fillRect(x0 + 16, y, 104, 3); for (let k = 0; k < 9; k++){ ge.fillStyle = `rgba(${60 + (k * 37) % 90},${40 + (k * 53) % 60},${30 + (k * 29) % 50},.45)`; ge.fillRect(x0 + 18 + k * 11, y - 9 - (k % 3) * 2, 8, 9 + (k % 3) * 2); } }
+        ge.fillStyle = 'rgba(30,22,14,.5)'; ge.fillRect(x0 + 20 + fx * 50, 98, 34, 24); ge.fillStyle = '#000'; ge.fillRect(x0 + 66, 30, 3, 92); } }
     TX.shop = { map: tex(c), em: tex(e) }; }
   // takstein
   { const c = cnv(128, 128), g = c.getContext('2d'); g.fillStyle = '#9a9a9a'; g.fillRect(0, 0, 128, 128); for (let y = 0; y < 128; y += 12) for (let x = (y / 12) % 2 ? -8 : 0; x < 128; x += 16){ const v = 150 + R() * 60; g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.ellipse(x + 8, y + 8, 8, 7, 0, 0, Math.PI); g.fill(); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, y + 11, 16, 1); } TX.tile = tex(c); }
@@ -4883,7 +4887,7 @@ function setTime(h){
   scene.fog.color.copy(hor).convertSRGBToLinear().lerp(new THREE.Color(0, 0, 0), night * 0.3); scene.fog.near = 120 - night * 60; scene.fog.far = 1500 - night * 700;
   G.sunDir = dir; G.night = night;
   const em = night > 0.2 ? Math.min(1, (night - 0.2) * 2) : 0;
-  for (const k in W.bmats) if (W.bmats[k].emissiveMap){ W.bmats[k].emissive.setScalar(em * (k === 'shop' || k === 'sign' ? 1.0 : 0.85)); }
+  for (const k in W.bmats) if (W.bmats[k].emissiveMap){ W.bmats[k].emissive.setScalar(em * (k === 'sign' ? 1.0 : k === 'shop' ? 0.78 : 0.85)); }
   if (W.glow) W.glow.material.opacity = em; if (W.lampHead) W.lampHead.material.emissive.setScalar(em * 0.9);
   W.water.color.copy(lerpC('#2a5a72', '#0a1824', night)).convertSRGBToLinear();
   renderer.toneMappingExposure = 1.0 + night * 0.35;
@@ -5091,7 +5095,13 @@ class Avatar {
     this.g.position.set(x, GROUND + 0.1 - this.y0 * this.s, z); this.g.rotation.y = a;
     this.set(speed > 3.2 ? 'run' : speed > 0.25 ? 'walk' : 'idle'); this.act.walk.timeScale = Math.max(0.6, Math.min(1.6, speed / 1.45)); this.act.run.timeScale = Math.max(0.7, Math.min(1.25, speed / 5.4)); }
   update(dt){ if (this.simple){ this.ph += dt * (this.sp || 0) * 3.2; const w = Math.min(1, (this.sp || 0) / 2) * 0.6, u = this.g.userData; u.lg[0].rotation.x = Math.sin(this.ph) * w; u.lg[1].rotation.x = -Math.sin(this.ph) * w; u.ar[0].rotation.x = -Math.sin(this.ph) * w; u.ar[1].rotation.x = Math.sin(this.ph) * w; return; } this.mixer.update(dt); }
-  dispose(){ scene.remove(this.g); }
+  dispose(){ if (this.g.parent) this.g.parent.remove(this.g); else scene.remove(this.g);
+    // frigi det som hører til akkurat denne figuren: beintekstur (lages av three.js per skjelett), klonede materialer og animasjoner.
+    // Geometri og teksturer deles med malen og skal ikke frigis.
+    if (this.simple || this.gone) return; this.gone = true;
+    if (this.mixer){ this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.root); }
+    const sk = new Set(); this.root.traverse(o => { if (o.isSkinnedMesh && o.skeleton) sk.add(o.skeleton); if (o.isMesh) o.material.dispose(); });
+    for (const k of sk){ if (k.dispose) k.dispose(); else if (k.boneTexture){ k.boneTexture.dispose(); k.boneTexture = null; } } }
 }
 
 /* ---------------- input ---------------- */
@@ -5519,7 +5529,7 @@ let P = {};
 function places(){
   P = { torvet: poi('Torvet', -56, -6), dom: spotNear(-108, 6), werg: poi('Wergelandsparken', -84, -37), fisk: poi('Fiskebrygga', -111, 565), kino: poi('Kristiansand teater', -80, 363),
     kanal: poi('Kanalbyen', 53, 1039), silo: poi('Kunstsilo', 5, 888), kilden: poi('Kilden', 0, 772), fyr: poi('Odderøya Fyr', 311, 1641), batteri: poi('Hovedbatteriet', 522, 1496),
-    fort: poi('Christiansholm festning', 387, 230), otter: poi('Otterdalsparken', 196, 344), gjest: poi('Kristiansand gjestehavn', 317, 401), strand: spotNear(470, -40), tangen: poi('Tangen', 781, 31),
+    fort: poi('Christiansholm festning', 387, 230), otter: poi('Otterdalsparken', 196, 344), gjest: poi('Kristiansand gjestehavn', 317, 401), strand: spotNear(605, 25), tangen: poi('Tangen', 781, 31),
     stasjon: poi('Kristiansand stasjon', -507, 74), park: poi('Gravaneparken', 31, 428) };
 }
 const ING = { name: 'Ingrid Vik', k: 'f' }, ARNE = { name: 'Arne «Fiskeren» Tollefsen', k: 'm', look: { top: '#2f4a5c', bot: '#2a2a2a', hat: true, beard: true, height: 1.76 } };
@@ -5677,7 +5687,8 @@ const POKER = { on: false };
     const u = [...new Set(r)]; let st = -1; if (u.length === 5 && u[0] - u[4] === 4) st = u[0]; if (u.join() === '12,3,2,1,0') st = 3;
     const k = g.map(x => x[1]); if (st >= 0 && fl) return [8, st]; if (g[0][0] === 4) return [7, ...k]; if (g[0][0] === 3 && g[1][0] === 2) return [6, ...k]; if (fl) return [5, ...r]; if (st >= 0) return [4, st]; if (g[0][0] === 3) return [3, ...k]; if (g[0][0] === 2 && g[1][0] === 2) return [2, ...k]; if (g[0][0] === 2) return [1, ...k]; return [0, ...r]; }
   const cmp = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++){ const d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; };
-  function best(cs){ let b = null; for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++){ const h = cs.filter((_, k) => k !== i && k !== j); const r = rank5(h); if (!b || cmp(r, b) > 0) b = r; } return b; }
+  function best(cs){ if (cs.length <= 5) return rank5(cs); let b = null; // beste 5 av 6 eller 7 kort (på flopen er det bare 5)
+    const n = cs.length, out = n - 5; for (let i = 0; i < n; i++) for (let j = out === 2 ? i + 1 : n; j <= n; j++){ if (out === 2 && j === n) continue; const h = cs.filter((_, k) => k !== i && k !== j); const r = rank5(h); if (!b || cmp(r, b) > 0) b = r; } return b; }
   const HN = ['Høyeste kort', 'Ett par', 'To par', 'Tress', 'Straight', 'Flush', 'Hus', 'Fire like', 'Straight flush'];
   let me, op, pot, deck, hole, ohole, board, stage, onWin, onLose, hand, bet;
   const el = id => document.getElementById(id);

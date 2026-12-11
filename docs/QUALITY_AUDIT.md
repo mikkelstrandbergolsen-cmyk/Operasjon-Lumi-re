@@ -25,6 +25,7 @@ Tall per sted: `docs/screenshots/before/rapport.json`.
 | F2 | Middels | Møtet på «Bystranda» (oppdrag 6) skjer ved en husvegg ca. 120 m fra stranda. | `P.strand = spotNear(470, -40)`, men strandflaten i OSM ligger ved x 558–664, z −9–71. | Flytt punktet til strandflaten. |
 | F3 | Middels | Butikkvinduene lyser helt hvitt og flatt om natta (se `mac-natt-havn.jpg`). | Lystesturen fyller hele glassflaten med én lys farge på full styrke. | Tegn et enkelt interiør (hyller, taklys, varm gradient) i lystesturen og senk styrken. |
 | F4 | Lav | Hovedmenyen på iPhone er tungt å lese: hvit tekst rett over en lys og travel by. | Ingen mørk bakgrunn bak tekstblokken på smale skjermer. | Mørk gradient bak menyen på smal skjerm. |
+| F6 | Høy | Pokerfinalen kunne krasje tilfeldig («reading '0'»), funnet da playthrough ble kjørt flere ganger. | `best()` fjernet alltid 2 kort. På flopen har motstanderen bare 5 kort, så den vurderte 3 kort, og tress ga krasj. Hendene på 6 kort ble også vurdert feil. | Velg alltid de beste 5 av 5, 6 eller 7 kort. Kontrollert mot full gjennomgang på 60 000 tilfeldige hender, 0 avvik. |
 | F5 | Lav | «Fortsett» starter alltid oppdraget på nytt hjemme, selv om posisjonen lagres. | `startGame` bruker `HOME.door` i stedet for `s.x/s.z`. | Beholdes. Det er en bevisst og trygg løsning, fordi et oppdrag ikke kan gjenopptas midt i et steg. Lagret posisjon brukes ikke. Endres ikke uten avtale, fordi det berører lagrede spill. |
 
 Ikke gjenskapt:
@@ -70,3 +71,14 @@ Ikke gjenskapt:
 5. Bygg, kjør `csp_check.py`, `playthrough.py` og `audit.py` (etter-bilder i `docs/screenshots/after/`), og commit og push.
 
 Fase 3 (terreng) starter med en undersøkelse av Kartverkets høydedata og et forslag til format. Kartformatet og `city.json` endres ikke før Mikkel har godkjent det.
+
+## Resultat fase 2
+
+Rettet: F1, F2, F3, F4 og F6. F5 er beholdt med vilje.
+
+- F1, lekkasjetest over ti runder:
+  - før: teksturer 205 → 451, og stigende;
+  - etter: teksturer 102 → 130 og stabile, geometri stabil på 677, JS-minnet 77 MB.
+- F6: playthrough kjørt åtte ganger, alle endte med FERDIG og ingen sidefeil. Én kjøring nådde testens tidsgrense på cirka 100 s uten feil.
+- `csp_check.py`: `AV.ready = True`.
+- `audit.py`: 0 konsollfeil i alle fire skjermstørrelser. Etter-bilder ligger i `docs/screenshots/after/`.
