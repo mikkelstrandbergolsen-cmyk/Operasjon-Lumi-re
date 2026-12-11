@@ -116,9 +116,20 @@ function buildCathedral(){
    men brukes fortsatt til kollisjon. Mangler eller feiler modellen, vises en enkel blokk i stedet. */
 const LM = { list: [
   // Kunstsilo: omriss fra OSM way 109879084. Det mangler i city.json fordi bygget har bygningsdeler, og legges derfor til her (bare i minnet).
-  { id: 'kunstsilo', h: 37.5, outline: [[-6.15, 864.04], [4.91, 916.96], [15.16, 914.85], [24.76, 912.87], [21.53, 897.4], [37.88, 894.02], [28.23, 847.89], [12.44, 851.14], [14.25, 859.82]] }
+  { id: 'kunstsilo', h: 37.5, push: true, outline: [[-6.15, 864.04], [4.91, 916.96], [15.16, 914.85], [24.76, 912.87], [21.53, 897.4], [37.88, 894.02], [28.23, 847.89], [12.44, 851.14], [14.25, 859.82]] },
+  // Christiansholm festning: omrisset (OSM way 172698773) finnes i city.json og brukes til kollisjon. Den ytre muren (way 172698770) får tynne kollisjonsbiter med åpning ved porten.
+  { id: 'christiansholm', h: 7.6, outline: [[401.26, 233.31], [401.67, 228.56], [400.91, 223.8], [398.79, 219.49], [395.74, 215.73], [391.74, 212.97], [387.22, 211.42], [382.46, 211.09], [377.52, 211.97], [375.94, 207.22], [370.53, 208.98], [373.41, 213.85], [369.65, 217.06], [366.89, 220.82], [365.25, 225.35], [364.83, 230.33], [365.72, 234.86], [367.65, 239.17], [370.83, 242.93], [374.7, 245.58], [379.17, 247.24], [384.04, 247.69], [388.8, 246.8], [393.15, 244.81], [396.79, 241.83], [399.61, 237.84]],
+    wall: { gate: [354, 225], pts: [[361.25, 208.85], [361.67, 216.32], [348.28, 230.45], [355.61, 251.66], [375.86, 255.72], [391.82, 277.64], [422.31, 270.66], [429.99, 249.38], [415.52, 244.97], [402.63, 226.72], [400.07, 220.4], [396.38, 215.3], [391.89, 212.56], [387.95, 211.0], [390.87, 199.1], [381.94, 201.86], [361.25, 208.85]] } }
 ], groups: {} };
-for (const l of LM.list) C.bld.push({ r: l.outline, h: l.h, t: 'civic', lm: l.id });
+function lmWallBits(l){ // tynne firkanter langs muren (0,9 m tykke), med 4,4 m åpning ved porten
+  const out = [], w = l.wall, g = w.gate, add = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0); if (L < 0.5) return; const nx = -(z1 - z0) / L * 0.45, nz = (x1 - x0) / L * 0.45; out.push([[x0 + nx, z0 + nz], [x1 + nx, z1 + nz], [x1 - nx, z1 - nz], [x0 - nx, z0 - nz]]); };
+  for (let i = 0; i < w.pts.length - 1; i++){ const [ax, az] = w.pts[i], [bx, bz] = w.pts[i + 1], L = Math.hypot(bx - ax, bz - az), t = Math.max(0, Math.min(1, ((g[0] - ax) * (bx - ax) + (g[1] - az) * (bz - az)) / (L * L)));
+    if (Math.hypot(ax + (bx - ax) * t - g[0], az + (bz - az) * t - g[1]) < 3){ const t0 = Math.max(0, t - 2.2 / L), t1 = Math.min(1, t + 2.2 / L); add(ax, az, ax + (bx - ax) * t0, az + (bz - az) * t0); add(ax + (bx - ax) * t1, az + (bz - az) * t1, bx, bz); }
+    else add(ax, az, bx, bz); }
+  return out; }
+// toalettbygg uten høyde i OSM fikk standardhøyden for 3 etasjer (10,8 m) i city.json. Rettet i tools/city.py; her rettes det i minnet til 1 etasje.
+for (const b of C.bld) if (b.t === 'toilets' && !b.L && b.h === 10.8) b.h = 4.4;
+for (const l of LM.list){ if (l.push) C.bld.push({ r: l.outline, h: l.h, t: 'civic', lm: l.id }); if (l.wall) for (const r of lmWallBits(l)) C.bld.push({ r, h: 1, t: 'wall', lm: l.id }); }
 function isLmPart(b){ if (b.lm) return true; let cx = 0, cz = 0; for (const q of b.r){ cx += q[0]; cz += q[1]; } cx /= b.r.length; cz /= b.r.length;
   return LM.list.some(l => pip(cx, cz, l.outline)); }
 function lmFallback(l){ const s = new THREE.Shape(l.outline.map(([x, z]) => new THREE.Vector2(x, -z)));

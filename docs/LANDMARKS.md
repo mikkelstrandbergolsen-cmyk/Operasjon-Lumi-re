@@ -25,3 +25,24 @@ Krever Blender (installert med `brew install --cask blender`). MCP-tillegget for
 | Ytelse | 60 FPS, verste bilde 17,7 ms (M4, høy grafikk) | målt |
 
 Merk: omrisset til hele bygget manglet i `city.json`, fordi `tools/city.py` dropper bygg som har bygningsdeler. Bare silodelen var med, og den var bare 10,8 m høy. Omrisset legges nå til i minnet fra `landmarks.js`. `city.json` er ikke endret.
+
+## Christiansholm festning
+
+| Hva | Verdi | Kilde |
+|---|---|---|
+| Omriss | rundt, diameter 36,8 m (sirkeltilpasning) | OSM way 172698773 (civic, 2 etasjer, stein, pyramideformet tegltak) |
+| Bredde | cirka 35 m | Mikkel. Stemmer med OSM. |
+| Høyde på yttervegg | 7,6 m | OSM-regel (2 etasjer × 3,2 + 1,2). MÅ VERIFISERES |
+| Indre tårn | 13,6 m (6 m over ytterveggen), diameter 14 m | Høyden fra Mikkel. Diameteren MÅ VERIFISERES |
+| Tak | tegl: slakt over ringen, kjegle på tårnet | OSM roof:material og roof:shape. Høyder og vinkler MÅ VERIFISERES |
+| Skyteskår | 16 i ytterveggen, 8 vinduer i tårnet | MÅ VERIFISERES |
+| Inngangsbygg | utstikker mot nordvest, 4,5 m | OSM-omriss. Høyden MÅ VERIFISERES |
+| Ytre mur | 0,9 m over bakken, åpning ved porten | OSM way 172698770 og gate-node. Høyden MÅ VERIFISERES |
+| Kanoner | 4 stykker | OSM-noder historic=cannon. Utformingen er generisk |
+| Farger | stein `#d3cdc1`, tegl `#8c4a34` | MÅ VERIFISERES |
+| Filstørrelse | 92 KB (`.glb`), 123 KB inne i HTML | målt |
+| Tegnetid | 11,4 ms per bilde ved festningen (M4, høy grafikk, med full GPU-synk), mot cirka 16 ms ved Torvet | målt |
+
+Kollisjon: festningens omriss fra `city.json`, pluss tynne murbiter langs den ytre muren. Den eneste gangveien i OSM som krysser muren går gjennom porten, og der er det åpning.
+
+Rettet samtidig: toalettbygg uten høyde i OSM fikk 10,8 m (tre etasjer) og så ut som boligblokker. Ett av dem står rett ved festningen. `tools/city.py` gir dem nå 1 etasje, og spillet retter de fem byggene i minnet til 4,4 m. `city.json` er ikke endret.

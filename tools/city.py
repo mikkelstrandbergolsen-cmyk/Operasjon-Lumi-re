@@ -165,7 +165,7 @@ def levels(t):
             except Exception: pass
     return None
 DEF_L = {'house': 2, 'detached': 2, 'semidetached_house': 2, 'terrace': 2, 'apartments': 4, 'residential': 3, 'office': 5, 'commercial': 4, 'retail': 3,
-         'hotel': 7, 'public': 3, 'school': 3, 'university': 4, 'garage': 1, 'garages': 1, 'shed': 1, 'warehouse': 2, 'industrial': 2, 'service': 1, 'kiosk': 1,
+         'hotel': 7, 'public': 3, 'school': 3, 'university': 4, 'garage': 1, 'garages': 1, 'shed': 1, 'warehouse': 2, 'industrial': 2, 'service': 1, 'kiosk': 1, 'toilets': 1,
          'church': 3, 'cathedral': 4, 'chapel': 2, 'civic': 3, 'government': 4, 'hospital': 5, 'boathouse': 1.5, 'roof': 1, 'carport': 1, 'hut': 1, 'cabin': 1.5,
          'construction': 1, 'train_station': 2, 'transportation': 2, 'parking': 3, 'silo': 10, 'storage_tank': 3, 'stadium': 3, 'sports_hall': 3}
 BLD = []
