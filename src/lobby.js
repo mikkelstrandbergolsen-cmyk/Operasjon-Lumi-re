@@ -41,8 +41,8 @@ function editInit(){
 function editFrame(dt){
   if (EDIT.drag === null) EDIT.a += dt * 0.15;
   const a = EDIT.face + EDIT.a, h = (PL.look.height || 1.78), R0 = 3.1;
-  camera.position.set(EDIT.x + Math.sin(a) * R0, GROUND + h * 0.62, EDIT.z + Math.cos(a) * R0);
-  camera.lookAt(EDIT.x, GROUND + h * 0.55, EDIT.z);
+  const ty = terrD(EDIT.x, EDIT.z); camera.position.set(EDIT.x + Math.sin(a) * R0, GROUND + ty + h * 0.62, EDIT.z + Math.cos(a) * R0);
+  camera.lookAt(EDIT.x, GROUND + ty + h * 0.55, EDIT.z);
   PL.av.place(EDIT.x, EDIT.z, EDIT.face, 0); PL.av.update(dt);
   sun.position.set(EDIT.x + G.sunDir.x * 300, G.sunDir.y * 300, EDIT.z + G.sunDir.z * 300); sun.target.position.set(EDIT.x, GROUND, EDIT.z);
 }

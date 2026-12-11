@@ -154,3 +154,16 @@ Til slutt i fasen:
 - Spilleren kan leie skøyter og gli: farten bygger seg opp og avtar sakte, og vantet spretter deg tilbake. Uten skøyter er isen glatt og du går sakte. Vantet stopper deg utenfor porten.
 - Testet med skript: leie, vant, fart og gliing.
 - Kjent rest: himmel og sollys følger fortsatt sommertidene. Det er ikke mørkt kl. 16 om vinteren ennå.
+
+### 1.5 Terreng (grenen `terreng`)
+- Høydedata: Kartverket DTM, hentet med `tools/terrain.py` til `data/terrain.png` (188 KB, høyde i cm i R·256+G) og `data/terrain.json`. Høydemodellen har 4 m ruter. Spillet bruker et trekantnett (TIN) med noder hver 8. meter.
+- Slik det virker:
+  - Alt bygges flatt som før, og shaderen løfter hvert punkt med `terrD(x, z)`. Dermed følger figurer, biler, skygger, lykter og trær bakken uten at spillogikken er endret.
+  - Hus står på laveste bakke langs veggene (`TERR.anchor`), og bruer går rett mellom endene (`TERR.comp`). Landemerkene flyttes som én blokk.
+  - Kameraet løftes med bakken under spilleren og holdes over terrenget.
+  - Bakkelagene deles langs terrengtrekantene: ruter helt inne i en flate blir firkanter (32 m der bakken er flat), og bare kantene klippes. Et usynlig bunnlag 2 m under skriver dybde, så bakketopper skjuler det som ligger bak.
+  - Inne i hjemmet og kasinoet er terrenget av.
+- Høyder: Odderøytoppen 91,8 m, Torvet 8,4 m. Nord i kartet stiger det mot cirka 18 m. Kartet slutter før selve Baneheia.
+- Test (`tests/geo_check.py`): Toppen er 91,79 m (krav ≥ 85). Bakke, vei, fortau og oppmerking: 243 922 trekanter er målt, 0 avviker over 0,3 m, og største avvik er 0,19 m. Bygg: 1828, 0 svever og 0 under bakken.
+- Kostnad: scenen har 678k trekanter, mot 442k før. Audit viser cirka 50 % flere trekanter tegnet per bilde. Eksempel iPhone Torvet: 594k mot 439k. Draw calls er omtrent uendret. Dette må prøves på ekte iPhone før grenen slås sammen.
+- Kreditering i spillet: «Høydedata © Kartverket».
