@@ -175,3 +175,99 @@ function buildLandmarks(){
       e => console.warn('[landemerke]', l.id, e));
   }
 }
+
+/* ====================== Fiskebrygga: modulhus i tre langs Gravane ======================
+   Trehus i gult, rødt og oker på begge sider av Gravane, med bryggekant i tre, broer, store vinduer og uteservering.
+   Husene fyller OSM-omrissene som rekker av smale saltakhus. Omrissene brukes fortsatt til kollisjon. */
+const FISK = { ctr: [[-57, 554], [-94, 606], [-127, 596], [-4, 605], [-86, 651], [-112, 635]], bld: [], at: [-55, 595],
+  names: ['Rekebua', 'Tante Torsk', 'Måkeskrik', 'Fiskern & Søn', 'Sjøsprøyt', 'Kaia 7', 'Gravane Grill', 'Østers & Lyst'] };
+for (const b of C.bld){ if (b.h >= 13 || b.lm) continue; let cx = 0, cz = 0; for (const q of b.r){ cx += q[0]; cz += q[1]; } cx /= b.r.length; cz /= b.r.length;
+  if (FISK.ctr.some(c => Math.hypot(c[0] - cx, c[1] - cz) < 5)){ b.lm = 'fiskebrygga'; FISK.bld.push(b); } }
+function fiskSigns(){ const c = cnv(1024, 256), g = c.getContext('2d');
+  FISK.names.forEach((n, k) => { const x = (k % 4) * 256, y = Math.floor(k / 4) * 64; g.fillStyle = ['#1f2a33', '#f3ead6', '#5a1f1a', '#16302a'][k % 4]; g.fillRect(x, y, 256, 64);
+    g.strokeStyle = k % 4 === 1 ? '#5a1f1a' : '#e8d9b0'; g.lineWidth = 3; g.strokeRect(x + 4, y + 4, 248, 56);
+    g.fillStyle = k % 4 === 1 ? '#3a2418' : '#f4ead2'; g.font = 'bold 30px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, x + 128, y + 33); });
+  return tex(c); }
+function buildFiskebrygga(){
+  if (!FISK.bld.length || !W.bmats) return;
+  const rr = rngSeed(1892), wood = new GB(), roof = new GB(), trim = new GB(), deck = new GB(), glass = new GB(), sign = new GB(), umb = new GB(), furn = new GB();
+  const PAINT = ['#d9a83a', '#a8382c', '#c68a3c', '#d9a83a', '#9c2f27', '#e3c98a', '#efe9dc'].map(lin), ROOFC = ['#4a3a33', '#3d3f44', '#7a3b2c'].map(lin), WHITEC = lin('#f2efe8');
+  const quad = (gb, A, B, Cc, D, n, uv, col) => { const i = [A, B, Cc, D].map((p, k) => gb.vert(p[0], p[1], p[2], n[0], n[1], n[2], uv[k][0], uv[k][1], col)); gb.quad(i[0], i[1], i[2], i[3]); };
+  const boxG = (gb, x0, x1, y0, y1, z0, z1, col, ax = [1, 0], bx = [0, 1], o = [0, 0]) => {   // boks i et lokalt (a, b)-system
+    const P = (a, y, bb) => [o[0] + ax[0] * a + bx[0] * bb, y, o[1] + ax[1] * a + bx[1] * bb];
+    const fs = [[[x1, z0], [x1, z1], [ax[0], ax[1]]], [[x0, z1], [x0, z0], [-ax[0], -ax[1]]], [[x0, z0], [x1, z0], [-bx[0], -bx[1]]], [[x1, z1], [x0, z1], [bx[0], bx[1]]]];
+    for (const [p, q, n] of fs) quad(gb, P(p[0], y0, p[1]), P(q[0], y0, q[1]), P(q[0], y1, q[1]), P(p[0], y1, p[1]), [n[0], 0, n[1]], [[0, 0], [1, 0], [1, 1], [0, 1]], col);
+    quad(gb, P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1), [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], col); };
+  const clip = (poly, ax, s0, s1) => { let out = poly; for (const [sg, s] of [[1, s0], [-1, s1]]){ const inp = out; out = [];
+      const f = p => sg * ((p[0] * ax[0] + p[1] * ax[1]) - s); for (let i = 0; i < inp.length; i++){ const a = inp[i], b = inp[(i + 1) % inp.length], fa = f(a), fb = f(b);
+        if (fa >= 0) out.push(a); if ((fa >= 0) !== (fb >= 0)){ const t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); } } } return out; };
+  const waterOut = (x, z, nx, nz) => { for (const d of [3, 7, 12]) if (!onLand(x + nx * d, z + nz * d)) return true; return false; };
+  let si = 0; const seats = [];
+  for (const b of FISK.bld){
+    // retning: kanten som gir minst omsluttende rektangel
+    let best = null; for (let i = 0; i < b.r.length; i++){ const p = b.r[i], q = b.r[(i + 1) % b.r.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 1) continue;
+      const a = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], bb = [-a[1], a[0]]; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
+      for (const r of b.r){ const u = r[0] * a[0] + r[1] * a[1], v = r[0] * bb[0] + r[1] * bb[1]; a0 = Math.min(a0, u); a1 = Math.max(a1, u); b0 = Math.min(b0, v); b1 = Math.max(b1, v); }
+      const area = (a1 - a0) * (b1 - b0); if (!best || area < best.area) best = { area, a, bb, a0, a1, b0, b1 }; }
+    let { a, bb, a0, a1 } = best; if (best.b1 - best.b0 > a1 - a0){ const t = a; a = bb; bb = [-t[0], -t[1]]; a0 = 1e9; a1 = -1e9; for (const r of b.r){ const u = r[0] * a[0] + r[1] * a[1]; a0 = Math.min(a0, u); a1 = Math.max(a1, u); } }
+    const n = Math.max(1, Math.round((a1 - a0) / (6.5 + rr() * 2))), w = (a1 - a0) / n;
+    for (let k = 0; k < n; k++){
+      const s0 = a0 + k * w, s1 = s0 + w, cp = clip(b.r, a, s0 + 0.05, s1 - 0.05); if (cp.length < 3) continue;
+      let t0 = 1e9, t1 = -1e9; for (const p of cp){ const v = p[0] * bb[0] + p[1] * bb[1]; t0 = Math.min(t0, v); t1 = Math.max(t1, v); } if (t1 - t0 < 3) continue;
+      const P = (u, y, v) => [a[0] * u + bb[0] * v, y, a[1] * u + bb[1] * v], G0 = GROUND, hw = (s1 - s0) / 2 - 0.05, uc = (s0 + s1) / 2;
+      const eave = G0 + 4.6 + Math.floor(rr() * 3) * 0.9, ridge = eave + hw * (0.75 + rr() * 0.35), col = PAINT[Math.floor(rr() * PAINT.length)], rc = ROOFC[Math.floor(rr() * ROOFC.length)];
+      const wall = (u0, v0, u1, v1, nx, nz, acc) => { const L = Math.hypot((u1 - u0), (v1 - v0)); quad(wood, P(u0, G0, v0), P(u1, G0, v1), P(u1, eave, v1), P(u0, eave, v0), [a[0] * nx + bb[0] * nz, 0, a[1] * nx + bb[1] * nz],
+        [[acc / 5.2, 0], [(acc + L) / 5.2, 0], [(acc + L) / 5.2, (eave - G0) / 5.8], [acc / 5.2, (eave - G0) / 5.8]], col); };
+      wall(s1 - 0.05, t0, s1 - 0.05, t1, 1, 0, 0); wall(s0 + 0.05, t1, s0 + 0.05, t0, -1, 0, 0);
+      for (const [v, sg] of [[t0, -1], [t1, 1]]){   // gavlvegger med trekant
+        const ul = sg > 0 ? uc + hw : uc - hw, ur = sg > 0 ? uc - hw : uc + hw, N = [bb[0] * sg, 0, bb[1] * sg];
+        quad(wood, P(ul, G0, v), P(ur, G0, v), P(ur, eave, v), P(ul, eave, v), N, [[0, 0], [2 * hw / 5.2, 0], [2 * hw / 5.2, (eave - G0) / 5.8], [0, (eave - G0) / 5.8]], col);
+        const i0 = wood.vert(...P(ul, eave, v), ...N, 0, (eave - G0) / 5.8, col), i1 = wood.vert(...P(ur, eave, v), ...N, 2 * hw / 5.2, (eave - G0) / 5.8, col), i2 = wood.vert(...P(uc, ridge, v), ...N, hw / 5.2, (ridge - G0) / 5.8, col); wood.tri(i0, i1, i2);
+        for (const s of [-1, 1]){ const ue = uc + s * (hw + 0.45); quad(trim, P(uc, ridge + 0.12, v + sg * 0.06), P(ue, eave - 0.3, v + sg * 0.06), P(ue, eave - 0.55, v + sg * 0.06), P(uc, ridge - 0.13, v + sg * 0.06), N, [[0, 0], [1, 0], [1, 1], [0, 1]], WHITEC); }   // vindskier
+        // mot vannet: store vinduer, skilt og uteservering
+        const cx = P(uc, 0, v), out = [bb[0] * sg, bb[1] * sg];
+        if (waterOut(cx[0], cx[2], out[0], out[1])){
+          const gw = hw * 1.45, e = sg * 0.06; quad(glass, P(uc - sg * gw / 2, G0 + 0.35, v + e), P(uc + sg * gw / 2, G0 + 0.35, v + e), P(uc + sg * gw / 2, G0 + 2.75, v + e), P(uc - sg * gw / 2, G0 + 2.75, v + e), N, [[0, 0], [1, 0], [1, 1], [0, 1]], WHITE);
+          if (si < FISK.names.length * 2 && rr() < 0.75){ const k = si++ % FISK.names.length, su = (k % 4) / 4, sv = 1 - (Math.floor(k / 4) + 1) / 4, sw = Math.min(hw * 1.6, 5.2), e2 = sg * 0.1;
+            quad(sign, P(uc - sg * sw / 2, G0 + 3.0, v + e2), P(uc + sg * sw / 2, G0 + 3.0, v + e2), P(uc + sg * sw / 2, G0 + 3.0 + sw / 4, v + e2), P(uc - sg * sw / 2, G0 + 3.0 + sw / 4, v + e2), N, [[su, sv], [su + 0.25, sv], [su + 0.25, sv + 0.25], [su, sv + 0.25]], WHITE); }
+          for (const du of [-hw * 0.45, hw * 0.45]){ const p = P(uc + du, 0, v + sg * 2.6); if (walkable(p[0], p[2], 0.8)) seats.push([p[0], p[2], rr()]); }
+        }
+      }
+      for (const s of [-1, 1]){   // takflater
+        const ue = uc + s * (hw + 0.45), ye = eave - 0.42 * (ridge - eave) / hw, va = t0 - 0.5, vb = t1 + 0.5, nn = new THREE.Vector3(...P(s * (ridge - eave), 0, 0)).setY(hw).normalize();
+        const sl = Math.hypot(hw + 0.45, ridge - ye); quad(roof, P(ue, ye, s > 0 ? va : vb), P(ue, ye, s > 0 ? vb : va), P(uc, ridge + 0.1, s > 0 ? vb : va), P(uc, ridge + 0.1, s > 0 ? va : vb), [nn.x, nn.y, nn.z],
+          [[0, 0], [(vb - va) / 2, 0], [(vb - va) / 2, sl / 2], [0, sl / 2]], rc); }
+      for (const [cu, cv] of [[s0 + 0.05, t0], [s1 - 0.05, t0], [s0 + 0.05, t1], [s1 - 0.05, t1]]) boxG(trim, cu - 0.09, cu + 0.09, G0, eave, cv - 0.09, cv + 0.09, WHITEC, a, bb);   // hjørnebord
+    }
+  }
+  // uteservering: bord, stoler og parasoll
+  const UMB = ['#f2efe8', '#a8382c', '#1f3a5a', '#2f5a3a'].map(lin), DARK = lin('#2a2622');
+  for (const [x, z, t] of seats){ const G0 = GROUND, uc = UMB[Math.floor(t * 4)];
+    boxG(furn, -0.45, 0.45, G0 + 0.72, G0 + 0.76, -0.45, 0.45, lin('#d8cfc0'), [1, 0], [0, 1], [x, z]); boxG(furn, -0.05, 0.05, G0, G0 + 0.72, -0.05, 0.05, DARK, [1, 0], [0, 1], [x, z]);
+    for (const [dx, dz] of [[0.8, 0], [-0.8, 0], [0, 0.8], [0, -0.8]]){ boxG(furn, -0.2, 0.2, G0 + 0.42, G0 + 0.46, -0.2, 0.2, DARK, [1, 0], [0, 1], [x + dx, z + dz]); boxG(furn, -0.03, 0.03, G0, G0 + 0.42, -0.03, 0.03, DARK, [1, 0], [0, 1], [x + dx, z + dz]); }
+    boxG(furn, -0.03, 0.03, G0 + 0.76, G0 + 2.3, -0.03, 0.03, DARK, [1, 0], [0, 1], [x, z]);
+    const top = umb.vert(x, G0 + 2.75, z, 0, 1, 0, 0.5, 1, uc), ring = []; for (let i = 0; i < 8; i++){ const an = i / 8 * Math.PI * 2; ring.push(umb.vert(x + Math.cos(an) * 1.35, G0 + 2.25, z + Math.sin(an) * 1.35, Math.cos(an) * 0.5, 0.86, Math.sin(an) * 0.5, i / 8, 0, uc)); }
+    for (let i = 0; i < 8; i++) umb.tri(ring[(i + 1) % 8], ring[i], top); }
+  // bryggekant i tre langs vannet rundt Fiskebrygga, og tregulv med rekkverk på gangbroene over Gravane
+  const ringsOf = o => (o.length && typeof o[0][0] === 'number') ? [o] : o.flatMap(x => Array.isArray(x) && x.length ? ringsOf(x) : []);
+  const near = (x, z) => Math.hypot(x - FISK.at[0], z - FISK.at[1]) < 70;
+  for (const ring of ringsOf(C.land)) for (let i = 0; i < ring.length; i++){
+    const p = ring[i], q = ring[(i + 1) % ring.length], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 2 || L > 80) continue; const mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2; if (!near(mx, mz)) continue;
+    let nx = (q[1] - p[1]) / L, nz = -(q[0] - p[0]) / L; if (onLand(mx + nx * 1.5, mz + nz * 1.5)){ nx = -nx; nz = -nz; } if (onLand(mx + nx * 1.5, mz + nz * 1.5)) continue;
+    const D = 2.4, y = GROUND - 0.08, A = [p[0], y, p[1]], B = [q[0], y, q[1]], Cc = [q[0] + nx * D, y, q[1] + nz * D], Dd = [p[0] + nx * D, y, p[1] + nz * D];
+    quad(deck, A, B, Cc, Dd, [0, 1, 0], [[0, 0], [L / 2, 0], [L / 2, D / 2], [0, D / 2]], WHITE);
+    quad(deck, Dd, Cc, [Cc[0], y - 0.25, Cc[2]], [Dd[0], y - 0.25, Dd[2]], [nx, 0, nz], [[0, 0], [L / 2, 0], [L / 2, 0.12], [0, 0.12]], WHITE);
+    for (let s = 0; s <= L; s += 3){ const x = p[0] + (q[0] - p[0]) * s / L + nx * (D - 0.2), z = p[1] + (q[1] - p[1]) * s / L + nz * (D - 0.2); boxG(furn, -0.12, 0.12, -1.5, y, -0.12, 0.12, lin('#3a2c22'), [1, 0], [0, 1], [x, z]); } }
+  for (const r of C.roads){ if (!r.b || !/footway|path|cycleway|pedestrian/.test(r.k)) continue; if (!r.p.some(p => Math.hypot(p[0] - FISK.at[0], p[1] - FISK.at[1]) < 160)) continue;
+    for (let i = 0; i < r.p.length - 1; i++){ const p = r.p[i], q = r.p[i + 1], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 0.5) continue; const nx = (q[1] - p[1]) / L, nz = -(q[0] - p[0]) / L, hw = r.w / 2 + 0.3, y = GROUND + 0.06;
+      quad(deck, [p[0] + nx * hw, y, p[1] + nz * hw], [p[0] - nx * hw, y, p[1] - nz * hw], [q[0] - nx * hw, y, q[1] - nz * hw], [q[0] + nx * hw, y, q[1] + nz * hw], [0, 1, 0], [[0, 0], [2 * hw / 2, 0], [2 * hw / 2, L / 2], [0, L / 2]], WHITE);
+      for (const s of [1, -1]){ const ox = nx * s * hw, oz = nz * s * hw, a2 = [p[0] + ox, q[0] + ox], b2 = [p[1] + oz, q[1] + oz];
+        for (const yy of [GROUND + 1.0, GROUND + 0.55]) quad(trim, [a2[0], yy, b2[0]], [a2[1], yy, b2[1]], [a2[1], yy + 0.08, b2[1]], [a2[0], yy + 0.08, b2[0]], [ox / hw, 0, oz / hw], [[0, 0], [1, 0], [1, 1], [0, 1]], WHITEC);
+        for (let t = 0; t <= L; t += 1.6){ const x = p[0] + (q[0] - p[0]) * t / L + ox, z = p[1] + (q[1] - p[1]) * t / L + oz; boxG(trim, -0.05, 0.05, GROUND, GROUND + 1.08, -0.05, 0.05, WHITEC, [1, 0], [0, 1], [x, z]); } } } }
+  const gm = new THREE.MeshLambertMaterial({ color: lin('#33424f'), emissive: 0x000000 }); gm.userData.glow = lin('#ffcf8a'); LM.night.push(gm);
+  const stx = fiskSigns(), sm = new THREE.MeshLambertMaterial({ map: stx, emissiveMap: stx, emissive: 0x000000 }); sm.userData.glow = lin('#ffffff'); LM.night.push(sm);
+  const grp = new THREE.Group(), add = (gb, m, sh = true) => { if (!gb.v) return; const me = new THREE.Mesh(gb.build(), m); me.castShadow = sh && G.gfx !== 'low'; me.receiveShadow = true; grp.add(me); };
+  add(wood, W.bmats.wood); add(roof, W.bmats.tile); add(trim, new THREE.MeshLambertMaterial({ vertexColors: true })); add(furn, new THREE.MeshLambertMaterial({ vertexColors: true }));
+  add(deck, new THREE.MeshLambertMaterial({ map: TX.deck, vertexColors: true }), false); add(glass, gm, false); add(sign, sm, false); add(umb, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+  LM.groups.fiskebrygga = grp; scene.add(grp); FISK.seats = seats.length;
+}

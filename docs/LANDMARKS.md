@@ -80,3 +80,17 @@ Kilder: [kilden.com – bygget og arkitekturen](https://kilden.com/en/bygget-og-
 | Farger | tegl laget i kode (grå, cirka `#6a6b67`–`#86877f`), stein `#b3afa5`, skifer `#474c53`, kobber `#5f9c82` | MÅ VERIFISERES |
 | Reserve | den gamle kodemodellen (`buildCathedral`) vises hvis `.glb`-fila ikke laster | |
 | Filstørrelse | cirka 116 KB (`.glb`) | målt |
+
+## Fiskebrygga (modulhus, runde 3)
+
+| Hva | Verdi | Kilde |
+|---|---|---|
+| Sted | begge sider av Gravane, kanalen mellom Kvadraturen og Odderøya. Bygget om på 1990-tallet | Wikipedia (en), «Fiskebrygga, Kristiansand» |
+| Hus | trehus i gammel stil, malt i gult, oker og rødt, med boliger, butikker og restauranter | Wikipedia (en), OPPDRAG_RUNDE3 |
+| Brygger og broer | trebrygger på begge sider av kanalen og broer over den | Wikipedia (en) |
+| Omriss | 6 OSM-bygg rundt bassenget. Hvert fylles med en rekke smale saltakhus på 6,5–8,5 m. Omrissene brukes fortsatt til kollisjon | `data/city.json`. Inndelingen i hus MÅ VERIFISERES |
+| Høyder | raft 4,6–6,4 m og takvinkel cirka 37–48° (OSM oppgir 7,6–10,8 m for byggene) | MÅ VERIFISERES |
+| Detaljer | store vinduer og uteservering (bord, stoler og parasoll) på sidene mot vannet, vindskier og hjørnebord, bryggekant på 2,4 m med påler, og gangbroer med tregulv og rekkverk | antall og plassering MÅ VERIFISERES |
+| Restaurantnavn | parodinavn: Rekebua, Tante Torsk, Måkeskrik, Fiskern & Søn, Sjøsprøyt, Kaia 7, Gravane Grill, Østers & Lyst | oppdiktet |
+| Farger | gul `#d9a83a`, rød `#a8382c`, oker `#c68a3c`, lys gul `#e3c98a`, hvit `#efe9dc`. Tak i brunt, grått og teglrødt | MÅ VERIFISERES |
+| Teknikk | lages i kode (`buildFiskebrygga` i `src/landmarks.js`) med spillets trefasade, så vinduene lyser om kvelden. Ingen `.glb` | |
