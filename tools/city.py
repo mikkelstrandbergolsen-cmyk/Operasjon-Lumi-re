@@ -295,6 +295,34 @@ def _ray(x, z, nx, nz, L=22.0):
         if g.contains(Point(x, z)): best = 0
     return best
 CARK = {'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'trunk', 'primary_link', 'secondary_link', 'tertiary_link', 'motorway_link', 'trunk_link'}
+# midtlinja flyttes mot midten mellom fasadene (én fast forskyvning per gate, maks ±2,5 m, myk overgang på 18 m inn mot kryss). Endepunkter som deles med andre veier står fast.
+from collections import Counter
+_ends = Counter((round(q[0]), round(q[1])) for r in ROADS for q in (r['p'][0], r['p'][-1]))
+SHIFT = {'veier': 0, 'maks': 0.0}
+for r in ROADS:
+    if r['k'] not in CARK or r['b']: continue
+    l = LineString(r['p']); L = l.length
+    if L < 16: continue
+    n = max(2, int(L / 6)); smp = []
+    for i in range(n + 1):
+        d = L * i / n; a = l.interpolate(max(0, d - 1)); b = l.interpolate(min(L, d + 1)); c = l.interpolate(d)
+        tx, tz = b.x - a.x, b.y - a.y; tl = math.hypot(tx, tz) or 1; nx, nz = -tz / tl, tx / tl
+        dl, dr = _ray(c.x, c.y, nx, nz), _ray(c.x, c.y, -nx, -nz)
+        smp.append((d, c.x, c.y, nx, nz, (dl - dr) / 2 if 0.5 < dl < 22 and 0.5 < dr < 22 else 0.0))
+    meas = sorted(o for *_, o in smp if o != 0.0)
+    if len(meas) < max(3, len(smp) * 0.4): continue
+    med = max(-2.5, min(2.5, meas[len(meas) // 2]))   # én fast forskyvning per gate (median), så gata blir rett
+    if abs(med) < 0.5: continue
+    sm = [med] * len(smp)
+    fix0 = _ends[(round(r['p'][0][0]), round(r['p'][0][1]))] > 1; fix1 = _ends[(round(r['p'][-1][0]), round(r['p'][-1][1]))] > 1
+    out, mx = [], 0.0
+    for (d, x, z, nx, nz, _), o in zip(smp, sm):
+        f = min(1.0, d / 18 if fix0 else 1.0, (L - d) / 18 if fix1 else 1.0); f = f * f * (3 - 2 * f); o = o * max(0.0, f); mx = max(mx, abs(o)); out.append((x + nx * o, z + nz * o))
+    if mx < 0.3: continue
+    if fix0: out[0] = tuple(r['p'][0])
+    if fix1: out[-1] = tuple(r['p'][-1])
+    r['p'] = [[r1(x), r1(z)] for x, z in LineString(out).simplify(0.25).coords]; SHIFT['veier'] += 1; SHIFT['maks'] = max(SHIFT['maks'], round(mx, 1))
+print('midtlinjer flyttet', SHIFT)
 for r in ROADS:
     if r['k'] not in CARK or r['b']: continue
     l = LineString(r['p']); n = max(2, int(l.length / 6)); dl, dr = [], []

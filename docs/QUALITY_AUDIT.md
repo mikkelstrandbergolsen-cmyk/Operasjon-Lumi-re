@@ -120,3 +120,20 @@ Til slutt i fasen:
 
 - `audit.py` før (`docs/screenshots/runde3-A-for/`) og etter (`runde3-A-etter/`): 0 feil i alle fire størrelser.
 - Tegnekall og trekanter med alle landemerkene: cirka 180–420 kall og 0,49–0,61 mill. trekanter, avhengig av utsikten. Ytelsen på iPhone er ikke målt på en ekte telefon (MÅ VERIFISERES av Mikkel).
+
+## Grafikkrunden, del 1 (feil)
+
+### 1.1 Busstopp
+- Før: bare 7 av 41 holdeplasser ble bygget, fordi stolpen ofte havnet i kjørebanen. Der `sd < 0` ble skuret bygget inn i veien.
+- Etter: 41 av 41 er bygget, og 33 har skur (de andre står ved for smalt fortau, under 2,2 m, eller nær hus).
+  - Skuret står alltid på fortauet og bort fra veien, med gul linje på kantsteinen.
+  - Alle hjørner er sjekket mot kjørebane og hus.
+- Test: `tests/geo_check.py` gir `feil: 0`.
+
+### 1.2 Fortau under hus
+- Før: 2,13 % av fortaupunktene (sampling hver 2. m) lå inne i hus.
+- Tiltak:
+  - `tools/city.py` flytter midtlinjen på 59 gater mot midten mellom fasadene. Forskyvningen er én fast verdi per gate (median, maks 2,5 m), med myk overgang over 18 m inn mot kryss. Endepunkter som deles med andre veier står fast. Bredder og fortau regnes på nytt etterpå.
+  - Fortauet tegnes i biter på 2 m, og biter inne i hus tegnes ikke (`walkStrip` i `engine.js`).
+- Etter: 0,14 % av de tegnede fortausbitene ligger inne i hus (målet var under 1 %).
+- Kjent rest: gående følger fortsatt midten av det beregnede fortauet. Ved de få stedene der fortauet er kuttet, kan de gå tett inntil en vegg.

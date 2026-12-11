@@ -154,6 +154,23 @@ function mat(map, opt = {}){ const o = Object.assign({ map }, opt); delete o.off
 /* bakkelag: tegnes etter bakken uten å skrive dybde, så de aldri flimrer mot hverandre */
 function groundLayer(mesh, layer){ mesh.renderOrder = 10 + layer; mesh.receiveShadow = true; return mesh; }
 /* bånd langs en linje (gater, fortau, brygger); off = sideforskyvning */
+/* fortau: bånd i biter på 2 m, og biter som havner inne i et hus tegnes ikke */
+let _bGrid = null;
+function bldAt(x, z){
+  if (!_bGrid){ _bGrid = new Map(); for (const b of C.bld){ if (b.pt) continue; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of b.r){ x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
+      for (let i = Math.floor(x0 / 24); i <= Math.floor(x1 / 24); i++) for (let j = Math.floor(z0 / 24); j <= Math.floor(z1 / 24); j++){ const k = i + ',' + j; if (!_bGrid.has(k)) _bGrid.set(k, []); _bGrid.get(k).push(b); } } }
+  const l = _bGrid.get(Math.floor(x / 24) + ',' + Math.floor(z / 24)); return !!l && l.some(b => pip(x, z, b.r)); }
+function walkStrip(gb, pts, w, y, off){
+  const smp = []; let acc = 0;
+  for (let i = 1; i < pts.length; i++){ const a = pts[i - 1], b = pts[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.01) continue; const n = Math.max(1, Math.ceil(L / 2));
+    for (let k = (smp.length ? 1 : 0); k <= n; k++){ const t = k / n; smp.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, acc + L * t]); } acc += L; }
+  if (smp.length < 2) return; const V = [];
+  for (let i = 0; i < smp.length; i++){ const a = smp[Math.max(0, i - 1)], b = smp[Math.min(smp.length - 1, i + 1)], tl = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / tl, nz = (b[0] - a[0]) / tl;
+    const cx = smp[i][0] + nx * off, cz = smp[i][1] + nz * off; V.push([cx, cz, nx, nz, smp[i][2]]); }
+  for (let i = 1; i < V.length; i++){ const p = V[i - 1], q = V[i]; if (bldAt((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)) continue; const h = w / 2;
+    const v0 = gb.vert(p[0] + p[2] * h, y, p[1] + p[3] * h, 0, 1, 0, 0, p[4] / 2, WHITE), v1 = gb.vert(p[0] - p[2] * h, y, p[1] - p[3] * h, 0, 1, 0, 1, p[4] / 2, WHITE),
+      v2 = gb.vert(q[0] - q[2] * h, y, q[1] - q[3] * h, 0, 1, 0, 1, q[4] / 2, WHITE), v3 = gb.vert(q[0] + q[2] * h, y, q[1] + q[3] * h, 0, 1, 0, 0, q[4] / 2, WHITE); gb.quad(v1, v0, v3, v2);
+    (W.walkPts || (W.walkPts = [])).push((p[0] + q[0]) / 2, (p[1] + q[1]) / 2); } }
 function ribbon(gb, pts, w, y, off, uvAcross, vLen, col){
   const n = pts.length; if (n < 2) return; let L = 0, prev = null;
   for (let i = 0; i < n; i++){
@@ -205,7 +222,7 @@ function buildRoads(){
     if (car){
       ribbon(asph, r.p, r.w, GROUND + 0.03, 0, 1, 6, WHITE);
       if (r.k !== 'service' && !r.b){ const sl = r.sl || (r.w >= 9 ? 3.4 : 2.6), sr = r.sr || sl;
-        ribbon(walk, r.p, sl + 0.4, GROUND + 0.03, r.w / 2 + sl / 2 - 0.2, 2, 2, WHITE); ribbon(walk, r.p, sr + 0.4, GROUND + 0.03, -(r.w / 2 + sr / 2 - 0.2), 2, 2, WHITE);
+        walkStrip(walk, r.p, sl + 0.4, GROUND + 0.03, r.w / 2 + sl / 2 - 0.2); walkStrip(walk, r.p, sr + 0.4, GROUND + 0.03, -(r.w / 2 + sr / 2 - 0.2));
         ribbon(curb, r.p, 0.28, GROUND + 0.03, r.w / 2, 1, 1, WHITE); ribbon(curb, r.p, 0.28, GROUND + 0.03, -r.w / 2, 1, 1, WHITE);
         W.lanes.push({ p: r.p, off: r.w / 2 + sl / 2, w: Math.max(1, sl - 0.6) }, { p: r.p, off: -(r.w / 2 + sr / 2), w: Math.max(1, sr - 0.6) }); }
       for (const e of [r.p[0], r.p[r.p.length - 1]]){ const key = Math.round(e[0]) + ',' + Math.round(e[1]); const j = JN.get(key) || { x: e[0], z: e[1], n: 0, w: 0, s: 0 }; j.n++; j.w = Math.max(j.w, r.w); if (r.k !== 'service' && !r.b) j.s = Math.max(j.s, Math.max(r.sl || 2.6, r.sr || 2.6)); JN.set(key, j); }
