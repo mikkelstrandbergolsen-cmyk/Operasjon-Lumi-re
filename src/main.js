@@ -7,7 +7,7 @@ async function boot(){
   await loading('Starter grafikk…', 0.05); initRenderer();
   await loading('Bygger kysten, kaiene og gatene…', 0.15); makeTextures(); buildSky(); buildGround(); buildRoads();
   await loading('Reiser ' + C.bld.length + ' bygg i ekte størrelse…', 0.35); buildBuildings(); buildLandmarks(); buildMarkings();
-  await loading('Planter trær og legger kart…', 0.55); buildMasks(); try { buildFiskebrygga(); } catch (e){ console.warn('[fiskebrygga]', e); } try { buildFountains(); } catch (e){ console.warn('[fontener]', e); } buildTrees(); setTime(G.hour);
+  await loading('Planter trær og legger kart…', 0.55); buildMasks(); try { buildFiskebrygga(); } catch (e){ console.warn('[fiskebrygga]', e); } try { buildFountains(); } catch (e){ console.warn('[fontener]', e); } buildTrees(); try { buildSeason(); } catch (e){ console.warn('[årstid]', e); } setTime(G.hour);
   await loading('Lager kart og ruter…', 0.65); prepLanes(); buildPathGrid(); UI.buildMap(); UI.mapInit && UI.mapInit(); places(); pickHome(); pickCasino();
   await loading('Vekker innbyggerne (motion capture)…', 0.8); try { await avLoad(); } catch (e) { console.warn('[avatar]', e); }
   lookLoad(); PL.av = new Avatar(PL.k, PL.look); if (!AV.ready) console.warn('[avatar] bruker enkle figurer');
@@ -42,7 +42,7 @@ function loop(t){
     renderer.render(scene, camera); return;
   }
   if (!G.paused){
-    playerUpdate(dt); npcUpdate(dt); carsUpdate(dt); busUpdate(dt); storyUpdate(dt); signalsUpdate(G.t); fountainsUpdate(dt);
+    playerUpdate(dt); npcUpdate(dt); carsUpdate(dt); busUpdate(dt); storyUpdate(dt); signalsUpdate(G.t); fountainsUpdate(dt); seasonUpdate(dt);
     groupsUpdate(dt); npcTalkCheck();
     if (G.inside) homeUpdate(dt);
     else if (casinoDoorCheck()) {}
@@ -66,6 +66,7 @@ addEventListener('DOMContentLoaded', () => {
   $('b-restart').onclick = () => { UI.togglePause(false); startMission(STORY.idx, true); };
   $('b-lobby').onclick = () => { UI.togglePause(false); storySave(); lobby(true); };
   for (const b of document.querySelectorAll('[data-cam]')) b.onclick = () => { G.mode = b.dataset.cam; try { localStorage.setItem('lk-cam', G.mode); } catch (e) {} UI.sync(); };
+  for (const b of document.querySelectorAll('[data-season]')) b.onclick = () => { try { localStorage.setItem('lk-season', b.dataset.season); } catch (e) {} location.reload(); };
   for (const b of document.querySelectorAll('[data-gfx]')) b.onclick = () => { try { localStorage.setItem('lk-gfx', b.dataset.gfx); } catch (e) {} location.reload(); };
   boot();
 });

@@ -346,5 +346,5 @@ const UI = { dlg: null };
     // markør for målet
     const mk = el('marker'); if (t){ const v = new THREE.Vector3(t.x, GROUND + (t.av ? 2.6 : 2.2), t.z).project(camera); const on = v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1; mk.style.display = on ? 'block' : 'none'; if (on) mk.style.transform = `translate(${(v.x + 1) / 2 * innerWidth}px,${(1 - v.y) / 2 * innerHeight}px) translate(-50%,-100%)`; } else mk.style.display = 'none';
   };
-  UI.sync = () => { for (const b of document.querySelectorAll('[data-cam]')) b.classList.toggle('on', b.dataset.cam === G.mode); for (const b of document.querySelectorAll('[data-gfx]')) b.classList.toggle('on', b.dataset.gfx === G.gfx); };
+  UI.sync = () => { for (const b of document.querySelectorAll('[data-cam]')) b.classList.toggle('on', b.dataset.cam === G.mode); for (const b of document.querySelectorAll('[data-gfx]')) b.classList.toggle('on', b.dataset.gfx === G.gfx); for (const b of document.querySelectorAll('[data-season]')) b.classList.toggle('on', b.dataset.season === SEASON.mode); };
 })();

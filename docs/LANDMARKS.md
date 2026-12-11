@@ -105,3 +105,13 @@ Kilder: [kilden.com – bygget og arkitekturen](https://kilden.com/en/bygget-og-
 | Andre | to små fontener med én stråle | OSM. Utformingen MÅ VERIFISERES |
 | Lyd | plasking (filtrert støy) som blir sterkere nær fontenene | |
 | Wergeland-statuen | bronse på granittsokkel, Gustav Vigeland, 1908. Fontenen i parken ble flyttet for den | GRAFIKK_RUNDE.md. Plassering i parken og positur MÅ VERIFISERES |
+
+## Skøytebanen «Kompis» på Torvet (grafikkrunden 1.4, bare om vinteren)
+
+| Hva | Verdi | Kilde |
+|---|---|---|
+| Navn og sted | kunstisbanen «Kompis» på Øvre torv | visitnorway.no («Isbane på Torvet i Kristiansand») |
+| Størrelse | 44 × 22,5 m | visitnorway.no (eldre oppføring) |
+| Plassering i spillet | midt på Torvet, sentrum (-42, -14), langs plassens lengderetning | MÅ VERIFISERES |
+| Lysmaster | fire, lyser fra 15 til 22 | GRAFIKK_RUNDE.md. Høyde og antall MÅ VERIFISERES |
+| Skøyteutleie | «Glid & Grei» (parodinavn), 50 kr | oppdiktet |

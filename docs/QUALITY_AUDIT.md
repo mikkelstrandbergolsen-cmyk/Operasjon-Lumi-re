@@ -137,3 +137,20 @@ Til slutt i fasen:
   - Fortauet tegnes i biter på 2 m, og biter inne i hus tegnes ikke (`walkStrip` i `engine.js`).
 - Etter: 0,14 % av de tegnede fortausbitene ligger inne i hus (målet var under 1 %).
 - Kjent rest: gående følger fortsatt midten av det beregnede fortauet. Ved de få stedene der fortauet er kuttet, kan de gå tett inntil en vegg.
+
+### 1.3 Fontener (ferdig)
+- Seks fontener fra OSM (`amenity=fountain`) blir nå eksportert av `tools/city.py` som poi med `k: 'fountain'`. Spillet leser dem derfra.
+- Den mørke «pytten» på Torvet var fontenebassenget, som ble tegnet som sjøvann. Nå er det en kumme i granitt med vannflate, søyle, to skåler og vannstråler (partikler). Nupen-fontenene er forenklede krukker. Plasking lyder nær fontenene.
+- Wergeland-statuen står på sokkel i Wergelandsparken.
+- Strålene vises bare innenfor 140 m fra kameraet. Lav grafikk har maks 500 dråper per fontene.
+
+### 1.4 Skøytebane og vinter (ferdig)
+- Ny innstilling Årstid (Sommer/Vinter) i menyen, lagret i `lk-season` (ikke i lagringen). Sommer er standard, og da er ingenting endret.
+- Vinter gir:
+  - isbanen «Kompis» (44 × 22,5 m) med vant, port og fire lysmaster (15–22);
+  - skøyteutleie (50 kr) og seks skøyteløpere (tre på lav grafikk);
+  - snø på tak, bakke og trær, snøfall rundt kameraet;
+  - julelys over Markens og pust som damp.
+- Spilleren kan leie skøyter og gli: farten bygger seg opp og avtar sakte, og vantet spretter deg tilbake. Uten skøyter er isen glatt og du går sakte. Vantet stopper deg utenfor porten.
+- Testet med skript: leie, vant, fart og gliing.
+- Kjent rest: himmel og sollys følger fortsatt sommertidene. Det er ikke mørkt kl. 16 om vinteren ennå.

@@ -26,6 +26,6 @@ s += '\n<script>const AV3_DATA = ' + json.dumps(av) + ';</script>'
 lm = {f[:-4]: base64.b64encode(open(p('assets', 'landmarks', f), 'rb').read()).decode() for f in sorted(os.listdir(p('assets', 'landmarks'))) if f.endswith('.glb')}
 s += '\n<script>const LM_DATA = ' + json.dumps(lm) + ';</script>'
 s += '\n<script>const CITY = ' + open(p('data/city.json')).read() + ';</script>'
-for f in ['engine.js', 'landmarks.js', 'actors.js', 'life.js', 'story.js', 'home.js', 'casino.js', 'drive.js', 'audio.js', 'lobby.js', 'main.js']: s += '\n<script>\n' + open(p('src', f)).read() + '\n</script>'
+for f in ['engine.js', 'landmarks.js', 'actors.js', 'life.js', 'story.js', 'home.js', 'casino.js', 'drive.js', 'audio.js', 'season.js', 'lobby.js', 'main.js']: s += '\n<script>\n' + open(p('src', f)).read() + '\n</script>'
 h = open(p('src/page.html')).read().replace('<!--SCRIPTS-->', s)
 open(p(out), 'w').write(h); print(out, len(h))

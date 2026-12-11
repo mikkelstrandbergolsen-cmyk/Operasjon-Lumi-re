@@ -569,7 +569,7 @@ function buildTrees(){
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
   pos.forEach((p, i) => { const s = p[2]; M.compose(new THREE.Vector3(p[0], GROUND, p[1]), Q.setFromAxisAngle(Y, R() * 6.28), new THREE.Vector3(s, s, s)); tm.setMatrixAt(i, M); cm.setMatrixAt(i, M);
     col.copy(lin(['#4f7a35', '#5d8a3c', '#41692e', '#6b8f3e', '#557d33'][Math.floor(R() * 5)])); cm.setColorAt(i, col); });
-  tm.castShadow = cm.castShadow = G.gfx === 'high'; scene.add(tm, cm);
+  tm.castShadow = cm.castShadow = G.gfx === 'high'; scene.add(tm, cm); W.treeMesh = { tm, cm };
 }
 
 /* ---------------- himmel og lys etter klokkeslett ---------------- */
