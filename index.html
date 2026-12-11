@@ -4635,10 +4635,32 @@ function buildMarkings(){
   }
   W.lampM = lampM; W.offM = offM;
   // busstopp: skilt og leskur
-  for (const st of C.stops){ const nr = nearestRoad(st.x, st.z); if (!nr || nr.d > 14) continue; const sd = Math.sign((st.x - nr.px) * nr.uz - (st.z - nr.pz) * nr.ux) || 1, so = nr.r.w / 2 + 1.0; let sx = nr.px + nr.uz * so * sd, sz = nr.pz - nr.ux * so * sd; if (insideBldSafe(sx, sz) || onCarriage(sx, sz, 0.3)) continue; st.x = sx; st.z = sz; const g = new THREE.Group(); g.position.set(sx, GROUND + 0.03, sz); g.rotation.y = Math.atan2(nr.ux, nr.uz);
-    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.6, 6).translate(0, 1.3, 0), poleM)); const sg = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.04).translate(0, 2.5, 0), new THREE.MeshLambertMaterial({ color: lin('#2f7d4a') })); g.add(sg);
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.1, 1.4).translate(1.6, 2.4, -0.7), new THREE.MeshLambertMaterial({ color: lin('#30343a') })); g.add(roof);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.2, 0.05).translate(1.6, 1.2, -1.35), new THREE.MeshPhongMaterial({ color: 0x9fc4d8, transparent: true, opacity: 0.35 })); g.add(back); scene.add(g); }
+  /* holdeplasser: stolpe på fortauet, skur bare der fortauet er bredt nok, alltid bort fra kjørebanen */
+  const shM = new THREE.MeshLambertMaterial({ color: lin('#30343a') }), glM = new THREE.MeshPhongMaterial({ color: 0x9fc4d8, transparent: true, opacity: 0.35 }), ylM = new THREE.MeshLambertMaterial({ color: lin('#e8c21c') }), sgM = new THREE.MeshLambertMaterial({ color: lin('#2f7d4a') });
+  W.stopParts = [];
+  for (const st of C.stops){ const nr = nearestRoad(st.x, st.z); if (!nr || nr.d > 14) continue;
+    const sd = Math.sign((st.x - nr.px) * nr.uz - (st.z - nr.pz) * nr.ux) || 1, ox = nr.uz * sd, oz = -nr.ux * sd;   // (ox, oz) peker ut fra veien
+    const rw = nr.r.w / 2, sw = (sd < 0 ? nr.r.sl : nr.r.sr) || nr.r.sl || (nr.r.w >= 9 ? 3.4 : 2.6);
+    let so = 0, sx = 0, sz = 0, found = false;   // første ledige plass på fortauet, litt fram eller tilbake langs veien om nødvendig
+    for (const along of [0, 4, -4, 8, -8]) { for (const k of [0.8, 1.1, 1.5]){ if (k > sw - 0.4 && k !== 0.8) break; so = rw + k; sx = nr.px + ox * so + nr.ux * along; sz = nr.pz + oz * so + nr.uz * along;
+      if (!insideBldSafe(sx, sz) && !onCarriage(sx, sz, 0.15)){ found = true; break; } } if (found) break; }
+    if (!found) continue; st.x = sx; st.z = sz;
+    const g = new THREE.Group(); g.position.set(sx, GROUND + 0.03, sz); g.rotation.y = Math.atan2(ox, oz);   // lokal +z ut fra veien, lokal +x langs veien
+    const L2W = (lx, lz) => [sx + oz * lx + ox * lz, sz - ox * lx + oz * lz];
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.6, 6).translate(0, 1.3, 0), poleM)); g.add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.04).translate(0, 2.5, 0), sgM));
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(12, 0.02, 0.12).translate(0, 0.01, -(so - rw) + 0.08), ylM));   // gul linje på kantsteinen
+    const z1 = sw - 0.15 - (so - rw), d = 1.3, z0 = z1 - d; let parts = [[0, 0]];
+    if (sw >= 2.2 && z0 > -0.2){
+      const ok = x0 => [[x0, z0], [x0 + 3.4, z0], [x0, z1], [x0 + 3.4, z1]].every(([lx, lz]) => { const w = L2W(lx, lz); return !onCarriage(w[0], w[1], 0.1) && !insideBldSafe(w[0], w[1]); });
+      const x0 = ok(0.5) ? 0.5 : ok(-3.9) ? -3.9 : null;
+      if (x0 !== null){ const xc = x0 + 1.7, zc = (z0 + z1) / 2;
+        g.add(new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.1, d + 0.2).translate(xc, 2.4, zc), shM));
+        g.add(new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.2, 0.05).translate(xc, 1.2, z1), glM));
+        g.add(new THREE.Mesh(new THREE.BoxGeometry(0.05, 2.2, d).translate(x0 < 0 ? x0 : x0 + 3.4, 1.2, zc), glM));
+        g.add(new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.06, 0.4).translate(xc, 0.48, z1 - 0.3), shM));
+        for (const lx of [x0 + 0.1, x0 + 3.3]) g.add(new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.4, 0.08).translate(lx, 1.2, z0 + 0.05), shM));
+        parts = parts.concat([[x0, z0], [x0 + 3.4, z0], [x0, z1], [x0 + 3.4, z1]]); } }
+    W.stopParts.push({ n: st.n, pts: parts.map(([lx, lz]) => L2W(lx, lz)), shelter: parts.length > 1 }); scene.add(g); }
 }
 function onCarriage(x, z, r = 0){ if (!W.carr) return false; const W0 = Math.ceil(BB[2] - BB[0]); for (const [dx, dz] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]){ const ix = Math.floor(x + dx - BB[0]), iz = Math.floor(z + dz - BB[1]); if (ix >= 0 && iz >= 0 && ix < W0 && W.carr[iz * W0 + ix]) return true; } return false; }
 function lenOf(p){ let L = 0; for (let i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return L; }
