@@ -233,9 +233,10 @@ const POKER = { on: false };
     el('pk-chips').innerHTML = `Du: <b>${(me / 1e6).toFixed(1)} mill</b> · Pott: <b>${(pot / 1e6).toFixed(1)} mill</b> · Lacroix: <b>${(op / 1e6).toFixed(1)} mill</b> · Hånd ${hand}/8`; }
   function strength(h, b){ const all = h.concat(b); if (all.length < 5){ const [a, c] = h.map(x => x >> 2); return (a === c ? 0.5 + a / 26 : (a + c) / 26) + ((h[0] & 3) === (h[1] & 3) ? 0.06 : 0); } return best(all)[0] / 8 + 0.1; }
   function newHand(){
-    hand++; deck = [...Array(52).keys()].sort(() => Math.random() - 0.5); hole = [deck.pop(), deck.pop()]; ohole = [deck.pop(), deck.pop()]; board = [deck.pop(), deck.pop(), deck.pop(), deck.pop(), deck.pop()];
-    if (hand === 8 && me < op){ // siste hånd: Vera har «lånt» deg en god hånd
-      const want = [48, 49]; hole = want.slice(); deck = deck.filter(c => !want.includes(c)); }
+    hand++; deck = [...Array(52).keys()].sort(() => Math.random() - 0.5);
+    if (hand === 8 && me < op){ // siste hånd: Vera har «lånt» deg en god hånd (essene tas ut av stokken først, så ingen kort finnes to ganger)
+      const want = [48, 49]; deck = deck.filter(c => !want.includes(c)); hole = want.slice(); } else hole = [deck.pop(), deck.pop()];
+    ohole = [deck.pop(), deck.pop()]; board = [deck.pop(), deck.pop(), deck.pop(), deck.pop(), deck.pop()];
     pot = 0; const blind = 200000; me -= blind; op -= blind; pot += 2 * blind; stage = 0; bet = 0;
     el('pk-msg').textContent = 'Ny hånd. Lacroix ser på deg.' + (Math.random() < 0.5 ? ' Venstre øye rykker…' : ''); POKER.bluff = /rykker/.test(el('pk-msg').textContent); draw(false); buttons(true);
   }
