@@ -389,7 +389,7 @@ function buildBuildings(){
   W.bIndex = new Map(); const CELL = 24;
   C.bld.forEach((b, bi) => {
     if (b.t === 'roof' || b.t === 'carport') return;
-    if (typeof isDomPart === 'function' && isDomPart(b)){ DOM.parts.push(b); const r = b.r.slice(); if (signedArea(r) < 0) r.reverse(); const bb = [1e9, 1e9, -1e9, -1e9]; for (const p of r){ bb[0] = Math.min(bb[0], p[0]); bb[1] = Math.min(bb[1], p[1]); bb[2] = Math.max(bb[2], p[0]); bb[3] = Math.max(bb[3], p[1]); }
+    const lmp = typeof isLmPart === 'function' && isLmPart(b); if ((typeof isDomPart === 'function' && isDomPart(b)) || lmp){ if (!lmp) DOM.parts.push(b); const r = b.r.slice(); if (signedArea(r) < 0) r.reverse(); const bb = [1e9, 1e9, -1e9, -1e9]; for (const p of r){ bb[0] = Math.min(bb[0], p[0]); bb[1] = Math.min(bb[1], p[1]); bb[2] = Math.max(bb[2], p[0]); bb[3] = Math.max(bb[3], p[1]); }
       const rec = { r, bb, h: b.h, b }; W.bld.push(rec); for (let gx = Math.floor(bb[0] / CELL); gx <= Math.floor(bb[2] / CELL); gx++) for (let gz = Math.floor(bb[1] / CELL); gz <= Math.floor(bb[3] / CELL); gz++){ const k = gx * 10007 + gz; if (!W.bIndex.has(k)) W.bIndex.set(k, []); W.bIndex.get(k).push(rec); } return; }
     const st = styleOf(b), base = GROUND + (b.m || 0), top = GROUND + b.h; let r = b.r.slice(); if (signedArea(r) < 0) r.reverse();
     TILE = '|' + Math.floor(r[0][0] / 220) + ',' + Math.floor(r[0][1] / 220);

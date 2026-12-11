@@ -110,3 +110,31 @@ function buildCathedral(){
   for (const [g, m] of meshes){ const me = new THREE.Mesh(g.build(), m); me.castShadow = me.receiveShadow = true; scene.add(me); }
   DOM.center = Wp((uW + T) / 2, 0, 0); DOM.tower = Wp(0, 0, 0);
 }
+
+/* ====================== LANDEMERKER MODELLERT I BLENDER (assets/landmarks/*.glb, se tools/blender/) ======================
+   Modellene er laget i spillets koordinater og plasseres i (0, GROUND, 0). OSM-blokkene på samme sted tegnes ikke,
+   men brukes fortsatt til kollisjon. Mangler eller feiler modellen, vises en enkel blokk i stedet. */
+const LM = { list: [
+  // Kunstsilo: omriss fra OSM way 109879084. Det mangler i city.json fordi bygget har bygningsdeler, og legges derfor til her (bare i minnet).
+  { id: 'kunstsilo', h: 37.5, outline: [[-6.15, 864.04], [4.91, 916.96], [15.16, 914.85], [24.76, 912.87], [21.53, 897.4], [37.88, 894.02], [28.23, 847.89], [12.44, 851.14], [14.25, 859.82]] }
+], groups: {} };
+for (const l of LM.list) C.bld.push({ r: l.outline, h: l.h, t: 'civic', lm: l.id });
+function isLmPart(b){ if (b.lm) return true; let cx = 0, cz = 0; for (const q of b.r){ cx += q[0]; cz += q[1]; } cx /= b.r.length; cz /= b.r.length;
+  return LM.list.some(l => pip(cx, cz, l.outline)); }
+function lmFallback(l){ const s = new THREE.Shape(l.outline.map(([x, z]) => new THREE.Vector2(x, -z)));
+  const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: l.h, bevelEnabled: false }).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: lin('#dcd8cf') }));
+  m.position.y = GROUND; m.castShadow = m.receiveShadow = G.gfx !== 'low'; return m; }
+function buildLandmarks(){
+  const data = typeof LM_DATA !== 'undefined' ? LM_DATA : {}, ld = new THREE.GLTFLoader();
+  for (const l of LM.list){
+    const put = o => { if (LM.groups[l.id]) scene.remove(LM.groups[l.id]); LM.groups[l.id] = o; scene.add(o); };
+    put(lmFallback(l));   // vises til modellen er klar (eller for alltid hvis den feiler)
+    if (!data[l.id]) continue;
+    ld.parse(avBuf(data[l.id]), '', g => { const root = g.scene; root.position.y = GROUND;
+      root.traverse(o => { if (!o.isMesh) return; const src = o.material;
+        o.material = new THREE.MeshLambertMaterial({ color: src.color });
+        src.dispose(); o.castShadow = G.gfx !== 'low'; o.receiveShadow = true; });
+      const fb = LM.groups[l.id]; put(root); if (fb && fb.geometry){ fb.geometry.dispose(); fb.material.dispose(); } },
+      e => console.warn('[landemerke]', l.id, e));
+  }
+}

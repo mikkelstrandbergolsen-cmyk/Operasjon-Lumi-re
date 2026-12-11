@@ -27,7 +27,7 @@ async def main():
           if (S.type === 'stealth'){ for (const id of S.guards) STORY.actors[id].x += 500; PL.x = STORY.st.goal.x; PL.z = STORY.st.goal.z; IN.act = true; }
           return STORY.idx + ':' + STORY.step + ' ' + S.type; })()"""
         seen = []; t0 = time.time()
-        for k in range(400):
+        for k in range(800):   # tilfeldige pokerhender kan ta over 100 s
             r = await pg.evaluate(cheat)
             if not seen or seen[-1] != r: seen.append(r)
             if r == 'FERDIG': break

@@ -6,7 +6,7 @@ async function boot(){
   try { G.mode = localStorage.getItem('lk-cam') || 'chase'; } catch (e) {}
   await loading('Starter grafikk…', 0.05); initRenderer();
   await loading('Bygger kysten, kaiene og gatene…', 0.15); makeTextures(); buildSky(); buildGround(); buildRoads();
-  await loading('Reiser ' + C.bld.length + ' bygg i ekte størrelse…', 0.35); buildBuildings(); buildCathedral(); buildMarkings();
+  await loading('Reiser ' + C.bld.length + ' bygg i ekte størrelse…', 0.35); buildBuildings(); buildCathedral(); buildLandmarks(); buildMarkings();
   await loading('Planter trær og legger kart…', 0.55); buildMasks(); buildTrees(); setTime(G.hour);
   await loading('Lager kart og ruter…', 0.65); prepLanes(); buildPathGrid(); UI.buildMap(); UI.mapInit && UI.mapInit(); places(); pickHome(); pickCasino();
   await loading('Vekker innbyggerne (motion capture)…', 0.8); try { await avLoad(); } catch (e) { console.warn('[avatar]', e); }
