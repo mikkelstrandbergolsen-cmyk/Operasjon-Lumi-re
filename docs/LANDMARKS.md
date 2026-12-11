@@ -94,3 +94,14 @@ Kilder: [kilden.com – bygget og arkitekturen](https://kilden.com/en/bygget-og-
 | Restaurantnavn | parodinavn: Rekebua, Tante Torsk, Måkeskrik, Fiskern & Søn, Sjøsprøyt, Kaia 7, Gravane Grill, Østers & Lyst | oppdiktet |
 | Farger | gul `#d9a83a`, rød `#a8382c`, oker `#c68a3c`, lys gul `#e3c98a`, hvit `#efe9dc`. Tak i brunt, grått og teglrødt | MÅ VERIFISERES |
 | Teknikk | lages i kode (`buildFiskebrygga` i `src/landmarks.js`) med spillets trefasade, så vinduene lyser om kvelden. Ingen `.glb` | |
+
+## Fontener og Wergeland-statuen (grafikkrunden 1.3)
+
+| Hva | Verdi | Kilde |
+|---|---|---|
+| Fontener | 6 steder fra OSM `amenity=fountain`, eksportert av `tools/city.py` som poi med `k: 'fountain'` | OSM |
+| Torvet | rundt basseng på cirka 8,5 m (way 614232292, `natural=water`, `water=fountain`). Den mørke «pytten» var dette bassenget, som ble tegnet som sjøvann. Nå er det en kumme i granitt med vannflate, søyle, to skåler og 39 stråler | OSM. Utformingen MÅ VERIFISERES |
+| Otterdalsparken | tre fontener i Nupen-anlegget, forenklet som granittkrukker med vann som renner over og en liten stråle | OSM (Nupenanlegget, Kjell Nupen). Utformingen MÅ VERIFISERES |
+| Andre | to små fontener med én stråle | OSM. Utformingen MÅ VERIFISERES |
+| Lyd | plasking (filtrert støy) som blir sterkere nær fontenene | |
+| Wergeland-statuen | bronse på granittsokkel, Gustav Vigeland, 1908. Fontenen i parken ble flyttet for den | GRAFIKK_RUNDE.md. Plassering i parken og positur MÅ VERIFISERES |

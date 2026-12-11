@@ -238,6 +238,7 @@ for nid, t in ntags.items():
     x, z = P(*nodes[nid])
     if not (X0 < x < X1 and Z0 < z < Z1): continue
     if t.get('natural') == 'tree': TREES.append([r1(x), r1(z)])
+    if t.get('amenity') == 'fountain': POI.append({'n': t.get('name') or 'Fontene', 'x': r1(x), 'z': r1(z), 'k': 'fountain'})
     nm = t.get('name')
     if nm and any(k in t for k in ('amenity', 'shop', 'tourism', 'historic', 'leisure', 'office', 'craft', 'place', 'public_transport', 'man_made')):
         POI.append({'n': nm, 'x': r1(x), 'z': r1(z), 'k': t.get('amenity') or t.get('shop') or t.get('tourism') or t.get('historic') or t.get('leisure') or t.get('office') or t.get('place') or t.get('man_made') or ''})

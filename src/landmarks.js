@@ -271,3 +271,68 @@ function buildFiskebrygga(){
   add(deck, new THREE.MeshLambertMaterial({ map: TX.deck, vertexColors: true }), false); add(glass, gm, false); add(sign, sm, false); add(umb, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
   LM.groups.fiskebrygga = grp; scene.add(grp); FISK.seats = seats.length;
 }
+
+/* ====================== fontener og Wergeland-statuen ======================
+   Plassering fra OSM (amenity=fountain og natural=water + water=fountain). Utformingen er forenklet (MÅ VERIFISERES).
+   - Torvet: rundt basseng på cirka 8,5 m (way 614232292) med søyle, to skåler og stråler.
+   - Otterdalsparken: tre fontener i Nupen-anlegget (Kjell Nupen) med steinkrukker og vann som renner over.
+   - Wergelandsparken: Henrik Wergeland av Gustav Vigeland (1908) i bronse på granittsokkel. Plasseringen i parken MÅ VERIFISERES. */
+const FONT = { list: [], statue: { x: -84, z: -37 } };
+for (const p of C.poi){ if (p.k !== 'fountain' || FONT.list.some(f => Math.hypot(f.x - p.x, f.z - p.z) < 4)) continue;   // fra tools/city.py (amenity=fountain)
+  const torv = Math.hypot(p.x + 71, p.z - 14.6) < 6, nupen = Math.hypot(p.x - 168, p.z - 368) < 40;
+  FONT.list.push(torv ? { x: -71.0, z: 14.6, r: 4.15, type: 'torv' } : { x: p.x, z: p.z, r: nupen ? 2.6 : 1.6, type: nupen ? 'nupen' : 'liten' }); }
+function buildFountains(){
+  const grp = new THREE.Group(), granite = new THREE.MeshLambertMaterial({ color: lin('#9a968e') }), dark = new THREE.MeshLambertMaterial({ color: lin('#6f6b64') });
+  const waterM = new THREE.MeshPhongMaterial({ color: lin('#4f8fa6'), shininess: 90, specular: 0x8fb4c4, transparent: true, opacity: 0.88 });
+  const bronze = new THREE.MeshPhongMaterial({ color: lin('#3d4a3c'), shininess: 40, specular: 0x556655 });
+  const dropM = new THREE.PointsMaterial({ color: 0xdff1fb, size: 0.15, transparent: true, opacity: 0.8, depthWrite: false });
+  const add = (geo, m, x, y, z) => { const me = new THREE.Mesh(geo, m); me.position.set(x, y, z); me.castShadow = G.gfx !== 'low'; me.receiveShadow = true; grp.add(me); return me; };
+  const G0 = GROUND;
+  for (const f of FONT.list){
+    const { x, z, r } = f, low = f.type === 'torv' ? -0.15 : 0.18;
+    // kumme: kant i granitt og vannflate
+    add(new THREE.CylinderGeometry(r + 0.35, r + 0.45, 0.5, 40, 1, true), granite, x, G0 + 0.25, z);
+    add(new THREE.RingGeometry(r, r + 0.35, 40).rotateX(-Math.PI / 2), granite, x, G0 + 0.5, z);
+    add(new THREE.CylinderGeometry(r, r, 0.5, 40, 1, true), dark, x, G0 + 0.25, z).material = new THREE.MeshLambertMaterial({ color: lin('#6f6b64'), side: THREE.BackSide });
+    add(new THREE.CircleGeometry(r, 40).rotateX(-Math.PI / 2), waterM, x, G0 + 0.32 + (low < 0 ? 0 : 0), z);
+    const jets = [];   // [startx, starty, startz, vx, vy, vz]
+    if (f.type === 'torv'){
+      add(new THREE.CylinderGeometry(0.35, 0.5, 1.6, 16), granite, x, G0 + 1.1, z);
+      add(new THREE.CylinderGeometry(1.5, 0.4, 0.35, 24), granite, x, G0 + 1.9, z); add(new THREE.CircleGeometry(1.4, 24).rotateX(-Math.PI / 2), waterM, x, G0 + 2.06, z);
+      add(new THREE.CylinderGeometry(0.15, 0.22, 0.9, 12), granite, x, G0 + 2.5, z); add(new THREE.CylinderGeometry(0.7, 0.2, 0.22, 20), granite, x, G0 + 2.95, z);
+      jets.push([x, G0 + 3.1, z, 0, 5.2, 0, 0.35]);
+      for (let i = 0; i < 12; i++){ const a = i / 12 * Math.PI * 2; jets.push([x + Math.cos(a) * 0.7, G0 + 3.0, z + Math.sin(a) * 0.7, Math.cos(a) * 0.9, 1.2, Math.sin(a) * 0.9, 0.08]); }
+      for (let i = 0; i < 16; i++){ const a = i / 16 * Math.PI * 2; jets.push([x + Math.cos(a) * 1.45, G0 + 2.05, z + Math.sin(a) * 1.45, Math.cos(a) * 0.7, 0.4, Math.sin(a) * 0.7, 0.05]); }
+      for (let i = 0; i < 10; i++){ const a = i / 10 * Math.PI * 2; jets.push([x + Math.cos(a) * (r - 0.1), G0 + 0.45, z + Math.sin(a) * (r - 0.1), -Math.cos(a) * 1.6, 3.6, -Math.sin(a) * 1.6, 0.12]); }
+    } else if (f.type === 'nupen'){
+      const pts = [[0.05, 0], [0.55, 0.05], [0.75, 0.45], [0.7, 1.0], [0.45, 1.35], [0.5, 1.55], [0.42, 1.6]].map(([a, b]) => new THREE.Vector2(a, b));
+      add(new THREE.LatheGeometry(pts, 20), granite, x, G0 + 0.3, z); add(new THREE.CircleGeometry(0.42, 16).rotateX(-Math.PI / 2), waterM, x, G0 + 1.86, z);
+      for (let i = 0; i < 14; i++){ const a = i / 14 * Math.PI * 2; jets.push([x + Math.cos(a) * 0.48, G0 + 1.88, z + Math.sin(a) * 0.48, Math.cos(a) * 0.35, 0.15, Math.sin(a) * 0.35, 0.03]); }
+      jets.push([x, G0 + 1.9, z, 0, 2.6, 0, 0.2]);
+    } else {
+      add(new THREE.CylinderGeometry(0.18, 0.28, 0.9, 12), granite, x, G0 + 0.6, z); jets.push([x, G0 + 1.05, z, 0, 3.4, 0, 0.25]);
+    }
+    // vanndråper: hver stråle får partikler med egen fase
+    const N = Math.min(G.gfx === 'low' ? 500 : 1400, jets.length * (f.type === 'torv' ? 40 : 30)), pos = new Float32Array(N * 3), seed = new Float32Array(N * 2);
+    for (let i = 0; i < N; i++){ seed[i * 2] = Math.random(); seed[i * 2 + 1] = Math.random(); }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(x, G0 + 2, z), r + 4);
+    const pts = new THREE.Points(geo, dropM); grp.add(pts); f.drops = { pts, pos, seed, jets, N, ph: 0 };
+  }
+  // Wergeland-statuen
+  { const { x, z } = FONT.statue;
+    add(new THREE.BoxGeometry(2.0, 0.4, 2.0), granite, x, G0 + 0.2, z); add(new THREE.BoxGeometry(1.5, 2.0, 1.5), granite, x, G0 + 1.4, z); add(new THREE.BoxGeometry(1.75, 0.25, 1.75), granite, x, G0 + 2.5, z);
+    const coat = [[0.02, 0], [0.42, 0], [0.38, 0.6], [0.3, 1.25], [0.27, 1.6], [0.22, 1.72], [0.08, 1.78]].map(([a, b]) => new THREE.Vector2(a, b));
+    add(new THREE.LatheGeometry(coat, 14), bronze, x, G0 + 2.62, z); add(new THREE.SphereGeometry(0.16, 12, 10), bronze, x, G0 + 4.54, z);
+    const arm = add(new THREE.CylinderGeometry(0.07, 0.08, 0.75, 8), bronze, x + 0.32, G0 + 3.85, z - 0.12); arm.rotation.set(-0.5, 0, 0.35);
+    const arm2 = add(new THREE.CylinderGeometry(0.07, 0.08, 0.7, 8), bronze, x - 0.3, G0 + 3.75, z); arm2.rotation.set(0, 0, -0.15); }
+  scene.add(grp); FONT.grp = grp;
+}
+function fountainsUpdate(dt){
+  if (!FONT.grp || typeof PL === 'undefined') return; const g = 9.8;
+  for (const f of FONT.list){ const d = f.drops; if (!d) continue; const near = Math.hypot(f.x - camera.position.x, f.z - camera.position.z) < 140 && !G.inside; d.pts.visible = near; if (!near) continue;
+    d.ph += dt; const J = d.jets, p = d.pos, s = d.seed;
+    for (let i = 0; i < d.N; i++){ const j = J[i % J.length], life = (2 * j[4] / g) + 0.25, t = ((d.ph / life + s[i * 2]) % 1) * life, sp = j[6] * (s[i * 2 + 1] - 0.5);
+      let y = j[1] + j[4] * t - 0.5 * g * t * t; if (y < GROUND + 0.33) y = GROUND + 0.33;
+      p[i * 3] = j[0] + (j[3] + sp) * t; p[i * 3 + 1] = y; p[i * 3 + 2] = j[2] + (j[5] + sp * 0.7) * t; }
+    d.pts.geometry.attributes.position.needsUpdate = true; }
+}

@@ -30,6 +30,8 @@ function sndInit(){
   // bølger: brun støy med dønning + skumsus
   SND.waveG = g(SND.amb, 0); const wl = filt('lowpass', 520); loop(SND.brown, 0.8).connect(wl); wl.connect(SND.waveG);
   SND.foamG = g(SND.amb, 0); const fh = filt('highpass', 2500); loop(SND.white, 0.6).connect(fh); fh.connect(SND.foamG);
+  // fontener: plasking (hvit støy gjennom båndpass), styrt av avstanden til nærmeste fontene
+  SND.fontG = g(SND.amb, 0); const fb = filt('bandpass', 1900, 0.7); loop(SND.white, 1.1).connect(fb); fb.connect(SND.fontG);
   // bilmotor
   SND.engG = g(SND.sfx, 0); SND.engF = filt('lowpass', 400, 2); SND.engF.connect(SND.engG);
   SND.eng1 = c.createOscillator(); SND.eng1.type = 'sawtooth'; SND.eng2 = c.createOscillator(); SND.eng2.type = 'square'; SND.eng1.connect(SND.engF); const e2 = g(SND.engF, 0.4); SND.eng2.connect(e2);
@@ -114,11 +116,13 @@ function sndTick(now){
     for (const o of BUS.list) if (!o.dead){ const d = Math.hypot(o.g.position.x - PL.x, o.g.position.z - PL.z); tr += 1.6 / (1 + (d / 16) ** 2); }
     let cr = 0; for (const n of NPC.list) if (!n.dead && n.x !== undefined){ const d = Math.hypot(n.x - PL.x, n.z - PL.z); cr += 1 / (1 + (d / 6) ** 2); }
     let wa = 0; for (let i = 0; i < 12; i++){ const a = i / 12 * 6.283; for (const [R, w] of [[12, 1], [25, 0.8], [45, 0.5]]) if (!onLand(PL.x + Math.cos(a) * R, PL.z + Math.sin(a) * R)) wa += w; }
-    SND.amt = { traffic: Math.min(1, tr * 0.45), crowd: Math.min(1, cr * 0.35), water: Math.min(1, wa / 9) }; }
+    let fo = 0; if (typeof FONT !== 'undefined') for (const f of FONT.list){ const d = Math.hypot(f.x - PL.x, f.z - PL.z); fo = Math.max(fo, (f.r / 4) / (1 + (d / 9) ** 2)); }
+    SND.amt = { traffic: Math.min(1, tr * 0.45), crowd: Math.min(1, cr * 0.35), water: Math.min(1, wa / 9), fountain: Math.min(1, fo) }; }
   const A = SND.amt, ambK = playing ? (out ? 1 : G.inside === 'home' ? 0.12 : 0) : 0, night = G.hour < 6 || G.hour > 23 ? 0.5 : 1;
   SND.trafG.gain.setTargetAtTime((0.05 + A.traffic * 0.5) * night * ambK, T, 0.4);
   SND.crowdG.gain.setTargetAtTime(A.crowd * 0.5 * ambK * (G.inside ? 0 : 1), T, 0.4);
   const swell = Math.pow((Math.sin(G.t * 0.85) + 1) / 2, 2);
+  SND.fontG.gain.setTargetAtTime((A.fountain || 0) * 0.22 * ambK * (G.inside ? 0 : 1), T, 0.3);
   SND.waveG.gain.setTargetAtTime(A.water * (0.25 + swell * 0.6) * ambK, T, 0.3); SND.foamG.gain.setTargetAtTime(A.water * swell * 0.06 * ambK, T, 0.3);
   // stemmer: korte stavelser med vokalfiltre
   if (A.crowd > 0.03 && ambK > 0.5) for (const v of SND.voices){ if (T < v.next) continue; const VW = [[800, 1200], [500, 1900], [320, 2300], [500, 900], [350, 800], [650, 1700]], f = VW[Math.floor(Math.random() * VW.length)], d = 0.07 + Math.random() * 0.14;
