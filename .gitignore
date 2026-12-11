@@ -1,0 +1,4 @@
+test.html
+tests/shots/*.png
+__pycache__/
+.DS_Store

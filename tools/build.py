@@ -1,0 +1,29 @@
+"""Bygger hele spillet til én fil.
+Bruk (fra prosjektmappa):  python3 tools/build.py index.html          -> three.js fra CDN (for GitHub Pages)
+                           python3 tools/build.py test.html --local  -> alt bakt inn (fungerer uten nett)"""
+import sys, json, base64, os
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+p = lambda *a: os.path.join(R, *a)
+out = sys.argv[1] if len(sys.argv) > 1 else 'index.html'; local = '--local' in sys.argv
+three = ('<script>' + open(p('vendor/three/three.min.js')).read() + '</script>') if local else \
+        '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'
+av = {k: base64.b64encode(open(p('assets', f), 'rb').read()).decode() for k, f in [('man', 'man_q.glb'), ('woman', 'woman_q.glb'), ('anims', 'anims.glb')]}
+s = three
+gl = open(p('vendor/three/GLTFLoader.js')).read()
+old_blob = '''					isObjectURL = true;
+					const blob = new Blob( [ bufferView ], {
+						type: source.mimeType
+					} );
+					sourceURI = URL.createObjectURL( blob );
+					return sourceURI;'''
+assert old_blob in gl
+gl = gl.replace(old_blob, '''					isObjectURL = false;
+					const blob = new Blob( [ bufferView ], { type: source.mimeType } );
+					return new Promise( function ( ok, no ) { const fr = new FileReader(); fr.onload = function () { sourceURI = fr.result; ok( sourceURI ); }; fr.onerror = no; fr.readAsDataURL( blob ); } );''')
+gl = gl.replace("if ( typeof createImageBitmap !== 'undefined' && /Firefox/.test( navigator.userAgent ) === false ) {", "if ( false ) {")
+s += '\n<script>' + gl + '\n' + open(p('vendor/three/SkeletonUtils.js')).read() + '</script>'
+s += '\n<script>const AV3_DATA = ' + json.dumps(av) + ';</script>'
+s += '\n<script>const CITY = ' + open(p('data/city.json')).read() + ';</script>'
+for f in ['engine.js', 'landmarks.js', 'actors.js', 'life.js', 'story.js', 'home.js', 'casino.js', 'lobby.js', 'main.js']: s += '\n<script>\n' + open(p('src', f)).read() + '\n</script>'
+h = open(p('src/page.html')).read().replace('<!--SCRIPTS-->', s)
+open(p(out), 'w').write(h); print(out, len(h))
