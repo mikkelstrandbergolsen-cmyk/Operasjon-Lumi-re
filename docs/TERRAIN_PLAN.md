@@ -1,6 +1,6 @@
 # Forslag: ekte terreng (fase 3)
 
-Status: undersøkt, ikke bygget. Venter på godkjenning fra Mikkel.
+Status: bygget på grenen `terreng` (grafikkrunden 1.5). Se QUALITY_AUDIT.md for resultat.
 
 ## Datakilde
 

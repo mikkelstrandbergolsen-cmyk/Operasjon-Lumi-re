@@ -11,6 +11,145 @@ const lin = hex => new THREE.Color(hex).convertSRGBToLinear();
 function rngSeed(s){ return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
 const R = rngSeed(20261210);
 
+/* ---------------- terreng: Kartverkets høydemodell (DTM, CC BY 4.0) fra data/terrain.png ----------------
+   All geometri bygges flatt på GROUND som før. Shaderen løfter hvert punkt med terrD(x, z) (meter over GROUND),
+   så figurer, biler, skygger og bakkelag følger bakken uten at logikken endres. Hus og bruer kompenseres
+   ved bygging (TERR.anchor / TERR.comp) så de står rett i stedet for å bøyes etter bakken.
+   Ekte høyde for et punkt på bakken: groundY(x, z) = GROUND + terrD(x, z). */
+const TERR = { on: typeof TERR_META !== 'undefined', H: null, anchor: null, comp: null,
+  u: { map: { value: null }, m: { value: new THREE.Vector4() }, s: { value: new THREE.Vector3(1, 1, 0) } } };
+async function terrainLoad(){
+  if (!TERR.on) return; const M = TERR_META, img = new Image(); img.src = 'data:image/png;base64,' + TERR_PNG;
+  try { await img.decode(); } catch (e){ await new Promise(ok => { img.onload = ok; if (img.complete) ok(); }); }
+  const c = cnv(M.w, M.h), g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, M.w, M.h).data, H = new Float32Array(M.w * M.h);
+  for (let i = 0; i < H.length; i++) H[i] = Math.max(0, (d[i * 4] * 256 + d[i * 4 + 1]) / 100 - GROUND);
+  TERR.H = H; const t = new THREE.DataTexture(new Uint8Array(d.buffer.slice(0)), M.w, M.h, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.flipY = false; t.needsUpdate = true;
+  TERR.u.map.value = t; TERR.u.m.value.set(M.x0, M.z0, 1 / M.dx, 1 / M.dz); TERR.u.s.value.set(M.w, M.h, 1);
+}
+/* terrenget er et trekantnett (TIN) med noder hver 8. meter (hver 2. rute i høydemodellen), delt langs diagonalen (0,0)-(1,1).
+   Samme funksjon i shaderen (terrH), så bakkeflater som deles langs de samme trekantene ligger nøyaktig på bakken. */
+const TIN = 2;
+function terrD(x, z){ const H = TERR.H; if (!H) return 0; const M = TERR_META, nw = Math.floor((M.w - 1) / TIN) + 1, nh = Math.floor((M.h - 1) / TIN) + 1;
+  const fx = Math.min(Math.max((x - M.x0) / (M.dx * TIN), 0), nw - 1.0001), fz = Math.min(Math.max((z - M.z0) / (M.dz * TIN), 0), nh - 1.0001), i = Math.floor(fx), j = Math.floor(fz), tx = fx - i, tz = fz - j;
+  const at = (a, b) => H[(j + b) * TIN * M.w + (i + a) * TIN], h00 = at(0, 0), h11 = at(1, 1);
+  return tx >= tz ? h00 + (at(1, 0) - h00) * tx + (h11 - at(1, 0)) * tz : h00 + (at(0, 1) - h00) * tz + (h11 - at(0, 1)) * tx; }
+function tinStep(){ return TERR_META.dx * TIN; }
+function groundY(x, z){ return GROUND + terrD(x, z); }
+function noTerrain(m){ m.defines = Object.assign(m.defines || {}, { NO_TERRAIN: '' }); m.needsUpdate = true; return m; }
+/* skråningsnormaler for statiske bakkelag regnes ut én gang her i stedet for i shaderen */
+function terrNormalsGeo(g){ if (!TERR.H || !g || !g.attributes.normal) return g; const P = g.attributes.position.array, N = g.attributes.normal.array;
+  for (let i = 0; i < P.length; i += 3){ const x = P[i], z = P[i + 2], nx = terrD(x - 2, z) - terrD(x + 2, z), nz = terrD(x, z - 2) - terrD(x, z + 2), l = Math.hypot(nx, 4, nz); N[i] = nx / l; N[i + 1] = 4 / l; N[i + 2] = nz / l; }
+  g.attributes.normal.needsUpdate = true; return g; }
+{ const GL = `
+uniform highp sampler2D terrMap; uniform vec4 terrM; uniform vec3 terrS;
+float terrT(vec2 ij){ vec4 c = texture2D(terrMap, (ij + 0.5) / terrS.xy); return max(0.0, (floor(c.r * 255.0 + 0.5) * 256.0 + floor(c.g * 255.0 + 0.5)) / 100.0 - ${GROUND.toFixed(1)}); }
+float terrH(vec2 p){
+#ifdef NO_TERRAIN
+  return 0.0;
+#else
+  if (terrS.z < 0.5) return 0.0;
+  vec2 nn = floor((terrS.xy - 1.0) / ${TIN}.0) + 1.0, f = clamp((p - terrM.xy) * terrM.zw / ${TIN}.0, vec2(0.0), nn - 1.0001), i = floor(f), t = f - i;
+  float a = terrT(i * ${TIN}.0), d = terrT((i + 1.0) * ${TIN}.0);
+  if (t.x >= t.y){ float b = terrT(vec2(i.x + 1.0, i.y) * ${TIN}.0); return a + (b - a) * t.x + (d - b) * t.y; }
+  float c = terrT(vec2(i.x, i.y + 1.0) * ${TIN}.0); return a + (c - a) * t.y + (d - c) * t.x;
+#endif
+}`;
+  const PV = `vec4 mvPosition = vec4( transformed, 1.0 );
+#ifdef USE_INSTANCING
+	mvPosition = instanceMatrix * mvPosition;
+#endif
+mvPosition = modelMatrix * mvPosition; mvPosition.y += terrH(mvPosition.xz); mvPosition = viewMatrix * mvPosition;
+gl_Position = projectionMatrix * mvPosition;`;
+  const WP = `#if defined( USE_ENVMAP ) || defined( DISTANCE ) || defined ( USE_SHADOWMAP )
+	vec4 worldPosition = vec4( transformed, 1.0 );
+	#ifdef USE_INSTANCING
+		worldPosition = instanceMatrix * worldPosition;
+	#endif
+	worldPosition = modelMatrix * worldPosition; worldPosition.y += terrH(worldPosition.xz);
+#endif`;
+  const BN = `vec3 objectNormal = vec3( normal );
+#ifdef USE_TANGENT
+	vec3 objectTangent = vec3( tangent.xyz );
+#endif`;
+  const SP = 'vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );';
+  THREE.Material.prototype.onBeforeCompile = function(sh){
+    if (!TERR.on || !sh.vertexShader || sh.vertexShader.indexOf('#include <common>') < 0) return;
+    sh.uniforms.terrMap = TERR.u.map; sh.uniforms.terrM = TERR.u.m; sh.uniforms.terrS = TERR.u.s;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + GL).replace('#include <project_vertex>', PV).replace('#include <worldpos_vertex>', WP).replace('#include <beginnormal_vertex>', BN)
+      .replace(SP, 'vec4 mvPosition = modelMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ); mvPosition.y += terrH(mvPosition.xz); mvPosition = viewMatrix * mvPosition;');
+  }; }
+/* felles klipping for terrengnettet: deler en konveks bit langs rutene (8 m) og diagonalen, så hver bit ligger i én TIN-trekant */
+function tinClipPoly(poly, f){ const out = []; for (let i = 0; i < poly.length; i++){ const a = poly[i], b = poly[(i + 1) % poly.length], fa = f(a), fb = f(b);
+    if (fa >= 0) out.push(a); if ((fa >= 0) !== (fb >= 0)){ const t = fa / (fa - fb); out.push(a.map((x, m) => x + (b[m] - x) * t)); } } return out; }
+function tinPieces(poly, emit){ const M = TERR_META, SX = M.dx * TIN, SZ = M.dz * TIN, clip = tinClipPoly;
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of poly){ x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[2]); z1 = Math.max(z1, q[2]); }
+  const i0 = Math.floor((x0 - M.x0) / SX), i1 = Math.floor((x1 - M.x0) / SX), j0 = Math.floor((z0 - M.z0) / SZ), j1 = Math.floor((z1 - M.z0) / SZ);
+  for (let i = i0; i <= i1; i++){ const X0 = M.x0 + i * SX, X1 = X0 + SX; let st = poly; if (i > i0) st = clip(st, q => q[0] - X0); if (i < i1) st = clip(st, q => X1 - q[0]); if (st.length < 3) continue;
+    for (let j = j0; j <= j1; j++){ const Z0 = M.z0 + j * SZ, Z1 = Z0 + SZ; let c = st; if (j > j0) c = clip(c, q => q[2] - Z0); if (j < j1) c = clip(c, q => Z1 - q[2]); if (c.length < 3) continue;
+      const lo = clip(c, q => (q[0] - X0) / SX - (q[2] - Z0) / SZ), hi = clip(c, q => (q[2] - Z0) / SZ - (q[0] - X0) / SX); if (lo.length >= 3) emit(lo, i, j); if (hi.length >= 3) emit(hi, i, j); } } }
+/* bakkeflate fra polygoner som ligger nøyaktig på terrenget: ruter helt inne i polygonet blir firkanter (32 m der bakken er flat innen tol, ellers 8 m),
+   og bare kantrutene klippes fra trianguleringen langs terrengtrekantene. */
+function terrFlat(list, y, tol){
+  if (!TERR.H) return flatGeo(list, y); const M = TERR_META, SX = M.dx * TIN, SZ = M.dz * TIN, BX = SX * 4, BZ = SZ * 4, flat = new Map(), op = [], ou = [], clip = tinClipPoly;
+  const tri3 = (a, b, c) => { if ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) < 0){ const t = b; b = c; c = t; } for (const q of [a, b, c]){ op.push(q[0], y, q[2]); ou.push(q[0], -q[2]); } };
+  const fan = p => { for (let i = 1; i + 1 < p.length; i++) tri3(p[0], p[i], p[i + 1]); };
+  const quad = (x0, z0, LX, LZ) => { tri3([x0, 0, z0], [x0, 0, z0 + LZ], [x0 + LX, 0, z0 + LZ]); tri3([x0, 0, z0], [x0 + LX, 0, z0 + LZ], [x0 + LX, 0, z0]); };
+  const isFlat = (I, J) => { const k = I + ',' + J; if (flat.has(k)) return flat.get(k); const X = M.x0 + I * BX, Z = M.z0 + J * BZ;   /* nodene mot de to store trekantene */
+    const h = (a, b) => terrD(X + a * SX, Z + b * SZ), h00 = h(0, 0), h10 = h(4, 0), h01 = h(0, 4), h11 = h(4, 4); let ok = true;
+    for (let a = 0; a <= 4 && ok; a++) for (let b = 0; b <= 4; b++){ const tx = a / 4, tz = b / 4, p = tx >= tz ? h00 + (h10 - h00) * tx + (h11 - h10) * tz : h00 + (h01 - h00) * tz + (h11 - h01) * tx; if (Math.abs(p - h(a, b)) > tol){ ok = false; break; } }
+    flat.set(k, ok); return ok; };
+  for (const [r, holes] of list){ if (r.length < 3) continue; const rings = [r, ...(holes || [])];
+    const edge = new Set(); for (const ring of rings) for (let k = 0; k < ring.length; k++){ const a = ring[k], b = ring[(k + 1) % ring.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / (SX * 0.25)));
+      for (let m = 0; m <= n; m++){ const fi = (a[0] + (b[0] - a[0]) * m / n - M.x0) / SX, fj = (a[1] + (b[1] - a[1]) * m / n - M.z0) / SZ;
+        for (const di of [-0.02, 0.02]) for (const dj of [-0.02, 0.02]) edge.add(Math.floor(fi + di) + ',' + Math.floor(fj + dj)); } }
+    const inside = (x, z) => pip(x, z, r) && !(holes || []).some(h => pip(x, z, h));
+    const full = new Map(), fullS = (i, j) => { const k = i + ',' + j; if (full.has(k)) return full.get(k); const v = !edge.has(k) && inside(M.x0 + (i + 0.5) * SX, M.z0 + (j + 0.5) * SZ); full.set(k, v); return v; };
+    const fullB = (I, J) => { for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) if (!fullS(I * 4 + a, J * 4 + b)) return false; return true; };
+    const sh = shapeOf(r, holes), pts = sh.extractPoints(); let tris; try { tris = THREE.ShapeUtils.triangulateShape(pts.shape, pts.holes); } catch (e){ continue; }
+    const all = pts.shape.concat(...pts.holes).map(v => [v.x, 0, -v.y]), done = new Set();
+    for (const t of tris){ const tri = [all[t[0]], all[t[1]], all[t[2]]]; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of tri){ x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[2]); z1 = Math.max(z1, q[2]); }
+      for (let I = Math.floor((x0 - M.x0) / BX); I <= Math.floor((x1 - M.x0) / BX); I++){ const X0 = M.x0 + I * BX; const st = clip(clip(tri, q => q[0] - X0), q => X0 + BX - q[0]); if (st.length < 3) continue;
+        for (let J = Math.floor((z0 - M.z0) / BZ); J <= Math.floor((z1 - M.z0) / BZ); J++){ const Z0 = M.z0 + J * BZ; const c = clip(clip(st, q => q[2] - Z0), q => Z0 + BZ - q[2]); if (c.length < 3) continue;
+          const kb = 'B' + I + ',' + J;
+          if (fullB(I, J)){ if (!done.has(kb)){ done.add(kb); if (isFlat(I, J)) quad(X0, Z0, BX, BZ); else for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) quad(X0 + a * SX, Z0 + b * SZ, SX, SZ); } continue; }
+          if (isFlat(I, J)){ const lo = clip(c, q => (q[0] - X0) / BX - (q[2] - Z0) / BZ), hi = clip(c, q => (q[2] - Z0) / BZ - (q[0] - X0) / BX); if (lo.length >= 3) fan(lo); if (hi.length >= 3) fan(hi); continue; }
+          tinPieces(c, (p, i, j) => { if (fullS(i, j)){ const k = i + ';' + j; if (!done.has(k)){ done.add(k); quad(M.x0 + i * SX, M.z0 + j * SZ, SX, SZ); } return; } fan(p); }); } } } }
+  const g = new THREE.BufferGeometry(), N = new Float32Array(op.length); for (let i = 1; i < N.length; i += 3) N[i] = 1;
+  g.setAttribute('position', new THREE.Float32BufferAttribute(op, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(ou, 2)); g.computeBoundingSphere(); g.userData.exact = true; return g; }
+/* bakkelag bygget av bånd (veier, fortau, oppmerking): trekanter som avviker mer enn tol fra bakken deles langs terrengtrekantene.
+   Hevede deler (bruer, kompensert med TERR.comp) røres ikke. */
+function tinClip(geo, tol){
+  if (!TERR.H || geo.userData.exact) return geo; const P = geo.attributes.position.array, I = geo.index ? geo.index.array : null, n3 = I ? I.length : P.length / 3, names = Object.keys(geo.attributes);
+  const A = names.map(k => geo.attributes[k]), out = names.map(() => []); let y0 = 1e9; for (let i = 1; i < P.length; i += 3) y0 = Math.min(y0, P[i]);
+  const V = v => { const r = []; for (const a of A) for (let c = 0; c < a.itemSize; c++) r.push(a.array[v * a.itemSize + c]); return r; };
+  const push = q => { let o = 0; A.forEach((a, k) => { for (let c = 0; c < a.itemSize; c++) out[k].push(q[o++]); }); };
+  const M = TERR_META, SX = M.dx * TIN, SZ = M.dz * TIN;
+  for (let t = 0; t < n3; t += 3){ const tri = [0, 1, 2].map(m => V(I ? I[t + m] : t + m));
+    if (tri.some(q => q[1] - y0 > 0.05)){ tri.forEach(push); continue; }
+    const d = (tri[1][0] - tri[0][0]) * (tri[2][2] - tri[0][2]) - (tri[2][0] - tri[0][0]) * (tri[1][2] - tri[0][2]); if (Math.abs(d) < 1e-9) continue;
+    const bary = (x, z) => { const l1 = ((tri[1][0] - x) * (tri[2][2] - z) - (tri[2][0] - x) * (tri[1][2] - z)) / d, l2 = ((tri[2][0] - x) * (tri[0][2] - z) - (tri[0][0] - x) * (tri[2][2] - z)) / d; return [l1, l2, 1 - l1 - l2]; };
+    const h = tri.map(q => terrD(q[0], q[2])), probe = [[(tri[0][0] + tri[1][0] + tri[2][0]) / 3, (tri[0][2] + tri[1][2] + tri[2][2]) / 3]];
+    for (let k = 0; k < 3; k++){ const a = tri[k], b = tri[(k + 1) % 3]; probe.push([(a[0] + b[0]) / 2, (a[2] + b[2]) / 2]); }
+    const x0 = Math.min(tri[0][0], tri[1][0], tri[2][0]), x1 = Math.max(tri[0][0], tri[1][0], tri[2][0]), z0 = Math.min(tri[0][2], tri[1][2], tri[2][2]), z1 = Math.max(tri[0][2], tri[1][2], tri[2][2]);
+    for (let i = Math.ceil((x0 - M.x0) / SX); M.x0 + i * SX <= x1; i++) for (let j = Math.ceil((z0 - M.z0) / SZ); M.z0 + j * SZ <= z1; j++) probe.push([M.x0 + i * SX, M.z0 + j * SZ]);
+    let bad = false; for (const [x, z] of probe){ const l = bary(x, z); if (l[0] < -1e-3 || l[1] < -1e-3 || l[2] < -1e-3) continue; if (Math.abs(l[0] * h[0] + l[1] * h[1] + l[2] * h[2] - terrD(x, z)) > tol){ bad = true; break; } }
+    if (!bad){ tri.forEach(push); continue; }
+    tinPieces(tri, p => { for (let i = 1; i + 1 < p.length; i++){ push(p[0]); push(p[i]); push(p[i + 1]); } }); }
+  const g = new THREE.BufferGeometry(); names.forEach((k, i) => g.setAttribute(k, new THREE.Float32BufferAttribute(out[i], A[i].itemSize))); g.computeBoundingSphere(); geo.dispose(); return g; }
+/* tett ut en polylinje så bånd følger bakken (maks L meter mellom punkter) */
+function densify(pts, L){ if (!TERR.H || pts.length < 2) return pts; const out = [pts[0]];
+  const seg = (a, b) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) > L && Math.abs(terrD(m[0], m[1]) - (terrD(a[0], a[1]) + terrD(b[0], b[1])) / 2) > 0.06){ seg(a, m); seg(m, b); } else out.push(b); };
+  for (let i = 1; i < pts.length; i++) seg(pts[i - 1], pts[i]);
+  return out; }
+/* bru: dekket går rett mellom endene i stedet for å følge vannflaten under */
+function bridgeComp(r){ const a = r.p[0], b = r.p[r.p.length - 1], da = terrD(a[0], a[1]), db = terrD(b[0], b[1]), dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1;
+  return (x, z) => { const t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / L2)); return da + (db - da) * t; }; }
+/* flytter en ferdig gruppe (landemerke) så den står på høyden anchor i stedet for å bøyes etter bakken */
+function terrFlatten(obj, anchor){ if (!TERR.H) return; obj.updateMatrixWorld(true); const v = new THREE.Vector3(), inv = new THREE.Matrix4();
+  obj.traverse(o => { if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return; o.geometry = o.geometry.clone(); const p = o.geometry.attributes.position; inv.copy(o.matrixWorld).invert();
+    for (let i = 0; i < p.count; i++){ v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); v.y += anchor - terrD(v.x, v.z); v.applyMatrix4(inv); p.setXYZ(i, v.x, v.y, v.z); }
+    p.needsUpdate = true; o.geometry.computeBoundingSphere(); }); }
+
 function initRenderer(){
   renderer = new THREE.WebGLRenderer({ antialias: G.gfx !== 'low', powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, G.gfx === 'high' ? 2 : G.gfx === 'mid' ? 1.5 : 1));
@@ -130,7 +269,7 @@ function makeTextures(){
 /* ---------------- geometri-hjelpere ---------------- */
 class GB {   // samler trekanter til én BufferGeometry
   constructor(){ this.p = []; this.n = []; this.u = []; this.c = []; this.i = []; this.v = 0; }
-  vert(x, y, z, nx, ny, nz, u, v, col){ this.p.push(x, y, z); this.n.push(nx, ny, nz); this.u.push(u, v); this.c.push(col.r, col.g, col.b); return this.v++; }
+  vert(x, y, z, nx, ny, nz, u, v, col){ if (TERR.anchor !== null) y += TERR.anchor - terrD(x, z); else if (TERR.comp) y += TERR.comp(x, z) - terrD(x, z); this.p.push(x, y, z); this.n.push(nx, ny, nz); this.u.push(u, v); this.c.push(col.r, col.g, col.b); return this.v++; }
   quad(a, b, c, d){ this.i.push(a, b, c, a, c, d); }
   tri(a, b, c){ this.i.push(a, b, c); }
   build(){ const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
@@ -152,7 +291,7 @@ function mergeGeos(geos){
 }
 function mat(map, opt = {}){ const o = Object.assign({ map }, opt); delete o.off; delete o.layer; const m = new THREE.MeshLambertMaterial(o); if (opt.off){ m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4 * opt.off; m.depthWrite = false; } return m; }
 /* bakkelag: tegnes etter bakken uten å skrive dybde, så de aldri flimrer mot hverandre */
-function groundLayer(mesh, layer){ mesh.renderOrder = 10 + layer; mesh.receiveShadow = true; return mesh; }
+function groundLayer(mesh, layer){ if (TERR.H && mesh.geometry) mesh.geometry = terrNormalsGeo(tinClip(mesh.geometry, 0.15)); (W.terrMeshes || (W.terrMeshes = [])).push(mesh); mesh.renderOrder = 10 + layer; mesh.receiveShadow = true; return mesh; }
 /* bånd langs en linje (gater, fortau, brygger); off = sideforskyvning */
 /* fortau: bånd i biter på 2 m, og biter som havner inne i et hus tegnes ikke */
 let _bGrid = null;
@@ -172,7 +311,7 @@ function walkStrip(gb, pts, w, y, off){
       v2 = gb.vert(q[0] - q[2] * h, y, q[1] - q[3] * h, 0, 1, 0, 1, q[4] / 2, WHITE), v3 = gb.vert(q[0] + q[2] * h, y, q[1] + q[3] * h, 0, 1, 0, 0, q[4] / 2, WHITE); gb.quad(v1, v0, v3, v2);
     (W.walkPts || (W.walkPts = [])).push((p[0] + q[0]) / 2, (p[1] + q[1]) / 2); } }
 function ribbon(gb, pts, w, y, off, uvAcross, vLen, col){
-  const n = pts.length; if (n < 2) return; let L = 0, prev = null;
+  pts = densify(pts, 3); const n = pts.length; if (n < 2) return; let L = 0, prev = null;
   for (let i = 0; i < n; i++){
     const p = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
     let tx = b[0] - a[0], tz = b[1] - a[1]; const tl = Math.hypot(tx, tz) || 1; tx /= tl; tz /= tl;
@@ -193,9 +332,11 @@ function buildGround(){
   // vann
   const wm = new THREE.MeshPhongMaterial({ color: lin('#2a5a72'), specular: 0x9fb8c8, shininess: 90, normalMap: TX.waterN, normalScale: new THREE.Vector2(0.45, 0.45) });
   TX.waterN.repeat.set(60, 60);
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2), wm); water.position.set((BB[0] + BB[2]) / 2, 0, (BB[1] + BB[3]) / 2); water.receiveShadow = true; scene.add(water); W.water = wm;
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2), wm); water.position.set((BB[0] + BB[2]) / 2, 0, (BB[1] + BB[3]) / 2); water.receiveShadow = true; noTerrain(wm); scene.add(water); W.water = wm;
   // land med kaimur ned i vannet
-  const lg = flatGeo(C.land, GROUND); const lm = new THREE.Mesh(lg, mat(TX.ground)); lm.receiveShadow = true; scene.add(lm);
+  const lg = terrFlat(C.land, GROUND, 0.2), lm = groundLayer(new THREE.Mesh(lg, mat(TX.ground)), 0); lm.material.depthWrite = false;
+  /* bunn: usynlig, grov kopi 2 m under bakken som bare skriver dybde, så bakketopper skjuler bakkelag som ligger bak */
+  if (TERR.H){ const base = new THREE.Mesh(terrFlat(C.land, GROUND - 2, 1.5), new THREE.MeshBasicMaterial({ colorWrite: false })); base.renderOrder = -5; scene.add(base); } lm.receiveShadow = true; scene.add(lm);
   const gb = new GB(), wc = lin('#ffffff');
   for (const [r, holes] of C.land) for (const ring of [r, ...holes]){
     for (let i = 0; i < ring.length; i++){ const a = ring[i], b = ring[(i + 1) % ring.length]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.01) continue;
@@ -208,7 +349,7 @@ function buildGround(){
   const byK = {}; for (const a of C.areas) (byK[a.k] = byK[a.k] || []).push([a.r, a.h]);
   const AM = { grass: [TX.grass, 0.05], wood: [TX.wood, 0.05], plaza: [TX.cobble, 0.09], beach: [TX.sand, 0.04], rock: [TX.rock, 0.04], pitch: [TX.grass, 0.06], parking: [TX.road, 0.07], quay: [TX.quay, 0.03] };
   const ORD = { quay: 1, parking: 2, beach: 2, rock: 2, wood: 3, grass: 3, pitch: 4, plaza: 5 };
-  for (const k in byK){ const [t, y] = AM[k] || [TX.ground, 0.03]; const m = groundLayer(new THREE.Mesh(flatGeo(byK[k], GROUND + 0.02), mat(t, { off: ORD[k] || 1 })), ORD[k] || 1); scene.add(m); if (k === 'parking'){ m.material.map = TX.flat.clone(); m.material.map.repeat.set(1 / 4, 1 / 4); m.material.map.needsUpdate = true; } }
+  for (const k in byK){ const [t, y] = AM[k] || [TX.ground, 0.03]; const m = groundLayer(new THREE.Mesh(terrFlat(byK[k], GROUND + 0.02, 0.2), mat(t, { off: ORD[k] || 1 })), ORD[k] || 1); scene.add(m); if (k === 'parking'){ m.material.map = TX.flat.clone(); m.material.map.repeat.set(1 / 4, 1 / 4); m.material.map.needsUpdate = true; } }
   // brygger
   const pg = new GB(); for (const p of C.piers) ribbon(pg, p.p, Math.max(2.5, p.w), GROUND + 0.02, 0, 0, 2, WHITE);
   { const g = pg.build(); const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * 1.5); const m = new THREE.Mesh(g, mat(TX.deck)); m.receiveShadow = true; scene.add(m); }
@@ -218,7 +359,7 @@ const BIGK = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', '
 function buildRoads(){
   const asph = new GB(), asph2 = new GB(), walk = new GB(), cob = new GB(), foot = new GB(), curb = new GB(), JN = new Map(); W.junctions = JN;
   for (const r of C.roads){
-    const car = CARK.has(r.k);
+    const car = CARK.has(r.k); TERR.comp = r.b ? bridgeComp(r) : null;
     if (car){
       ribbon(asph, r.p, r.w, GROUND + 0.03, 0, 1, 6, WHITE);
       if (r.k !== 'service' && !r.b){ const sl = r.sl || (r.w >= 9 ? 3.4 : 2.6), sr = r.sr || sl;
@@ -230,6 +371,7 @@ function buildRoads(){
     } else if (r.k === 'pedestrian' || r.k === 'living_street'){ ribbon(cob, r.p, r.w, GROUND + 0.03, 0, 3, 3, WHITE); W.lanes.push({ p: r.p, off: 0, w: r.w * 0.7 }); }
     else { ribbon(foot, r.p, r.w, GROUND + 0.03, 0, 2, 2, WHITE); W.lanes.push({ p: r.p, off: 0, w: r.w * 0.5 }); }
   }
+  TERR.comp = null;
   // kryss: runde plater fyller hullene der veistykkene møtes
   const disc = (gb, x, z, rad, y) => { const N = 20, c = gb.vert(x, y, z, 0, 1, 0, x / 6, z / 6, WHITE), vs = []; for (let i = 0; i <= N; i++){ const a = i / N * Math.PI * 2, px = x + Math.cos(a) * rad, pz = z + Math.sin(a) * rad; vs.push(gb.vert(px, y, pz, 0, 1, 0, px / 6, pz / 6, WHITE)); } for (let i = 0; i < N; i++) gb.tri(c, vs[i + 1], vs[i]); };
   for (const j of JN.values()){ if (j.n < 2) continue; disc(asph, j.x, j.z, j.w / 2, GROUND + 0.03); if (j.s) disc(walk, j.x, j.z, j.w / 2 + j.s, GROUND + 0.03); }
@@ -279,7 +421,7 @@ function buildLaneLines(){
   for (const r of C.roads){
     if (!CARK.has(r.k) || r.k === 'service' || r.k === 'living_street' || r.w < 5.5) continue;
     const L = lenOf(r.p), s0 = jn(r.p[0]), s1 = L - jn(r.p[r.p.length - 1]); if (s1 - s0 < 6) continue;
-    const big = BIGK.has(r.k);
+    const big = BIGK.has(r.k); TERR.comp = r.b ? bridgeComp(r) : null;
     // gul stiplet midtlinje på toveiskjørte gater (3 m strek, 9 m mellomrom i by)
     if (!r.o) for (const seg of pieces(r, s0, s1, 3, 9)) ribbon(ye, seg, 0.13, GROUND + 0.03, 0, 0, 1, YC);
     // envei med plass til to felt: hvit stiplet skillelinje
@@ -287,6 +429,7 @@ function buildLaneLines(){
     // hvite kantlinjer på hovedgatene
     if (big && r.w >= 7) for (const seg of pieces(r, s0, s1, 2, 0)){ ribbon(wh, seg, 0.12, GROUND + 0.03, r.w / 2 - 0.35, 0, 1, WC); ribbon(wh, seg, 0.12, GROUND + 0.03, -(r.w / 2 - 0.35), 0, 1, WC); }
   }
+  TERR.comp = null;
   scene.add(groundLayer(new THREE.Mesh(wh.build(), mat(null, { color: lin('#f0f0ea'), off: 11 })), 11), groundLayer(new THREE.Mesh(ye.build(), mat(null, { color: lin('#e9b030'), off: 11 })), 11));
 }
 function buildMarkings(){
@@ -431,6 +574,7 @@ function buildBuildings(){
     const lmp = typeof isLmPart === 'function' && isLmPart(b); if ((typeof isDomPart === 'function' && isDomPart(b)) || lmp){ if (!lmp) DOM.parts.push(b); const r = b.r.slice(); if (signedArea(r) < 0) r.reverse(); const bb = [1e9, 1e9, -1e9, -1e9]; for (const p of r){ bb[0] = Math.min(bb[0], p[0]); bb[1] = Math.min(bb[1], p[1]); bb[2] = Math.max(bb[2], p[0]); bb[3] = Math.max(bb[3], p[1]); }
       const rec = { r, bb, h: b.h, b }; W.bld.push(rec); for (let gx = Math.floor(bb[0] / CELL); gx <= Math.floor(bb[2] / CELL); gx++) for (let gz = Math.floor(bb[1] / CELL); gz <= Math.floor(bb[3] / CELL); gz++){ const k = gx * 10007 + gz; if (!W.bIndex.has(k)) W.bIndex.set(k, []); W.bIndex.get(k).push(rec); } return; }
     const st = styleOf(b), base = GROUND + (b.m || 0), top = GROUND + b.h; let r = b.r.slice(); if (signedArea(r) < 0) r.reverse();
+    if (TERR.H){ let lo = 1e9; for (let i = 0; i < r.length; i++){ const a = r[i], c = r[(i + 1) % r.length], n = Math.max(1, Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 2)); for (let k = 0; k <= n; k++) lo = Math.min(lo, terrD(a[0] + (c[0] - a[0]) * k / n, a[1] + (c[1] - a[1]) * k / n)); } TERR.anchor = lo; b.gy = lo; }
     TILE = '|' + Math.floor(r[0][0] / 220) + ',' + Math.floor(r[0][1] / 220);
     const col = lin(st.col);
     const ob = obb(r), rectish = ob && Math.abs(signedArea(r)) / ob.A > 0.82, w = ob ? ob.mxv - ob.mnv : 0, l = ob ? ob.mxu - ob.mnu : 0;
@@ -502,6 +646,7 @@ function buildBuildings(){
       if (b.h > 4){ const gp = gbOf(st.kind); let acc = 0; for (let i = 0; i < r.length; i++){ const a = r[i], c = r[(i + 1) % r.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < 0.05) continue; const nx = (c[1] - a[1]) / L, nz = -(c[0] - a[0]) / L;
         const v0 = gp.vert(a[0], top, a[1], nx, 0, nz, acc / st.bay, 0.02, col), v1 = gp.vert(c[0], top, c[1], nx, 0, nz, (acc + L) / st.bay, 0.02, col), v2 = gp.vert(c[0], top + 0.7, c[1], nx, 0, nz, (acc + L) / st.bay, 0.06, col), v3 = gp.vert(a[0], top + 0.7, a[1], nx, 0, nz, acc / st.bay, 0.06, col); gp.quad(v0, v3, v2, v1); acc += L; } }
     }
+    TERR.anchor = null;
     // indeks for kollisjon
     const bb = [1e9, 1e9, -1e9, -1e9]; for (const p of r){ bb[0] = Math.min(bb[0], p[0]); bb[1] = Math.min(bb[1], p[1]); bb[2] = Math.max(bb[2], p[0]); bb[3] = Math.max(bb[3], p[1]); }
     const rec = { r, bb, h: b.h, b }; W.bld.push(rec);

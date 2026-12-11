@@ -35,6 +35,7 @@ Spillet er én selvstendig HTML-fil: build.py limer inn three.js, GLTFLoader (pa
 - Koordinater: meter, x øst, z sør, origo ved Torvet (58.14628 N, 7.99695 E).
 - Lagring: `localStorage` `lk-save` (fremdrift) og `lk-look` (karakter). Skylagring i Firestore `saves/{uid}` bare på github.io-adressen.
 - Claude-artifactvisningen blokkerer `fetch()` og blob-URL-er: GLTFLoader er patchet til data-URL-er og vanlig TextureLoader. Ikke fjern disse patchene i build.py.
+- Terreng (`data/terrain.png`, `tools/terrain.py`): geometri bygges flatt på GROUND, og shaderen (patchet `Material.prototype.onBeforeCompile` i engine.js) løfter alt med `terrD(x, z)`. Ekte bakkehøyde er `groundY(x, z)`. Logikk som projiserer 3D-punkter til skjermen må bruke `groundY`. Materialer som ikke skal løftes, får `noTerrain(m)`.
 - Bakkelagene bruker `depthWrite: false` + `renderOrder` (groundLayer) mot flimring. Ikke slå på logarithmicDepthBuffer (gir gjennomsiktige hus på iPhone).
 
 ## Testing (Playwright)

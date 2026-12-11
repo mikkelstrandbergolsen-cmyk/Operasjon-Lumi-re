@@ -197,7 +197,7 @@ function storyUpdate(dt){
       if (d < S.min){ UI.meter(-1); failStep('Kureren oppdaget deg. Prøv igjen.'); break; }
       if (d > S.max){ STORY.st.lost += dt; UI.hint('Du er i ferd med å miste ham!'); if (STORY.st.lost > 6){ UI.meter(-1); failStep('Du mistet kureren.'); } } else STORY.st.lost = 0;
       if (k.done){ UI.meter(-1); nextStep(); } break; }
-    case 'photo': { if (IN.photo){ UI.flash(); const ok = S.who.every(id => { const a = A(id), d = dist(a); const v = new THREE.Vector3(a.x, GROUND + 1.5, a.z).project(camera); return d < S.maxD && Math.abs(v.x) < 0.8 && Math.abs(v.y) < 0.85 && v.z < 1; });
+    case 'photo': { if (IN.photo){ UI.flash(); const ok = S.who.every(id => { const a = A(id), d = dist(a); const v = new THREE.Vector3(a.x, groundY(a.x, a.z) + 1.5, a.z).project(camera); return d < S.maxD && Math.abs(v.x) < 0.8 && Math.abs(v.y) < 0.85 && v.z < 1; });
         const tooClose = S.who.some(id => dist(A(id)) < S.minD);
         if (tooClose){ document.body.classList.remove('photo'); failStep('For nært – de så deg.'); } else if (ok){ document.body.classList.remove('photo'); nextStep(); } else UI.toast('Begge må være i bildet, innenfor 45 m.'); } break; }
     case 'chase': { const k = A(S.who); STORY.st.t -= dt; UI.timer(STORY.st.t); if (dist(k) < 1.7){ UI.timer(-1); k.mode = 'face'; nextStep(); } else if (STORY.st.t <= 0 || k.done){ UI.timer(-1); failStep('Kureren slapp unna.'); } break; }
@@ -341,10 +341,10 @@ const UI = { dlg: null };
     const h = Math.floor(G.hour), m = Math.floor((G.hour - h) * 60); el('clock').textContent = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
     const t = STORY.target; if (t){ const d = Math.hypot(t.x - PL.x, t.z - PL.z); el('obj-d').textContent = d > 1000 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m'; } else el('obj-d').textContent = '';
     // navneskilt over historiefigurer
-    for (const k in STORY.actors){ const a = STORY.actors[k], v = new THREE.Vector3(a.x, GROUND + 2.15, a.z), d = v.distanceTo(camera.position); v.project(camera);
+    for (const k in STORY.actors){ const a = STORY.actors[k], v = new THREE.Vector3(a.x, groundY(a.x, a.z) + 2.15, a.z), d = v.distanceTo(camera.position); v.project(camera);
       const on = v.z < 1 && d < 40 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; a.tag.style.display = on ? 'block' : 'none'; if (on) a.tag.style.transform = `translate(${(v.x + 1) / 2 * innerWidth}px,${(1 - v.y) / 2 * innerHeight}px) translate(-50%,-100%)`; }
     // markør for målet
-    const mk = el('marker'); if (t){ const v = new THREE.Vector3(t.x, GROUND + (t.av ? 2.6 : 2.2), t.z).project(camera); const on = v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1; mk.style.display = on ? 'block' : 'none'; if (on) mk.style.transform = `translate(${(v.x + 1) / 2 * innerWidth}px,${(1 - v.y) / 2 * innerHeight}px) translate(-50%,-100%)`; } else mk.style.display = 'none';
+    const mk = el('marker'); if (t){ const v = new THREE.Vector3(t.x, groundY(t.x, t.z) + (t.av ? 2.6 : 2.2), t.z).project(camera); const on = v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1; mk.style.display = on ? 'block' : 'none'; if (on) mk.style.transform = `translate(${(v.x + 1) / 2 * innerWidth}px,${(1 - v.y) / 2 * innerHeight}px) translate(-50%,-100%)`; } else mk.style.display = 'none';
   };
   UI.sync = () => { for (const b of document.querySelectorAll('[data-cam]')) b.classList.toggle('on', b.dataset.cam === G.mode); for (const b of document.querySelectorAll('[data-gfx]')) b.classList.toggle('on', b.dataset.gfx === G.gfx); for (const b of document.querySelectorAll('[data-season]')) b.classList.toggle('on', b.dataset.season === SEASON.mode); };
 })();

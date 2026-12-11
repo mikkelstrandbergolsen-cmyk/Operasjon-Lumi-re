@@ -4,9 +4,9 @@ const $ = id => document.getElementById(id);
 function loading(t, p){ $('ld-t').textContent = t; $('ld-f').style.width = (p * 100) + '%'; return new Promise(r => setTimeout(r, 30)); }
 async function boot(){
   try { G.mode = localStorage.getItem('lk-cam') || 'chase'; } catch (e) {}
-  await loading('Starter grafikk…', 0.05); initRenderer();
+  await loading('Starter grafikk…', 0.05); initRenderer(); await terrainLoad();
   await loading('Bygger kysten, kaiene og gatene…', 0.15); makeTextures(); buildSky(); buildGround(); buildRoads();
-  await loading('Reiser ' + C.bld.length + ' bygg i ekte størrelse…', 0.35); buildBuildings(); buildLandmarks(); buildMarkings();
+  await loading('Reiser ' + C.bld.length + ' bygg i ekte størrelse…', 0.35); buildBuildings(); buildLandmarks(); landmarksOnTerrain(); buildMarkings();
   await loading('Planter trær og legger kart…', 0.55); buildMasks(); try { buildFiskebrygga(); } catch (e){ console.warn('[fiskebrygga]', e); } try { buildFountains(); } catch (e){ console.warn('[fontener]', e); } buildTrees(); try { buildSeason(); } catch (e){ console.warn('[årstid]', e); } setTime(G.hour);
   await loading('Lager kart og ruter…', 0.65); prepLanes(); buildPathGrid(); UI.buildMap(); UI.mapInit && UI.mapInit(); places(); pickHome(); pickCasino();
   await loading('Vekker innbyggerne (motion capture)…', 0.8); try { await avLoad(); } catch (e) { console.warn('[avatar]', e); }
@@ -17,6 +17,14 @@ async function boot(){
   requestAnimationFrame(loop);
 }
 let lobbyOn = false;
+/* landemerkene står på én høyde i stedet for å bøyes etter bakken */
+function landmarksOnTerrain(){ if (!TERR.H) return; for (const k in LM.groups){ const g = LM.groups[k], b = new THREE.Box3().setFromObject(g), c = b.getCenter(new THREE.Vector3()); terrFlatten(g, terrD(c.x, c.z)); } }
+/* kameraet følger terrenget: logikken regner flatt, så hele kameraet flyttes opp med bakken under spilleren */
+{ const _cu = cameraUpdate; let lastDy = 0;
+  cameraUpdate = function(dt){ camera.position.y -= lastDy; _cu(dt); lastDy = 0; if (G.inside || !TERR.H) return;
+    let dy = STORY.cine ? terrD(STORY.cine.lx, STORY.cine.lz) : terrD(PL.x, PL.z); camera.position.y += dy;
+    const gmin = groundY(camera.position.x, camera.position.z) + 0.45; if (camera.position.y < gmin){ dy += gmin - camera.position.y; camera.position.y = gmin; }
+    lastDy = dy; }; }
 function lobby(on){
   lobbyOn = on; $('lobby').hidden = !on; document.body.classList.toggle('inlobby', on); G.paused = on;
   const s = storyLoad(); $('b-cont').hidden = !s; $('b-new').textContent = s ? 'Nytt spill' : 'Start';
@@ -52,7 +60,7 @@ function loop(t){
   }
   IN.act = false; IN.photo = false;
   cameraUpdate(dt);
-  sun.position.set(PL.x + G.sunDir.x * 300, G.sunDir.y * 300, PL.z + G.sunDir.z * 300); sun.target.position.set(PL.x, GROUND, PL.z);
+  sun.position.set(PL.x + G.sunDir.x * 300, G.sunDir.y * 300, PL.z + G.sunDir.z * 300); sun.target.position.set(PL.x, GROUND, PL.z); { const ty = terrD(PL.x, PL.z); sun.position.y += ty; sun.target.position.y += ty; } TERR.u.s.value.z = G.inside ? 0 : 1;
   renderer.render(G.inside ? curInt().scene : scene, camera);
   UI.hud(); if ((frames & 3) === 0) UI.mini(); frames++;
   if ((frames & 255) === 0 && !G.paused && !lobbyOn){ PL._sx = PL.x; storySave(); }
