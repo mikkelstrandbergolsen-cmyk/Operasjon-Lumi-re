@@ -1,0 +1,72 @@
+# Kvalitetsrevisjon – Operasjon Lumière (fase 1)
+
+Dato: 11.12.2026. Versjon: commit `6ea04d9` (lyd og bilkjøring).
+Skjermbilder: `docs/screenshots/before/` (lages med `python3 tests/audit.py docs/screenshots/before`).
+Tall per sted: `docs/screenshots/before/rapport.json`.
+
+## Hvordan det ble testet
+
+- `tests/csp_check.py`: figurene laster under artifact-reglene (`AV.ready = True`).
+- `tests/playthrough.py`: alle 7 oppdrag til og med poker, `FERDIG` på 79 s, ingen sidefeil.
+- `tests/audit.py` (ny): 13 steder (dag og natt) i fire skjermstørrelser:
+  - 1440×900 og 1100×750 (Mac);
+  - 393×852 og 430×932 (iPhone, mobil brukeragent, berøring).
+  
+  Den tar også bilder av pause, kart, leilighet og kasino. Konsollen ble logget, og det var 0 feil og 0 advarsler i alle størrelser.
+- Lekkasjetest: fem steder ble besøkt fire ganger. Teller for geometri, teksturer, objekter og JS-minne ble registrert.
+- Bildefrekvens på ekte GPU, i den innebygde nettleseren på M4 (fra forrige runde): stabilt 60 FPS, verste bilde 17–18 ms. Med middels grafikk: 219 tegnekall og 466 000 trekanter.
+- I hodeløs Chromium (programvare-GPU, høy grafikk) var det 50–708 tegnekall per sted, flest i Markens gate (708) og ved kasinoet (635). Tidstall fra hodeløs modus er ikke pålitelige og er ikke brukt.
+
+## Feil (skal rettes i fase 2)
+
+| # | Alvor | Feil | Årsak | Tiltak |
+|---|---|---|---|---|
+| F1 | Høy | Minnelekkasje på grafikkortet. Teksturer: 205 → 451 etter fire runder, mens bare 91 er i bruk. Over tid kan det gi krasj eller treghet på iPhone. | `Avatar.dispose()` fjerner bare figuren fra scenen. Skjelettets beintekstur (lages av three.js for hver figur), de klonede materialene og animasjonsmikseren frigis aldri når fotgjengere og oppdragsfigurer forsvinner. | Frigi beintekstur, materialer og mikser i `dispose()`. |
+| F2 | Middels | Møtet på «Bystranda» (oppdrag 6) skjer ved en husvegg ca. 120 m fra stranda. | `P.strand = spotNear(470, -40)`, men strandflaten i OSM ligger ved x 558–664, z −9–71. | Flytt punktet til strandflaten. |
+| F3 | Middels | Butikkvinduene lyser helt hvitt og flatt om natta (se `mac-natt-havn.jpg`). | Lystesturen fyller hele glassflaten med én lys farge på full styrke. | Tegn et enkelt interiør (hyller, taklys, varm gradient) i lystesturen og senk styrken. |
+| F4 | Lav | Hovedmenyen på iPhone er tungt å lese: hvit tekst rett over en lys og travel by. | Ingen mørk bakgrunn bak tekstblokken på smale skjermer. | Mørk gradient bak menyen på smal skjerm. |
+| F5 | Lav | «Fortsett» starter alltid oppdraget på nytt hjemme, selv om posisjonen lagres. | `startGame` bruker `HOME.door` i stedet for `s.x/s.z`. | Beholdes. Det er en bevisst og trygg løsning, fordi et oppdrag ikke kan gjenopptas midt i et steg. Lagret posisjon brukes ikke. Endres ikke uten avtale, fordi det berører lagrede spill. |
+
+Ikke gjenskapt:
+- Den mørke svevende boksen på en fasade fra forrige runde dukket ikke opp på de 13 stedene. MÅ VERIFISERES ved videre spilling.
+- Den mørke «pytten» på Torvet er et vannspeil fra OSM-dataene, tegnet flatt med mørk kant. Om den finnes slik i virkeligheten MÅ VERIFISERES.
+
+## Svakheter i grafikk og innhold (senere faser, ikke feil)
+
+1. **Flat verden.** Alt står på `GROUND = 1.0`. Odderøya, Baneheia og Tangen er flate. Hører til fase 3 (terreng).
+2. **Landemerker er vanlige OSM-blokker**, bortsett fra Domkirken:
+   - Kilden og Kunstsilo er hvite kasser (`mac-kilden.jpg`, `mac-kunstsilo.jpg`).
+   - Christiansholm er en lav, rektangulær bygning uten rundt tårn.
+   - Odderøya fyr synes ikke.
+   
+   Hører til fase 4.
+3. **Fasader:**
+   - Posebyen-regelen (`cz < -230 && h < 10` gir tre) treffer dårlig. Hjemmet «i Posebyen» står ved en pusset bygård (`mac-posebyen.jpg`).
+   - Alle hus av samme type har samme vindusmønster, og om natta lyser de samme vinduene i hvert hus.
+   
+   Hører til fase 4 og 5.
+4. **Lys om natta:** gatelyktene lyser ikke opp bakken, så gatene blir svarte (`mac-natt-sentrum.jpg`). Hører til fase 5.
+5. **Vann:** én blank flate med normalkart, uten skum mot kai og uten refleksjon. Hører til fase 5.
+6. **Figurer:** fotgjengergrupper ser ofte like ut (samme kvinnemodell med gule bukser), fordi klærne til kvinnemodellen ikke kan farges. Hører til fase 5, og utskifting av figurmodeller krever godkjenning.
+7. **Torvet:** brosteinen gir moiré på avstand. Hører til fase 5 (mipmaps og anisotropi på bakketeksturen).
+8. **Kasinoet** settes på det største bygget nær Fiskebrygga, uten tilknytning til et bestemt sted. Hører til fase 6.
+9. **Ingen FPS-måler eller utviklermeny** i spillet. Hører til fase 7.
+10. **Tegnekall:** opptil 700 på høy grafikk i tette gater. Bør ned med instansiering og LOD. Hører til fase 7.
+
+## Det som fungerer bra
+
+- Alle 7 oppdrag kan fullføres. Poker-krasjet fra forrige runde er rettet.
+- Ingen konsollfeil i noen skjermstørrelse.
+- HUD, joystick, E-knapp, LØP/BREMS og fartsmåler overlapper ikke på 393 og 430 px bredde.
+- Pausemenyen og det store kartet er lesbare på iPhone.
+- Lyd og bilkjøring fra forrige runde virker. JS-minnet holder seg på 77 MB.
+
+## Plan for fase 2
+
+1. F1: frigi figurressurser i `Avatar.dispose()` (actors.js), og kjør lekkasjetesten igjen.
+2. F2: flytt Bystranda-punktet (story.js).
+3. F3: nytt nattbilde for butikkvinduer (engine.js).
+4. F4: mørk gradient bak menyen på smal skjerm (page.html).
+5. Bygg, kjør `csp_check.py`, `playthrough.py` og `audit.py` (etter-bilder i `docs/screenshots/after/`), og commit og push.
+
+Fase 3 (terreng) starter med en undersøkelse av Kartverkets høydedata og et forslag til format. Kartformatet og `city.json` endres ikke før Mikkel har godkjent det.
