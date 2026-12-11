@@ -24,6 +24,6 @@ gl = gl.replace("if ( typeof createImageBitmap !== 'undefined' && /Firefox/.test
 s += '\n<script>' + gl + '\n' + open(p('vendor/three/SkeletonUtils.js')).read() + '</script>'
 s += '\n<script>const AV3_DATA = ' + json.dumps(av) + ';</script>'
 s += '\n<script>const CITY = ' + open(p('data/city.json')).read() + ';</script>'
-for f in ['engine.js', 'landmarks.js', 'actors.js', 'life.js', 'story.js', 'home.js', 'casino.js', 'lobby.js', 'main.js']: s += '\n<script>\n' + open(p('src', f)).read() + '\n</script>'
+for f in ['engine.js', 'landmarks.js', 'actors.js', 'life.js', 'story.js', 'home.js', 'casino.js', 'drive.js', 'audio.js', 'lobby.js', 'main.js']: s += '\n<script>\n' + open(p('src', f)).read() + '\n</script>'
 h = open(p('src/page.html')).read().replace('<!--SCRIPTS-->', s)
 open(p(out), 'w').write(h); print(out, len(h))

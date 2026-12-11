@@ -76,6 +76,9 @@ body.inside #minw{display:none}
 .ib{width:40px;height:40px;border-radius:3px;border:0;background:var(--glass);display:grid;place-items:center;font-weight:800;backdrop-filter:blur(6px)}
 #minw{left:calc(14px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom))} #mini{width:150px;height:150px;display:block;filter:drop-shadow(0 4px 12px rgba(0,0,0,.4))}
 #stam{width:150px;height:5px;margin-top:8px;background:rgba(0,0,0,.45);border-radius:3px;overflow:hidden} #stam-f{height:100%;background:#7fd1ff} #stam.low #stam-f{background:var(--acc)}
+#speedo{right:calc(22px + env(safe-area-inset-right));bottom:calc(272px + env(safe-area-inset-bottom));font-variant-numeric:tabular-nums;font-size:18px}
+@media (hover:hover) and (pointer:fine){#speedo{right:auto;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom))}}
+body.driving #stam{visibility:hidden}
 #hint{left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--glass);padding:8px 14px;border-radius:3px;font-weight:700}
 #meter{left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);width:220px;height:8px;background:rgba(0,0,0,.5);border-radius:4px;overflow:hidden} #meter-f{height:100%;background:linear-gradient(90deg,#4aa3ff,#ffcc33,#ff5a3a)}
 #timer{left:50%;top:calc(88px + env(safe-area-inset-top));transform:translateX(-50%);font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;text-shadow:0 2px 8px #000}
@@ -103,6 +106,7 @@ body.photo::after{content:"";position:fixed;inset:12vh 14vw;border:2px solid rgb
 #b-run{bottom:calc(30px + env(safe-area-inset-bottom))} #b-act{bottom:calc(110px + env(safe-area-inset-bottom));right:calc(100px + env(safe-area-inset-right))} #b-act.lit{background:var(--acc);border-color:var(--acc)}
 #b-photo{bottom:calc(190px + env(safe-area-inset-bottom));display:none} body.photo #b-photo{display:block;background:#fff;color:#111}
 @media (hover:hover) and (pointer:fine){#joy,#b-run,#b-act{display:none} #mini{width:180px;height:180px} #stam{width:180px}}
+@media not all and (hover:hover) and (pointer:fine){#hint{bottom:calc(330px + env(safe-area-inset-bottom))}}
 @media (max-width:540px){#clock{display:none} #obj{max-width:52vw;padding:7px 10px} #obj-t{font-size:14px}}
 /* meny, kart, poker */
 .ov{position:fixed;inset:0;z-index:35;background:rgba(6,8,12,.72);display:grid;place-items:center;backdrop-filter:blur(4px)}
@@ -166,6 +170,7 @@ body.photo::after{content:"";position:fixed;inset:12vh 14vw;border:2px solid rgb
 <div class="hud" id="hint" hidden></div>
 <div class="hud" id="meter" hidden><div id="meter-f"></div></div>
 <div class="hud" id="timer" hidden></div>
+<div class="hud chip" id="speedo" hidden>0 km/t</div>
 <div class="hud" id="banner"><div id="ban-s"></div><div id="ban-t"></div></div>
 <div class="hud" id="toasts"></div>
 <div id="tags"></div><div id="marker" style="display:none"></div>
@@ -179,8 +184,10 @@ body.photo::after{content:"";position:fixed;inset:12vh 14vw;border:2px solid rgb
   <div class="col"><button class="pri" id="b-resume">Fortsett</button><button id="b-pmap">Kart</button><button id="b-restart">Start oppdraget på nytt</button><button id="b-lobby">Til hovedmenyen</button></div>
   <div class="lbl" style="margin-top:16px">Historien så langt</div><div id="plog"></div>
   <div class="lbl" style="margin-top:16px">Kamera</div><div class="row"><button data-cam="chase">Bak spilleren</button><button data-cam="fp">Førsteperson</button></div>
+  <div class="lbl">Lyd</div><div class="row"><button data-snd="on">På</button><button data-snd="off">Av</button></div>
   <div class="lbl">Grafikk (laster siden på nytt)</div><div class="row"><button data-gfx="low">Lav</button><button data-gfx="mid">Middels</button><button data-gfx="high">Høy</button></div>
   <div class="lbl">Tastatur: WASD gå · Shift løp · E handling · F foto · V kamera · M kart · dra med musa for å se rundt</div>
+  <div class="lbl">I bilen: WASD eller piltaster kjør · mellomrom brems · H tut · E gå ut</div>
 </div></div>
 <div id="bigmap" hidden><canvas id="bigc"></canvas><div class="mb"><button id="b-taxi">Taxi til målet · 150 kr</button><button id="b-mapclose">Lukk</button></div><div class="mz"><button id="b-zin">+</button><button id="b-zout">−</button><button id="b-zme">◎</button></div></div>
 <div class="ov" id="poker" hidden><div class="panel"><h3>LUMIÈRE · HIGH STAKES</h3>
