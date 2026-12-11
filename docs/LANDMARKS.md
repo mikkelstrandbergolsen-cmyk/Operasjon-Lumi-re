@@ -64,3 +64,19 @@ Rettet samtidig: toalettbygg uten høyde i OSM fikk 10,8 m (tre etasjer) og så 
 | Filstørrelse | 77 KB (`.glb`) | målt |
 
 Kilder: [kilden.com – bygget og arkitekturen](https://kilden.com/en/bygget-og-arkitekturen/), [Wikipedia](https://en.wikipedia.org/wiki/Kilden_Performing_Arts_Centre), [designboom](https://www.designboom.com/architecture/ala-architects-kilden-performing-arts-center/), [Architect Magazine](https://www.architectmagazine.com/?p=167467), [Blumer Lehmann](https://www.blumer-lehmann.com/en/references/referencetimber-kristiansand-kilden-performing-arts-center.html).
+
+## Kristiansand domkirke (ny modell, runde 3)
+
+| Hva | Verdi | Kilde |
+|---|---|---|
+| Stil, år, arkitekt | nygotisk korskirke, vigslet 18. mars 1885, Henrik Thrap-Meyer, 700 000 teglstein | snl.no, lokalhistoriewiki.no |
+| Materiale | grå tegl («The gray, brick church») | Wikipedia (en) |
+| Mål | 70 × 39 m og tårn 70 m (snl), men Wikipedia sier 60 m lang. Modellen følger OSM-delene (cirka 60 m) | snl.no, Wikipedia, OSM |
+| Retning | alter i vest, tårn og hovedinngang i øst mot Torvet, korsarmer nær koret | snl.no, lokalhistoriewiki.no |
+| Plan | skip 26 × 23 m, korsarm 14 × 39 m, kor og apsis, fire runde trappetårn, forhall 7 × 22,5 m | OSM building:part i `data/city.json` |
+| Høyder | mønet på 19 m, trappetårnene 19 m, tårnmuren 38 m og spiret til cirka 70 m | OSM og OPPDRAG_RUNDE3 (kote 38) |
+| Tak og spir | skifer, åttekantet kobberspir med fire spirgavler og fire småspir, kule og kors | MÅ VERIFISERES (følger den forrige modellen og oppdraget) |
+| Vinduer | spissbuer, rosevinduer i korsarmgavlene og på tårnet, klokkestue med to åpninger per side | antall og plassering MÅ VERIFISERES |
+| Farger | tegl laget i kode (grå, cirka `#6a6b67`–`#86877f`), stein `#b3afa5`, skifer `#474c53`, kobber `#5f9c82` | MÅ VERIFISERES |
+| Reserve | den gamle kodemodellen (`buildCathedral`) vises hvis `.glb`-fila ikke laster | |
+| Filstørrelse | cirka 116 KB (`.glb`) | målt |

@@ -40,8 +40,8 @@ function cathTextures(){
   return { wall: T(c), tower: T(t), gable: T(r) };
 }
 
-function buildCathedral(){
-  if (!DOM.parts.length) return;
+function buildCathedral(){   // kodemodellen: reserve hvis Blender-modellen ikke laster
+  if (!DOM.parts.length) return null; const grp = new THREE.Group();
   // akse og tårn fra OSM-delene
   let sx = 0, sz = 0, n = 0; const pts = []; for (const b of DOM.parts) for (const p of b.r){ pts.push(p); sx += p[0]; sz += p[1]; n++; }
   const mx = sx / n, mz = sz / n; let cxx = 0, cxz = 0, czz = 0; for (const p of pts){ const dx = p[0] - mx, dz = p[1] - mz; cxx += dx * dx; cxz += dx * dz; czz += dz * dz; }
@@ -107,8 +107,8 @@ function buildCathedral(){
 
   const M = (map, o = {}) => new THREE.MeshLambertMaterial(Object.assign({ map, vertexColors: true, side: THREE.DoubleSide }, o));
   const meshes = [[wallG, M(TXS.wall)], [towG, M(TXS.tower)], [gabG, M(TXS.gable)], [roofG, M(TX.tile, { color: 0xffffff })], [cuG, M(null)], [stoneG, M(null)], [goldG, new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 80, vertexColors: true })]];
-  for (const [g, m] of meshes){ const me = new THREE.Mesh(g.build(), m); me.castShadow = me.receiveShadow = true; scene.add(me); }
-  DOM.center = Wp((uW + T) / 2, 0, 0); DOM.tower = Wp(0, 0, 0);
+  for (const [g, m] of meshes){ const me = new THREE.Mesh(g.build(), m); me.castShadow = me.receiveShadow = true; grp.add(me); }
+  DOM.center = Wp((uW + T) / 2, 0, 0); DOM.tower = Wp(0, 0, 0); return grp;
 }
 
 /* ====================== LANDEMERKER MODELLERT I BLENDER (assets/landmarks/*.glb, se tools/blender/) ======================
@@ -121,6 +121,8 @@ const LM = { list: [
   { id: 'christiansholm', h: 7.6, outline: [[401.26, 233.31], [401.67, 228.56], [400.91, 223.8], [398.79, 219.49], [395.74, 215.73], [391.74, 212.97], [387.22, 211.42], [382.46, 211.09], [377.52, 211.97], [375.94, 207.22], [370.53, 208.98], [373.41, 213.85], [369.65, 217.06], [366.89, 220.82], [365.25, 225.35], [364.83, 230.33], [365.72, 234.86], [367.65, 239.17], [370.83, 242.93], [374.7, 245.58], [379.17, 247.24], [384.04, 247.69], [388.8, 246.8], [393.15, 244.81], [396.79, 241.83], [399.61, 237.84]],
     wall: { gate: [354, 225], pts: [[361.25, 208.85], [361.67, 216.32], [348.28, 230.45], [355.61, 251.66], [375.86, 255.72], [391.82, 277.64], [422.31, 270.66], [429.99, 249.38], [415.52, 244.97], [402.63, 226.72], [400.07, 220.4], [396.38, 215.3], [391.89, 212.56], [387.95, 211.0], [390.87, 199.1], [381.94, 201.86], [361.25, 208.85]] } },
   // Kilden: omrisset (OSM way 273362400) finnes i city.json og brukes til kollisjon.
+  // Domkirken: OSM-delene (t === 'cathedral') brukes til kollisjon via isDomPart, og kodemodellen er reserve.
+  { id: 'domkirken', dom: true, h: 19, outline: [] },
   { id: 'kilden', h: 26.8, outline: [[20.8, 739.41], [-41.86, 752.71], [-44.3, 753.23], [-24.91, 843.79], [44.36, 829.19], [26.44, 745.27]] }
 ], groups: {}, night: [] };
 function lmWallBits(l){ // tynne firkanter langs muren (0,9 m tykke), med 4,4 m åpning ved porten
@@ -133,7 +135,7 @@ function lmWallBits(l){ // tynne firkanter langs muren (0,9 m tykke), med 4,4 m 
 for (const b of C.bld) if (b.t === 'toilets' && !b.L && b.h === 10.8) b.h = 4.4;
 for (const l of LM.list){ if (l.push) C.bld.push({ r: l.outline, h: l.h, t: 'civic', lm: l.id }); if (l.wall) for (const r of lmWallBits(l)) C.bld.push({ r, h: 1, t: 'wall', lm: l.id }); }
 function isLmPart(b){ if (b.lm) return true; let cx = 0, cz = 0; for (const q of b.r){ cx += q[0]; cz += q[1]; } cx /= b.r.length; cz /= b.r.length;
-  return LM.list.some(l => pip(cx, cz, l.outline)); }
+  return LM.list.some(l => !l.dom && pip(cx, cz, l.outline)); }
 function lmFallback(l){ const s = new THREE.Shape(l.outline.map(([x, z]) => new THREE.Vector2(x, -z)));
   const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: l.h, bevelEnabled: false }).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: lin('#dcd8cf') }));
   m.position.y = GROUND; m.castShadow = m.receiveShadow = G.gfx !== 'low'; return m; }
@@ -143,7 +145,17 @@ function oakTex(){ if (TX.oak) return TX.oak; const c = cnv(512, 256), g = c.get
     for (let i = 0; i < 26; i++){ g.fillStyle = `rgba(90,58,30,${0.05 + R() * 0.08})`; g.fillRect(k * 32 + R() * 30, 0, 1 + R() * 1.5, 256); }
     g.fillStyle = 'rgba(60,38,20,.55)'; g.fillRect(k * 32, 0, 1.5, 256); const j = R() * 256; g.fillRect(k * 32, j, 32, 1.2); }
   noise(g, 512, 256, 3000, 90, 160, 0.06); return (TX.oak = tex(c)); }
+function brickTex(){ if (TX.gbrick) return TX.gbrick; const c = cnv(256, 256), g = c.getContext('2d');   // 1 × 1 m grå tegl
+  g.fillStyle = '#a3a49f'; g.fillRect(0, 0, 256, 256); const rows = 13, h = 256 / rows;
+  for (let r = 0; r < rows; r++) for (let k = -1; k < 5; k++){ const x = k * 64 + (r % 2) * 32, t = R(); g.fillStyle = `rgb(${104 + t * 30},${106 + t * 28},${103 + t * 26})`; g.fillRect(x + 2, r * h + 2, 60, h - 3); }
+  noise(g, 256, 256, 2500, 60, 170, 0.08); const t = tex(c); t.repeat.set(1, 1); return (TX.gbrick = t); }
+function slateTex(){ if (TX.slate) return TX.slate; const c = cnv(256, 256), g = c.getContext('2d');   // 2 × 2 m skifer i rader
+  g.fillStyle = '#2f3338'; g.fillRect(0, 0, 256, 256);
+  for (let r = 0; r < 10; r++) for (let k = -1; k < 9; k++){ const t = R(); g.fillStyle = `rgb(${66 + t * 22},${72 + t * 22},${80 + t * 22})`; g.fillRect(k * 32 + (r % 2) * 16 + 1, r * 25.6 + 1, 30, 23); }
+  noise(g, 256, 256, 2000, 40, 120, 0.08); const t = tex(c); t.repeat.set(0.5, 0.5); return (TX.slate = t); }
 function lmMaterial(src){ const n = src.name || '';
+  if (/^tegl/.test(n)) return new THREE.MeshLambertMaterial({ map: brickTex() });
+  if (/^skifer/.test(n)) return new THREE.MeshLambertMaterial({ map: slateTex() });
   if (/^eik/.test(n)) return new THREE.MeshLambertMaterial({ map: oakTex(), side: THREE.DoubleSide });
   if (/^glass/.test(n)){ const m = new THREE.MeshLambertMaterial({ color: src.color, emissive: 0x000000 }); m.userData.glow = lin('#ffcf8a'); LM.night.push(m); return m; }
   return new THREE.MeshLambertMaterial({ color: src.color }); }
@@ -153,13 +165,13 @@ function buildLandmarks(){
   const data = typeof LM_DATA !== 'undefined' ? LM_DATA : {}, ld = new THREE.GLTFLoader();
   for (const l of LM.list){
     const put = o => { if (LM.groups[l.id]) scene.remove(LM.groups[l.id]); LM.groups[l.id] = o; scene.add(o); };
-    put(lmFallback(l));   // vises til modellen er klar (eller for alltid hvis den feiler)
+    put(l.dom ? (buildCathedral() || new THREE.Group()) : lmFallback(l));   // vises til modellen er klar (eller for alltid hvis den feiler)
     if (!data[l.id]) continue;
     ld.parse(avBuf(data[l.id]), '', g => { const root = g.scene; root.position.y = GROUND;
       root.traverse(o => { if (!o.isMesh) return; const src = o.material;
         o.material = lmMaterial(src);
         src.dispose(); o.castShadow = G.gfx !== 'low'; o.receiveShadow = true; });
-      const fb = LM.groups[l.id]; put(root); if (fb && fb.geometry){ fb.geometry.dispose(); fb.material.dispose(); } },
+      const fb = LM.groups[l.id]; put(root); if (fb) fb.traverse(o => { if (o.isMesh){ o.geometry.dispose(); o.material.dispose(); } }); },
       e => console.warn('[landemerke]', l.id, e));
   }
 }
