@@ -119,8 +119,10 @@ const LM = { list: [
   { id: 'kunstsilo', h: 37.5, push: true, outline: [[-6.15, 864.04], [4.91, 916.96], [15.16, 914.85], [24.76, 912.87], [21.53, 897.4], [37.88, 894.02], [28.23, 847.89], [12.44, 851.14], [14.25, 859.82]] },
   // Christiansholm festning: omrisset (OSM way 172698773) finnes i city.json og brukes til kollisjon. Den ytre muren (way 172698770) får tynne kollisjonsbiter med åpning ved porten.
   { id: 'christiansholm', h: 7.6, outline: [[401.26, 233.31], [401.67, 228.56], [400.91, 223.8], [398.79, 219.49], [395.74, 215.73], [391.74, 212.97], [387.22, 211.42], [382.46, 211.09], [377.52, 211.97], [375.94, 207.22], [370.53, 208.98], [373.41, 213.85], [369.65, 217.06], [366.89, 220.82], [365.25, 225.35], [364.83, 230.33], [365.72, 234.86], [367.65, 239.17], [370.83, 242.93], [374.7, 245.58], [379.17, 247.24], [384.04, 247.69], [388.8, 246.8], [393.15, 244.81], [396.79, 241.83], [399.61, 237.84]],
-    wall: { gate: [354, 225], pts: [[361.25, 208.85], [361.67, 216.32], [348.28, 230.45], [355.61, 251.66], [375.86, 255.72], [391.82, 277.64], [422.31, 270.66], [429.99, 249.38], [415.52, 244.97], [402.63, 226.72], [400.07, 220.4], [396.38, 215.3], [391.89, 212.56], [387.95, 211.0], [390.87, 199.1], [381.94, 201.86], [361.25, 208.85]] } }
-], groups: {} };
+    wall: { gate: [354, 225], pts: [[361.25, 208.85], [361.67, 216.32], [348.28, 230.45], [355.61, 251.66], [375.86, 255.72], [391.82, 277.64], [422.31, 270.66], [429.99, 249.38], [415.52, 244.97], [402.63, 226.72], [400.07, 220.4], [396.38, 215.3], [391.89, 212.56], [387.95, 211.0], [390.87, 199.1], [381.94, 201.86], [361.25, 208.85]] } },
+  // Kilden: omrisset (OSM way 273362400) finnes i city.json og brukes til kollisjon.
+  { id: 'kilden', h: 26.8, outline: [[20.8, 739.41], [-41.86, 752.71], [-44.3, 753.23], [-24.91, 843.79], [44.36, 829.19], [26.44, 745.27]] }
+], groups: {}, night: [] };
 function lmWallBits(l){ // tynne firkanter langs muren (0,9 m tykke), med 4,4 m åpning ved porten
   const out = [], w = l.wall, g = w.gate, add = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0); if (L < 0.5) return; const nx = -(z1 - z0) / L * 0.45, nz = (x1 - x0) / L * 0.45; out.push([[x0 + nx, z0 + nz], [x1 + nx, z1 + nz], [x1 - nx, z1 - nz], [x0 - nx, z0 - nz]]); };
   for (let i = 0; i < w.pts.length - 1; i++){ const [ax, az] = w.pts[i], [bx, bz] = w.pts[i + 1], L = Math.hypot(bx - ax, bz - az), t = Math.max(0, Math.min(1, ((g[0] - ax) * (bx - ax) + (g[1] - az) * (bz - az)) / (L * L)));
@@ -135,6 +137,18 @@ function isLmPart(b){ if (b.lm) return true; let cx = 0, cz = 0; for (const q of
 function lmFallback(l){ const s = new THREE.Shape(l.outline.map(([x, z]) => new THREE.Vector2(x, -z)));
   const m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: l.h, bevelEnabled: false }).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: lin('#dcd8cf') }));
   m.position.y = GROUND; m.castShadow = m.receiveShadow = G.gfx !== 'low'; return m; }
+// materialer etter navn fra Blender: eik får bordtekstur laget i kode, glass lyser varmt om kvelden
+function oakTex(){ if (TX.oak) return TX.oak; const c = cnv(512, 256), g = c.getContext('2d');
+  for (let k = 0; k < 16; k++){ const t = R(); g.fillStyle = `rgb(${168 + t * 34},${118 + t * 26},${76 + t * 18})`; g.fillRect(k * 32, 0, 32, 256);
+    for (let i = 0; i < 26; i++){ g.fillStyle = `rgba(90,58,30,${0.05 + R() * 0.08})`; g.fillRect(k * 32 + R() * 30, 0, 1 + R() * 1.5, 256); }
+    g.fillStyle = 'rgba(60,38,20,.55)'; g.fillRect(k * 32, 0, 1.5, 256); const j = R() * 256; g.fillRect(k * 32, j, 32, 1.2); }
+  noise(g, 512, 256, 3000, 90, 160, 0.06); return (TX.oak = tex(c)); }
+function lmMaterial(src){ const n = src.name || '';
+  if (/^eik/.test(n)) return new THREE.MeshLambertMaterial({ map: oakTex(), side: THREE.DoubleSide });
+  if (/^glass/.test(n)){ const m = new THREE.MeshLambertMaterial({ color: src.color, emissive: 0x000000 }); m.userData.glow = lin('#ffcf8a'); LM.night.push(m); return m; }
+  return new THREE.MeshLambertMaterial({ color: src.color }); }
+{ const _st = setTime; setTime = function(h){ _st(h); const n = G.night || 0, e = n > 0.2 ? Math.min(1, (n - 0.2) * 2) : 0;   // samme kurve som vinduene i byen
+    for (const m of LM.night) m.emissive.copy(m.userData.glow).multiplyScalar(e * 0.55); }; }
 function buildLandmarks(){
   const data = typeof LM_DATA !== 'undefined' ? LM_DATA : {}, ld = new THREE.GLTFLoader();
   for (const l of LM.list){
@@ -143,7 +157,7 @@ function buildLandmarks(){
     if (!data[l.id]) continue;
     ld.parse(avBuf(data[l.id]), '', g => { const root = g.scene; root.position.y = GROUND;
       root.traverse(o => { if (!o.isMesh) return; const src = o.material;
-        o.material = new THREE.MeshLambertMaterial({ color: src.color });
+        o.material = lmMaterial(src);
         src.dispose(); o.castShadow = G.gfx !== 'low'; o.receiveShadow = true; });
       const fb = LM.groups[l.id]; put(root); if (fb && fb.geometry){ fb.geometry.dispose(); fb.material.dispose(); } },
       e => console.warn('[landemerke]', l.id, e));

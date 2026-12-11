@@ -82,3 +82,30 @@ Rettet: F1, F2, F3, F4 og F6. F5 er beholdt med vilje.
 - F6: playthrough kjørt åtte ganger, alle endte med FERDIG og ingen sidefeil. Én kjøring nådde testens tidsgrense på cirka 100 s uten feil.
 - `csp_check.py`: `AV.ready = True`.
 - `audit.py`: 0 konsollfeil i alle fire skjermstørrelser. Etter-bilder ligger i `docs/screenshots/after/`.
+
+## Runde 3, fase A: Kilden, ny Domkirke og Fiskebrygga (plan)
+
+Oppdrag: `docs/OPPDRAG_RUNDE3.md`, del 1 og fase A. Ett bygg per commit.
+
+1. **Kilden.**
+   - Blender-skript `tools/blender/kilden.py`. Omriss fra OSM way 273362400. Vestsiden (93 m) vender mot vannet.
+   - Svart hovedvolum, glassfoajé mot sjøen, og en buet eikeflate med bordtekstur laget i kode som henger ut fra takkanten.
+   - Glasset lyser om natta.
+2. **Domkirken på nytt i Blender.**
+   - Grå tegl, skifertak og kobberspir.
+   - Mål: 70 × 39 m, tårn 70 m, toppen av tårnmuren på kote 38.
+   - Dagens kodemodell i `landmarks.js` blir reserveblokk.
+3. **Fiskebrygga.**
+   - Modulhus av tre (saltak, panel, store vinduer, uteservering) plassert etter OSM-omrissene på begge sider av Gravane.
+   - Bryggegolv i tre og broer.
+   - Parodinavn på restaurantene.
+
+For hvert bygg:
+- research med kilder i `docs/LANDMARKS.md`;
+- bilder fra flere vinkler, dag og natt;
+- `csp_check.py`, `playthrough.py` og lekkasjetest;
+- bygg av `index.html`, commit og push.
+
+Til slutt i fasen:
+- `audit.py` (før: `docs/screenshots/runde3-A-for/`, etter: `runde3-A-etter/`);
+- egen spilling på Mac- og iPhone-størrelse.

@@ -46,3 +46,21 @@ Merk: omrisset til hele bygget manglet i `city.json`, fordi `tools/city.py` drop
 Kollisjon: festningens omriss fra `city.json`, pluss tynne murbiter langs den ytre muren. Den eneste gangveien i OSM som krysser muren går gjennom porten, og der er det åpning.
 
 Rettet samtidig: toalettbygg uten høyde i OSM fikk 10,8 m (tre etasjer) og så ut som boligblokker. Ett av dem står rett ved festningen. `tools/city.py` gir dem nå 1 etasje, og spillet retter de fem byggene i minnet til 4,4 m. `city.json` er ikke endret.
+
+## Kilden teater- og konserthus
+
+| Hva | Verdi | Kilde |
+|---|---|---|
+| Omriss | 6 punkter, vestsiden 93 m mot vannet | OSM way 273362400 (civic, 8 etasjer) og landrasteret i spillet |
+| Arkitekter og år | ALA Architects med SMS Arkitekter, åpnet januar 2012 | kilden.com, Wikipedia |
+| Areal | 16 500 m² | kilden.com |
+| Eikeveggen | lokal eik i kileformede bord. Stålkonstruksjonen er cirka 100 m lang med 40 m utkrager, og eikeflaten er cirka 4000 m² | kilden.com, designboom |
+| Bord | 21 mm tykke og 3 m lange | Architect Magazine |
+| Støttearealer | svarte industrifasader | kilden.com |
+| Høyde | 26,8 m | OSM-regel (8 etasjer). MÅ VERIFISERES |
+| Bølgens form | buet flate fra takkanten med fri underkant 4–14 m ut. Nordenden går nesten ned til bakken, og sørenden står cirka 14 m høyt | MÅ VERIFISERES (ingen kilde oppgir formen i tall) |
+| Foajé | glass, 9 m dyp, lyser om natta | dybden MÅ VERIFISERES |
+| Farger | svart `#1e1f22`, eik `#b07f52` (bordtekstur laget i kode), glass `#33424f` | MÅ VERIFISERES |
+| Filstørrelse | 77 KB (`.glb`) | målt |
+
+Kilder: [kilden.com – bygget og arkitekturen](https://kilden.com/en/bygget-og-arkitekturen/), [Wikipedia](https://en.wikipedia.org/wiki/Kilden_Performing_Arts_Centre), [designboom](https://www.designboom.com/architecture/ala-architects-kilden-performing-arts-center/), [Architect Magazine](https://www.architectmagazine.com/?p=167467), [Blumer Lehmann](https://www.blumer-lehmann.com/en/references/referencetimber-kristiansand-kilden-performing-arts-center.html).
