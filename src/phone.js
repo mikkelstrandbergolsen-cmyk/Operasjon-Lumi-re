@@ -156,7 +156,7 @@ function phoneInit(){
 /* gratis kamera: et lite bilde lagres i galleriet (bare i denne økta) */
 function phoneUpdate(){
   if ((G.frame = (G.frame || 0) + 1) % 15 === 0) phoneMoneyWatch();
-  if (PHONE.free && IN.photo && !(MISSIONS[STORY.idx] && MISSIONS[STORY.idx].steps[STORY.step] && MISSIONS[STORY.idx].steps[STORY.step].type === 'photo')){ PHONE.snap = true; UI.flash(); }
+  if (PHONE.free && IN.photo && !(curM() && curM().steps[STORY.step] && curM().steps[STORY.step].type === 'photo')){ PHONE.snap = true; UI.flash(); }
 }
 function phoneSnap(){ PHONE.snap = false; try { const c = cnv(240, Math.round(240 * innerHeight / innerWidth)); c.getContext('2d').drawImage(renderer.domElement, 0, 0, c.width, c.height); PHONE.photos.unshift(c.toDataURL('image/jpeg', 0.7)); if (PHONE.photos.length > 12) PHONE.photos.pop(); UI.toast('Bilde lagret i Kamera'); } catch (e) {} }
 function phoneFreeEnd(){ if (!PHONE.free) return false; PHONE.free = false; document.body.classList.remove('photo'); return true; }

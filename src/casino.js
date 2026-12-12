@@ -106,7 +106,7 @@ CAS.update = (dt) => {
   if (CAS.wheel) CAS.wheel.rotation.y += dt * (ROUL.spin || 0.3);
   if (UI.dlg || POKER.on || CG.open) return;
   for (const t of CAS.tables){ if (Math.hypot(PL.x - t.x, PL.z - t.z) < 1.6){
-    if (t.k === 'poker'){ const S = MISSIONS[STORY.idx] && MISSIONS[STORY.idx].steps[STORY.step]; if (S && S.type === 'casino'){ UI.hint(t.label + ' [E]'); if (IN.act){ STORY.cine = null; UI.dialog(S.lines, nextStep); } } else UI.hint('Privat bord – bare for inviterte'); return; }
+    if (t.k === 'poker'){ const S = curM() && curM().steps[STORY.step]; if (S && S.type === 'casino'){ UI.hint(t.label + ' [E]'); if (IN.act){ STORY.cine = null; UI.dialog(S.lines, nextStep); } } else UI.hint('Privat bord – bare for inviterte'); return; }
     UI.hint(t.label + ' [E]'); if (IN.act) (t.k === 'bj' ? BJ.open : ROUL.open)(); return; } }
 };
 function casinoDoorCheck(){

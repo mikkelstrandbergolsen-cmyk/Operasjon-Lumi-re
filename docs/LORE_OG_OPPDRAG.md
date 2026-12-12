@@ -161,6 +161,8 @@ Reisen ut til Flekkerøya går med båt fra gjestehavna eller med bil gjennom tu
 
 ## 7. Sideoppdrag (12 stykker, 3–10 minutter, egne små historier)
 
+> Status 12.12.2026: alle 12 er laget i `src/side.js`. Hver informant gir ett oppdrag ved tillit ★★. S12 ses fra Bystranda i stedet for Vestergapet. Båt mangler fortsatt, så S6 og S12 løses til fots og med kikkert.
+
 | # | Tittel | Sted | Type | Krok |
 |---|---|---|---|---|
 | S1 | Kioskens gjeld | Markens | prat og levering | Kjell skylder feil folk penger |

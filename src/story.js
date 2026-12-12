@@ -154,8 +154,10 @@ function startMission(i, teleport = true){
   setTime(M.hour); if (teleport && M.start){ const s = M.start(); PL.x = s.x; PL.z = s.z; } if (teleport && M.home && !G.inside) HOMEenter();
   spawnList(M.spawn); UI.banner(M.sub, M.title); nextStep();
 }
+/* oppdraget som kjører nå: et sideoppdrag (side.js) eller hovedoppdraget */
+function curM(){ return STORY.side ? STORY.side.M : MISSIONS[STORY.idx]; }
 function nextStep(){
-  const M = MISSIONS[STORY.idx]; STORY.step++; STORY.cine = null; STORY.st = {};
+  const M = curM(); STORY.step++; STORY.cine = null; STORY.st = {};
   const S = M.steps[STORY.step];
   if (!S){ STORY.step = 999; STORY.money += M.reward; UI.toast(`Oppdrag fullført: ${M.title}  +${M.reward.toLocaleString('nb-NO')} kr`); STORY.idx++; storySave(); setTimeout(() => startMission(STORY.idx, false), 1600); UI.objective('', null); return; }
   if (S.spawnNow) spawnList(S.spawnNow);
@@ -178,12 +180,12 @@ function nextStep(){
     case 'poker': UI.objective('Vinn pokerspillet', null); POKER.start(() => nextStep(), () => { UI.toast('Du tapte alt. Prøv igjen.'); STORY.step--; nextStep(); }); break;
   }
 }
-function failStep(msg){ UI.toast(msg); const M = MISSIONS[STORY.idx]; setTimeout(() => startMission(STORY.idx, true), 1400); STORY.failing = true; setTimeout(() => STORY.failing = false, 1500); }
+function failStep(msg){ UI.toast(msg); const M = curM(); setTimeout(() => startMission(STORY.idx, true), 1400); STORY.failing = true; setTimeout(() => STORY.failing = false, 1500); }
 function itemMesh(p, col = 0xf4e9c8){ const m = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, 0.3), new THREE.MeshLambertMaterial({ color: col, emissive: 0x000000 })); m.position.set(p.x, GROUND + 0.18, p.z); m.castShadow = true; scene.add(m); (STORY.cones = STORY.cones || []).push(m); return m; }
 function coneMesh(){ const g = new THREE.CircleGeometry(15, 24, -0.55, 1.1).rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xff3030, transparent: true, opacity: 0.22, depthWrite: false })); scene.add(m); (STORY.cones = STORY.cones || []).push(m); return m; }
 function storyUpdate(dt){
   for (const k in STORY.actors){ const a = STORY.actors[k]; a.update(dt); }
-  const M = MISSIONS[STORY.idx]; if (!M){ UI.hint(''); return; } if (STORY.failing || UI.dlg || POKER.on) return;
+  const M = curM(); if (!M){ UI.hint(''); return; } if (STORY.failing || UI.dlg || POKER.on) return;
   const S = M.steps[STORY.step]; if (!S) return; const A = id => STORY.actors[id], dist = (o) => o ? Math.hypot(o.x - PL.x, o.z - PL.z) : 1e9;
   if ((S.type === 'goto' || S.type === 'talk') && !STORY.target) return;
   UI.hint('');
@@ -194,20 +196,20 @@ function storyUpdate(dt){
     case 'talk': { const a = A(S.who); if (dist(a) < 3.2){ UI.hint('Snakk [E]'); if (IN.act){ a.mode = 'face'; STORY.cine = cineFor(a); UI.dialog(S.lines, nextStep); } } break; }
     case 'search': { const d = dist(STORY.st.item); UI.meter(Math.max(0, 1 - d / 40)); STORY.st.mesh.rotation.y += dt; if (d < 2.2){ UI.hint('Plukk opp [E]'); if (IN.act){ UI.meter(-1); scene.remove(STORY.st.mesh); nextStep(); } } break; }
     case 'tail': { const k = A(S.who), d = dist(k); UI.meter(1 - Math.min(1, Math.max(0, (d - S.min) / (S.max - S.min))));
-      if (d < S.min){ UI.meter(-1); failStep('Kureren oppdaget deg. Prøv igjen.'); break; }
-      if (d > S.max){ STORY.st.lost += dt; UI.hint('Du er i ferd med å miste ham!'); if (STORY.st.lost > 6){ UI.meter(-1); failStep('Du mistet kureren.'); } } else STORY.st.lost = 0;
+      if (d < S.min){ UI.meter(-1); failStep(S.fail || 'Kureren oppdaget deg. Prøv igjen.'); break; }
+      if (d > S.max){ STORY.st.lost += dt; UI.hint('Du er i ferd med å miste ham!'); if (STORY.st.lost > 6){ UI.meter(-1); failStep(S.lost || 'Du mistet kureren.'); } } else STORY.st.lost = 0;
       if (k.done){ UI.meter(-1); nextStep(); } break; }
     case 'photo': { if (IN.photo){ UI.flash(); const ok = S.who.every(id => { const a = A(id), d = dist(a); const v = new THREE.Vector3(a.x, groundY(a.x, a.z) + 1.5, a.z).project(camera); return d < S.maxD && Math.abs(v.x) < 0.8 && Math.abs(v.y) < 0.85 && v.z < 1; });
         const tooClose = S.who.some(id => dist(A(id)) < S.minD);
         if (tooClose){ document.body.classList.remove('photo'); failStep('For nært – de så deg.'); } else if (ok){ document.body.classList.remove('photo'); nextStep(); } else UI.toast('Begge må være i bildet, innenfor 45 m.'); } break; }
-    case 'chase': { const k = A(S.who); STORY.st.t -= dt; UI.timer(STORY.st.t); if (dist(k) < 1.7){ UI.timer(-1); k.mode = 'face'; nextStep(); } else if (STORY.st.t <= 0 || k.done){ UI.timer(-1); failStep('Kureren slapp unna.'); } break; }
+    case 'chase': { const k = A(S.who); STORY.st.t -= dt; UI.timer(STORY.st.t); if (dist(k) < 1.7){ UI.timer(-1); k.mode = 'face'; nextStep(); } else if (STORY.st.t <= 0 || k.done){ UI.timer(-1); failStep(S.fail || 'Kureren slapp unna.'); } break; }
     case 'stealth': {
       for (const id of S.guards){ const g = A(id); if (g.done){ g.pk ^= 1; g.done = false; g.walkTo(...g.patrol[g.pk], 1.2); }
         g.cone.position.set(g.x, GROUND + 0.15, g.z); g.cone.rotation.y = g.a - Math.PI / 2;
         const dx = PL.x - g.x, dz = PL.z - g.z, d = Math.hypot(dx, dz); let da = Math.atan2(dx, dz) - g.a; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
-        if (d < 15 && Math.abs(da) < 0.55){ let clear = true; for (let k = 1; k < d; k += 1){ if (insideBld(g.x + dx * k / d, g.z + dz * k / d)){ clear = false; break; } } if (clear){ failStep('En vakt så deg!'); return; } } }
-      if (dist(STORY.st.goal) < 2){ UI.hint('Ta kofferten [E]'); if (IN.act){ scene.remove(STORY.st.mesh); for (const id of S.guards){ const g = A(id); scene.remove(g.cone); } nextStep(); } } break; }
-    case 'escort': { const v = A(S.who), d = dist(v); if (d > 28){ STORY.st.far += dt; UI.hint('Vera ble hengende etter – vent på henne!'); if (STORY.st.far > 8) failStep('Du mistet Vera.'); } else STORY.st.far = 0;
+        if (d < 15 && Math.abs(da) < 0.55){ let clear = true; for (let k = 1; k < d; k += 1){ if (insideBld(g.x + dx * k / d, g.z + dz * k / d)){ clear = false; break; } } if (clear){ failStep(S.fail || 'En vakt så deg!'); return; } } }
+      if (dist(STORY.st.goal) < 2){ UI.hint(S.take || 'Ta kofferten [E]'); if (IN.act){ scene.remove(STORY.st.mesh); for (const id of S.guards){ const g = A(id); scene.remove(g.cone); } nextStep(); } } break; }
+    case 'escort': { const v = A(S.who), d = dist(v); if (d > 28){ STORY.st.far += dt; UI.hint(S.lag || 'Vera ble hengende etter – vent på henne!'); if (STORY.st.far > 8) failStep(S.fail || 'Du mistet Vera.'); } else STORY.st.far = 0;
       if (Math.hypot(v.x - STORY.st.to.x, v.z - STORY.st.to.z) < 12 && dist(STORY.st.to) < 12){ v.mode = 'face'; nextStep(); } break; }
   }
 }
@@ -322,7 +324,7 @@ const UI = { dlg: null };
     c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
     c.addEventListener('wheel', e => { e.preventDefault(); BM.z = Math.max(0.35, Math.min(6, BM.z * (e.deltaY < 0 ? 1.15 : 0.87))); drawBig(); }, { passive: false });
     el('b-zin').onclick = () => { BM.z = Math.min(6, BM.z * 1.4); drawBig(); }; el('b-zout').onclick = () => { BM.z = Math.max(0.35, BM.z / 1.4); drawBig(); }; el('b-zme').onclick = () => { BM.cx = PL.x; BM.cz = PL.z; drawBig(); }; };
-  UI.taxi = () => { const t = STORY.target; if (!t){ UI.toast('Ingen mål å kjøre til.'); return; } if (G.inside) HOMEexit(); const S = MISSIONS[STORY.idx] && MISSIONS[STORY.idx].steps[STORY.step]; if (S && ['tail', 'chase', 'escort', 'stealth'].includes(S.type)){ UI.toast('Ikke mulig nå.'); return; }
+  UI.taxi = () => { const t = STORY.target; if (!t){ UI.toast('Ingen mål å kjøre til.'); return; } if (G.inside) HOMEexit(); const S = curM() && curM().steps[STORY.step]; if (S && ['tail', 'chase', 'escort', 'stealth'].includes(S.type)){ UI.toast('Ikke mulig nå.'); return; }
     if (STORY.money < 150){ UI.toast('Du har ikke råd til taxi.'); return; } STORY.money -= 150; const p = spotNear(t.x + 12, t.z + 12); el('fade').classList.add('on'); UI.toggleMap(false);
     setTimeout(() => { PL.x = p.x; PL.z = p.z; el('fade').classList.remove('on'); UI.toast('Taxi: −150 kr'); }, 650); };
   // dialog

@@ -200,5 +200,6 @@ function shopTick(dt){
   if (DRIVE.spots && PHONE.extra && PHONE.extra.car && !DRIVE.spots.some(p => p.own)) ownCarPlace();
   const zoom = !G.inside && !DRIVE.on && has('kikkert') && (IN.keys.KeyZ || SHOPS.zoom), f = zoom ? 16 : SET.fov;
   if (!DRIVE.on && Math.abs(camera.fov - f) > 0.05){ camera.fov += (f - camera.fov) * Math.min(1, dt * 8); camera.updateProjectionMatrix(); }
+  if (PL.av && zoom && camera.fov < 30) PL.av.g.visible = false;   // gjennom kikkerten ser du ikke deg selv (playerUpdate viser figuren igjen neste bilde)
 }
 { const _sg4 = startGame; startGame = function(cont){ _sg4(cont); SHOPS.zoom = false; gearApply(); }; }

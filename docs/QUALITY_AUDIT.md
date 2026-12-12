@@ -415,3 +415,43 @@ Bilder: `docs/screenshots/flekkeroya/`.
 **Ikke testet:** ekte iPhone og Claude-appen på Mac. Den dynamiske oppløsningen merkes bare på maskiner som faktisk er trege.
 
 Bilder: `docs/screenshots/ytelse-for/` og `ytelse-etter/`. `kropp_full_mot_forenklet.jpg` viser hel og forenklet kropp på 5 m.
+
+
+## Sideoppdrag S1–S12 (12.12.2026)
+
+Alle de 12 sideoppdragene fra LORE-planen (del 7) er laget i `src/side.js`.
+
+**Slik virker det:**
+- Hver av de 12 informantene gir ett oppdrag når tilliten er minst ★★ (tre dager med prat, eller én gave).
+- Oppdraget vises som en knapp i samtalepanelet, sammen med en kort beskrivelse.
+- Hovedoppdraget står på vent mens sideoppdraget pågår. Det fortsetter på samme steg, med samme mål og figurer.
+- Feiler du, starter bare sideoppdraget på nytt.
+- Sideoppdrag kan ikke startes mens hovedoppdraget er midt i skygging, jakt, eskorte, sniking, foto eller poker.
+- Ved fullføring får du penger og ett nivå mer tillit. Avisa får en egen overskrift. Noen oppdrag peker ut lysmerker:
+  - S2: Gravane;
+  - S8: Domkirken og Otterdalsparken.
+
+**Nye stegtyper:**
+
+| Steg | Hva det gjør |
+|---|---|
+| `choice` | Valg med følger, kan koste penger |
+| `when` | Vent til et klokkeslett, med [E] for å hoppe fram |
+| `nextday` | Kom tilbake en annen spilldag |
+| `drive` / `cargo` | Sett deg i en bil og kjør til et sted, eventuelt på tid |
+| `need` | Skaff en ting, for eksempel kikkert |
+| `look` | Sikt på et punkt, eventuelt med kikkert |
+
+Steg kan kreve et flagg fra et valg (`if`/`not`).
+
+**Også endret:**
+- Kikkerten skjuler spillerens figur mens du ser gjennom den.
+- Målboksen viser «SIDEOPPDRAG» mens et sideoppdrag pågår.
+
+**Test:** `tests/side_check.py` spiller gjennom alle 12. Alle fikk `done: true`, og hovedoppdraget sto på samme steg før og etter. S10 tar lengst tid, fordi skyggingen går fra Domkirken til teateret.
+
+**Kjent:**
+- Et sideoppdrag som er i gang, lagres ikke. Laster du spillet på nytt, startes det på nytt fra informanten.
+- Lysmerket på Bystranda tar [E]-tasten hvis du står rett på det i S12.
+
+Bilder: `docs/screenshots/sideoppdrag/`.

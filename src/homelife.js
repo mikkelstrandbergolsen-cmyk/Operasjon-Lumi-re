@@ -71,7 +71,7 @@ function infoPanel(title, html, buttons = [['Lukk', null]]){
 function infoClose(){ document.getElementById('info').hidden = true; HL.open = false; HL.pick = null; G.paused = !document.getElementById('pause').hidden || PHONE.open; }
 
 /* ---------- handlingene ---------- */
-function stepBusy(){ const M = MISSIONS[STORY.idx], S = M && M.steps[STORY.step]; return S && ['tail', 'chase', 'escort', 'stealth', 'photo', 'search'].includes(S.type); }
+function stepBusy(){ const M = curM(), S = M && M.steps[STORY.step]; return S && ['tail', 'chase', 'escort', 'stealth', 'photo', 'search'].includes(S.type); }
 function homeSleep(){
   if (stepBusy()){ UI.toast('Ikke nå. Oppdraget venter.'); return; }
   const to = h => { const fade = document.getElementById('fade'); fade.classList.add('on'); setTimeout(() => { const dh = ((h - G.hour) + 24) % 24 || 24; G.hour = (G.hour + dh) % 24; setTime(G.hour); hx().awake = Math.max(0, hx().awake - dh * 2.5); PL.stam = 1; HL.tiredWarn = false; G.tired = false; document.body.classList.remove('tired'); storySave(); fade.classList.remove('on'); UI.toast('Du sov godt. Spillet er lagret.'); }, 900); };
