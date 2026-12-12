@@ -330,7 +330,9 @@ const UI = { dlg: null };
     box.onclick = adv; setTimeout(() => addEventListener('keydown', key), 50); show(); };
   UI.objective = (text, target) => { el('obj').hidden = !text; el('obj-t').textContent = text || ''; STORY.target = target; };
   UI.banner = (sub, title) => { const b = el('banner'); el('ban-s').textContent = sub; el('ban-t').textContent = title; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); };
-  UI.toast = (t) => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; el('toasts').appendChild(d); setTimeout(() => d.remove(), 3600); };
+  /* varsler: én stabel, maks tre synlige, resten i kø, ingen like varsler samtidig */
+  const TQ = []; let tOn = 0; const tNext = () => { while (tOn < 3 && TQ.length){ const t = TQ.shift(); tOn++; const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; el('toasts').appendChild(d); setTimeout(() => { d.remove(); tOn--; tNext(); }, 3600); } };
+  UI.toast = (t) => { if (TQ.includes(t) || [...el('toasts').children].some(c => c.textContent === t)) return; TQ.push(t); tNext(); };
   UI.hint = (t) => { const h = el('hint'); if (h.textContent !== t){ h.textContent = t; h.hidden = !t; } el('b-act').classList.toggle('lit', !!t); };
   UI.meter = (v) => { const m = el('meter'); m.hidden = v < 0; if (v >= 0) el('meter-f').style.width = (v * 100).toFixed(0) + '%'; };
   UI.timer = (t) => { const m = el('timer'); m.hidden = t < 0; if (t >= 0) m.textContent = Math.ceil(t) + ' s'; };

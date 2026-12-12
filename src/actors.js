@@ -93,7 +93,7 @@ class Avatar {
 
 /* ---------------- input ---------------- */
 const IN = { keys: {}, jx: 0, jy: 0, run: false, camDX: 0, camDY: 0, act: false, photo: false, wheel: 0 };
-addEventListener('keydown', e => { IN.keys[e.code] = true; if (e.code === 'KeyE') IN.act = true; if (e.code === 'KeyF') IN.photo = true; if (e.code === 'KeyV') toggleView(); if (e.code === 'KeyM') UI.toggleMap(); if (e.code === 'Escape') UI.togglePause(); });
+addEventListener('keydown', e => { IN.keys[e.code] = true; if (e.code === 'KeyE') IN.act = true; if (e.code === 'KeyF') IN.photo = true; if (e.code === 'KeyV') toggleView(); if (e.code === 'KeyM' || e.code === 'Tab'){ e.preventDefault(); phoneToggle(); } if (e.code === 'Escape'){ if (PHONE.open) phoneToggle(false); else if (!phoneFreeEnd()) UI.togglePause(); } });
 addEventListener('keyup', e => { IN.keys[e.code] = false; });
 function initPointer(){
   const el = renderer.domElement; let drag = null; el.tabIndex = 0; el.style.outline = 'none'; addEventListener('pointerdown', () => { try { window.focus(); el.focus({ preventScroll: true }); } catch (e) {} });
@@ -142,7 +142,7 @@ function playerUpdate(dt){
 }
 const camTmp = new THREE.Vector3();
 function cameraUpdate(dt){
-  PL.yaw -= IN.camDX * 0.0042; PL.pitch = Math.max(-0.45, Math.min(1.05, PL.pitch + IN.camDY * 0.0032)); IN.camDX = IN.camDY = 0;
+  PL.yaw -= IN.camDX * 0.0042 * SET.sens; PL.pitch = Math.max(-0.45, Math.min(1.05, PL.pitch + IN.camDY * 0.0032 * SET.sens * (SET.inv ? -1 : 1))); IN.camDX = IN.camDY = 0;
   PL.dist = Math.max(2.2, Math.min(14, PL.dist + IN.wheel * 0.6)); IN.wheel = 0;
   if (G.inside && !STORY.cine){ homeCamera(dt); return; }
   if (STORY.cine){ const c = STORY.cine; camera.position.lerp(camTmp.set(c.x, c.y, c.z), Math.min(1, dt * 2.5)); camera.lookAt(c.lx, c.ly, c.lz); return; }

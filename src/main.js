@@ -51,7 +51,7 @@ function loop(t){
   }
   if (!G.paused){
     playerUpdate(dt); npcUpdate(dt); carsUpdate(dt); busUpdate(dt); storyUpdate(dt); signalsUpdate(G.t); fountainsUpdate(dt); streetUpdate(); seasonUpdate(dt);
-    groupsUpdate(dt); npcTalkCheck();
+    groupsUpdate(dt); npcTalkCheck(); phoneUpdate(); subtitleTick(dt);
     if (G.inside) homeUpdate(dt);
     else if (casinoDoorCheck()) {}
     else if (HOME.door && !STORY.cine && Math.hypot(PL.x - HOME.door.x, PL.z - HOME.door.z) < 1.8){ UI.hint('Gå inn hjemme [E]'); if (IN.act) HOMEenter(); }
@@ -62,6 +62,7 @@ function loop(t){
   cameraUpdate(dt);
   sun.position.set(PL.x + G.sunDir.x * 300, G.sunDir.y * 300, PL.z + G.sunDir.z * 300); sun.target.position.set(PL.x, GROUND, PL.z); { const ty = terrD(PL.x, PL.z); sun.position.y += ty; sun.target.position.y += ty; } TERR.u.s.value.z = G.inside ? 0 : 1;
   renderFrame(G.inside ? curInt().scene : scene);
+  if (PHONE.snap) phoneSnap(); fpsTick(dt); document.body.classList.toggle('cine', !!(UI.dlg || STORY.cine));
   UI.hud(); if ((frames & 3) === 0) UI.mini(); frames++;
   if ((frames & 255) === 0 && !G.paused && !lobbyOn){ PL._sx = PL.x; storySave(); }
 }
@@ -69,7 +70,7 @@ addEventListener('DOMContentLoaded', () => {
   $('b-new').onclick = () => { if (storyLoad() && !confirmNew()) return; try { localStorage.removeItem('lk-save'); } catch (e) {} startGame(false); };
   $('b-cont').onclick = () => startGame(true);
   $('b-menu').onclick = () => UI.togglePause(true); $('b-resume').onclick = () => UI.togglePause(false);
-  $('b-map').onclick = () => UI.toggleMap(); $('b-mapclose').onclick = () => UI.toggleMap(false); $('b-taxi').onclick = () => UI.taxi();
+  $('b-pphone').onclick = () => { UI.togglePause(false); phoneToggle(true); }; $('b-mapclose').onclick = () => UI.toggleMap(false); $('b-taxi').onclick = () => UI.taxi();
   $('b-pmap').onclick = () => { UI.togglePause(false); UI.toggleMap(true); };
   $('b-restart').onclick = () => { UI.togglePause(false); startMission(STORY.idx, true); };
   $('b-lobby').onclick = () => { UI.togglePause(false); storySave(); lobby(true); };

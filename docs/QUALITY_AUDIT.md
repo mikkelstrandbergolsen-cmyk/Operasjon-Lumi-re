@@ -192,3 +192,15 @@ Til slutt i fasen:
 - Ytelse: alt slås sammen per rute på 200 m (farger, skilttekstur, markeringer), altså maks tre tegnekall per rute. Rutene skjules etter avstand (230/320/420 m for lav/middels/høy). Omtrent 50k trekanter totalt. Audit på iPhone: +30–50 tegnekall og +20–40k trekanter på de faste stedene.
 - Ikke gjort: våt asfalt (venter på vær), sanntidsskjermen er statisk.
 - Bilder: `docs/screenshots/grafikk-3.3-for/` og `grafikk-3.3-etter/`.
+
+## OPPDRAG_RUNDE3 fase B: brukerflate og telefon
+Plan: felles designsystem i CSS-variabler, ryddig HUD, telefon som hovedmeny, varselkø, innstillinger.
+- Designsystem: én skrifttype (systemfonten) med to vekter (400 og 700), mørk bakgrunn, gull (`--acc`) som aksent og rødt (`--danger`) bare for fare (lav stamina, uleste meldinger). Samme radius (`--r` = 8 px) og overgang (`--t` = 180 ms) overalt.
+- HUD: minikart, oppdrag, penger og klokke, pluss telefon- og menyknapp. HUD og kontroller tones ut under dialog og mellomsekvenser. Ingen overlapp i 393, 430, 1100 og 1440 px (målt med et eget skript), og safe-area brukes på iPhone.
+- Telefonen (`src/phone.js`): Tab eller M, eller knappen øverst til høyre. Apper: Kart, Meldinger (Ingrid sender en beskjed når hvert oppdrag starter), Oppdrag (logg), Kontakter (Sør-Taxi kan ringes), Lommebok (saldo og alle bevegelser), Inventar (fylles av butikkene i fase D), Kamera (fritt fotomodus med galleri i økta) og Innstillinger.
+- Innstillinger: grafikknivå, lydeffekter og musikk hver for seg, kameramodus, følsomhet, invertering, FOV, undertekster (biter av samtalene når du går forbi grupper som prater), FPS-måler og årstid.
+- Varsler: én stabel, maks tre synlige, resten i kø, ingen like varsler samtidig.
+- Lagring: telefonen lagres som det nye feltet `ph` i `lk-save`. Gamle lagringer uten feltet virker (meldingene fylles ut for oppdragene du har vært gjennom).
+- Pausemenyen er forenklet. Innstillingene ligger nå i telefonen.
+- Ikke gjort: ny startskjerm. Den eksisterende er beholdt, men har fått de nye fargene.
+- Bilder: `docs/screenshots/ui-for/` og `ui-etter/` (audit i fire størrelser og telefonen).

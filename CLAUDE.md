@@ -30,6 +30,7 @@ Spillet er én selvstendig HTML-fil: build.py limer inn three.js, GLTFLoader (pa
 - `src/post.js` – lys og bildebehandling: miljøkart (speiling), renderkjede på høy grafikk (bloom, gradering), kontaktskygger. Tegn med `renderFrame(scene)`, ikke `renderer.render`.
 - `src/lobby.js` – hovedmeny, karakterredigering (`lk-look`), Firebase-innlogging og skylagring.
 - `src/main.js` – oppstart og hovedløkke.
+- `src/phone.js` – telefonen (Tab/M): meldinger, oppdragslogg, kontakter, lommebok, inventar, kamera, innstillinger (`SET`). Lastes etter main.js og pakker inn `startGame`, `startMission` og `storySave`.
 - `data/city.json` – bydata generert av `tools/city.py` fra `data/osm-raw/*.osm` (bare de to første filene brukes nå: Kvadraturen og Odderøya; resten er Vågsbygd/Flekkerøya m.m. til senere).
 - `assets/*.glb` – komprimerte figurer (readyplayer.me-mann, Michelle) og Xbot-animasjoner fra three.js-eksemplene.
 
