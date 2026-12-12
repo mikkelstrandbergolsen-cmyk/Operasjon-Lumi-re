@@ -28,6 +28,8 @@ s += '\n<script>const AV3_DATA = ' + json.dumps(av) + ';</script>'
 lm = {f[:-4]: base64.b64encode(open(p('assets', 'landmarks', f), 'rb').read()).decode() for f in sorted(os.listdir(p('assets', 'landmarks'))) if f.endswith('.glb')}
 s += '\n<script>const LM_DATA = ' + json.dumps(lm) + ';</script>'
 # regioner: byen (Kvadraturen/Odderøya) og Flekkerøya (akt 2). Samme origo; lk-fri-region i localStorage velger hvilken som bygges.
+# engangskopi av lagringer fra kasino-utgaven (lk-*) til lk-fri-*, så spillere på den gamle lenken beholder fremdriften
+s += '\n<script>try { if (!localStorage.getItem("lk-fri-migr")) { if (!localStorage.getItem("lk-fri-save") && !localStorage.getItem("lk-fri-look")) for (const k of Object.keys(localStorage)) if (k.startsWith("lk-") && !k.startsWith("lk-fri-")) localStorage.setItem("lk-fri-" + k.slice(3), localStorage.getItem(k)); localStorage.setItem("lk-fri-migr", "1"); } } catch (e) {}</script>'
 s += '\n<script>const REGION = (() => { try { return localStorage.getItem("lk-fri-region") === "flekk" ? "flekk" : "by"; } catch (e) { return "by"; } })();'
 s += '\nconst CITY_BY = ' + open(p('data/city.json')).read() + ';'
 s += '\nconst CITY_FLEKK = ' + open(p('data/flekk.json')).read() + ';'

@@ -3,3 +3,4 @@ startpunkt.tgz
 .DS_Store
 __pycache__/
 tests/shots/*.jpg
+.claude/
