@@ -310,6 +310,7 @@ const UI = { dlg: null };
     if (HOME.door) dot(HOME.door.x, HOME.door.z, '#7fd1ff', 7, '#fff');
     if (STORY.target) dot(STORY.target.x, STORY.target.z, '#ffcc33', 10);
     if (typeof SIDE !== 'undefined' && SIDE.target) dot(SIDE.target.x, SIDE.target.z, '#4fd27a', 8);
+    if (typeof LORE !== 'undefined' && LORE.marks.length && PHONE.extra && PHONE.inv.some(i => i.id === 'byarkiv')){ const L = lo(); for (const m of LORE.marks) if (L.act.includes(m.id) && !L.marks.includes(m.id)){ const [a, b] = T(m.x + 17, m.z - 11); g.fillStyle = 'rgba(201,164,92,.25)'; g.strokeStyle = '#c9a45c'; g.lineWidth = 2; g.beginPath(); g.arc(a, b, 26 * devicePixelRatio, 0, 6.283); g.fill(); g.stroke(); } }
     dot(PL.x, PL.z, '#ffffff', 8, '#e8473a');
     g.fillStyle = 'rgba(255,255,255,.85)'; g.font = `${12 * devicePixelRatio}px system-ui`; g.fillText('Dra for å flytte · hjul/klyp for å zoome', 16 * devicePixelRatio, c.height - 16 * devicePixelRatio); }
   UI.mapInit = () => { const c = el('bigc'); let drag = null, pinch = null; const pts = new Map();

@@ -34,6 +34,7 @@ Spillet er én selvstendig HTML-fil: build.py limer inn three.js, GLTFLoader (pa
 - `src/homelife.js` – ting å gjøre hjemme (seng, garderobe, kjøleskap, speil, TV, tavle, laptop med sidejobber, platespiller, vindu, postkasse), trøtthet og infopanelet `infoPanel()`.
 - `src/shop.js` – butikker: dører og skilt (parodinavn), åpningstider, interiørmaler som bygges ved inngang og frigis ved utgang, kjøpsmeny, varer og utstyr (kikkert, sporingsbrikke, telelinse), egen bil.
 - `src/people.js` – roller for fotgjengere (`ROLE`, `roleMix`), tetthet etter klokka, politi i par, elever i flokk, hunder, fiskere på bryggene, vike for spilleren, replikker etter rolle og hukommelse. Overstyrer `npcSpawn` og `npcUpdate`.
+- `src/lore.js` – Fyrlykta-meldinger, 24 lysmerker og Brannboka 1892, 12 informanter med tillit, avisa Sør-Posten, spilldag og ukedag. Tilstand i `PHONE.extra.lore` (`lo()`).
 - `data/city.json` – bydata generert av `tools/city.py` fra `data/osm-raw/*.osm` (bare de to første filene brukes nå: Kvadraturen og Odderøya; resten er Vågsbygd/Flekkerøya m.m. til senere).
 - `assets/*.glb` – komprimerte figurer (readyplayer.me-mann, Michelle) og Xbot-animasjoner fra three.js-eksemplene.
 

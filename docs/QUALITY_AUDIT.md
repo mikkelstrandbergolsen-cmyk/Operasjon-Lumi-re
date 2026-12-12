@@ -284,3 +284,25 @@ Rollene: pendler, handlende, turist, jogger, hundelufter (med hund), pensjonist,
 **Ytelse:** uendret innenfor målestøyen (iPhone Torvet 318 tegnekall og 363k trekanter). Hunden er én delt geometri.
 
 **Ikke gjort, og krever en beslutning:** nye figurer med flere kroppstyper, frisyrer og klær som kan farges for seg. Det krever nye modellfiler, for eksempel CC0 fra Quaternius eller Kenney. De må lastes ned, og lisensen må sjekkes. Kvinnemodellen kan fortsatt ikke farges.
+
+## LORE_OG_OPPDRAG: systemene (del 8, punkt 1–4)
+`src/lore.js`. Alt lagres i `ph.x.lore` i `lk-save`, så gamle lagringer virker.
+1. **Fyrlykta-meldinger.** «Ukjent nummer» sender kryptiske meldinger, aldri midt i action. De tre første er stemning («Hvorfor tror du leiligheten sto tom i seks år?»). Hver melding etter det er en gåte som peker på det nærmeste lysmerket du ikke har funnet. Meldingene kommer hver 8. minutt, og hver 3. minutt hvis det er lenge siden du kom videre i historien, som en invitasjon.
+2. **Lysmerker og Brannboka 1892.** 24 messingplater med fyrsymbol ved ekte steder: Domkirken, Gravane, Christiansholm, Odderøytoppen (høyeste punkt i terrengdataene, 90,9 m), Posebyen, Kunstsiloen, Kilden, stasjonen, Tollbodgata, Rådhuset, Bystranda, Børsparken, Torvet, Wergelandsparken, Fiskebrygga, Otterdalsparken, gjestehavna, Tangen, Kanalbyen, Odderøya fyr, Hovedbatteriet, biblioteket, teateret og Vestre Strandgate.
+   - Platene vises når du er under 40 m unna. De Fyrlykta har pekt på, har en svak lysstråle.
+   - Hver plate åpner en side i Brannboka, en oppdiktet dagbok fra en tjenestepike natta byen brant. Teksten bruker ingen datoer eller detaljer om den ekte brannen.
+   - Hvert sjette merke gir en belønning: 2 000 kr, Byarkivets kart (soner på storkartet), +1 tillit hos alle informanter, og til slutt 10 000 kr.
+3. **Informanter og tillit.** 12 personer på faste steder om dagen, blant dem Arne, Kjell «Kiosken», en bussjåfør, en Sør-Taxi-sjåfør, pensjonisten i Wergelandsparken, en elev, bartenderen, vakta på Kunstsiloen, kirketjeneren og havnebetjenten.
+   - Tillit 1–5: +0,34 for å snakke med dem én gang per spilldag, og +1 for å gi dem det de liker (kaffe, avis, pølse, blomster, sjokolade, brus eller brød fra butikkene).
+   - Tipsene blir bedre på nivå 3 og 5. På nivå 3 forteller de om et lysmerke.
+   - Informantene du har møtt, havner i kontaktene og i Fyrlykta-appen med stjerner.
+4. **Avisa Sør-Posten** (oppdiktet). Ny utgave hver morgen i spilltid, i telefonappen Avis og fra kiosken.
+   - Hovedsaken speiler det du har gjort det siste døgnet: lysmerker funnet, råkjøring over 80 km/h, storgevinst på kasinoet, fullførte sidejobber og bilkjøp.
+   - Avisa har også nyheten fra historien og en rubrikkannonse for en ledig sidejobb.
+   - Spilldager telles, og ukedagen vises i avisa.
+
+Fyrlykta-appen i telefonen viser antall lysmerker, hvor Fyrlykta har pekt, informantene med tillit og alle sidene i Brannboka.
+
+**MÅ VERIFISERES:** hvor Mølla i Posebyen og Tollboden ligger. De er ikke i OSM-dataene, så merkene står «i Posebyen» og «i Tollbodgata» foreløpig.
+
+**Ikke gjort ennå (neste punkter i del 8):** krokene i akt 1, sideoppdragene, akt 2, varme, akt 3 og de faste hendelsene i kalenderen (konsert, gatemarked, fyrmønsteret kl. 02:14).

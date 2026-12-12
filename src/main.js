@@ -51,7 +51,7 @@ function loop(t){
   }
   if (!G.paused){
     playerUpdate(dt); npcUpdate(dt); carsUpdate(dt); busUpdate(dt); storyUpdate(dt); signalsUpdate(G.t); fountainsUpdate(dt); streetUpdate(); seasonUpdate(dt);
-    groupsUpdate(dt); npcTalkCheck(); phoneUpdate(); subtitleTick(dt); homeLifeTick(dt); shopTick(dt);
+    groupsUpdate(dt); npcTalkCheck(); phoneUpdate(); subtitleTick(dt); homeLifeTick(dt); shopTick(dt); loreTick(dt);
     if (G.inside) homeUpdate(dt);
     else if (casinoDoorCheck()) {}
     else if (mailboxCheck()) {}
