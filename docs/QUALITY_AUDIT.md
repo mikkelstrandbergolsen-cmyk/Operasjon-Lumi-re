@@ -167,3 +167,7 @@ Til slutt i fasen:
 - Test (`tests/geo_check.py`): Toppen er 91,79 m (krav ≥ 85). Bakke, vei, fortau og oppmerking: 243 922 trekanter er målt, 0 avviker over 0,3 m, og største avvik er 0,19 m. Bygg: 1828, 0 svever og 0 under bakken.
 - Kostnad: scenen har 678k trekanter, mot 442k før. Audit viser cirka 50 % flere trekanter tegnet per bilde. Eksempel iPhone Torvet: 594k mot 439k. Draw calls er omtrent uendret. Dette må prøves på ekte iPhone før grenen slås sammen.
 - Kreditering i spillet: «Høydedata © Kartverket».
+
+### Ytelse etter terrenget (Odderøya hakket)
+- Bakkelagene er delt i ruter på 200 m, så ruter utenfor bildet hoppes over. Synsfelt-sjekken tar hensyn til terrengløftet (`Frustum.intersectsObject`), og terrenghøyden regnes én gang per hjørne i stedet for to.
+- Audit, trekanter tegnet (iPhone): Odderøya 469k → 209k, Torvet 594k → 382k (før terrenget: 439k). Draw calls øker med cirka 100 på grunn av rutene.

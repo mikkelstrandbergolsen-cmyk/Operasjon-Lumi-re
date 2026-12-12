@@ -4368,13 +4368,25 @@ function terrD(x, z){ const H = TERR.H; if (!H) return 0; const M = TERR_META, n
   return tx >= tz ? h00 + (at(1, 0) - h00) * tx + (h11 - at(1, 0)) * tz : h00 + (at(0, 1) - h00) * tz + (h11 - at(0, 1)) * tx; }
 function tinStep(){ return TERR_META.dx * TIN; }
 function groundY(x, z){ return GROUND + terrD(x, z); }
+/* synsfeltet: kulen rundt et objekt flyttes opp med bakken der den står, så løftede ting ikke sorteres bort feil */
+{ const sph = new THREE.Sphere(), io = THREE.Frustum.prototype.intersectsObject;
+  THREE.Frustum.prototype.intersectsObject = function(o){ const g = o.geometry; if (!TERR.H || !g || TERR.u.s.value.z < 0.5 || (o.material && o.material.defines && 'NO_TERRAIN' in o.material.defines)) return io.call(this, o);
+    if (g.boundingSphere === null) g.computeBoundingSphere(); sph.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); sph.center.y += terrD(sph.center.x, sph.center.z); return this.intersectsSphere(sph); }; }
+/* deler en stor, ikke-indeksert bakkemesh i ruter på T meter så ruter utenfor bildet hoppes over */
+function tileMesh(mesh, T = 200){ const g = mesh.geometry; if (!TERR.H || g.index) return mesh; const names = Object.keys(g.attributes), A = names.map(k => g.attributes[k]), P = g.attributes.position.array, tiles = new Map();
+  for (let t = 0; t < P.length / 9; t++){ const cx = (P[t * 9] + P[t * 9 + 3] + P[t * 9 + 6]) / 3, cz = (P[t * 9 + 2] + P[t * 9 + 5] + P[t * 9 + 8]) / 3, k = Math.floor(cx / T) + ',' + Math.floor(cz / T); if (!tiles.has(k)) tiles.set(k, []); tiles.get(k).push(t); }
+  if (tiles.size < 2) return mesh; const grp = new THREE.Group();
+  for (const list of tiles.values()){ const ng = new THREE.BufferGeometry(); A.forEach((a, k) => { const n = a.itemSize, out = new Float32Array(list.length * 3 * n); list.forEach((t, i) => out.set(a.array.subarray(t * 3 * n, t * 3 * n + 3 * n), i * 3 * n)); ng.setAttribute(names[k], new THREE.BufferAttribute(out, n)); });
+    ng.computeBoundingSphere(); const m = new THREE.Mesh(ng, mesh.material); m.renderOrder = mesh.renderOrder; m.receiveShadow = mesh.receiveShadow; m.castShadow = mesh.castShadow; grp.add(m); }
+  g.dispose(); grp.userData.tiled = true; return grp; }
+function terrTiles(){ if (!TERR.H) return; for (const m of [...(W.terrMeshes || []), W.terrBase]){ if (!m || !m.parent) continue; const t = tileMesh(m); if (t !== m){ const p = m.parent; p.remove(m); p.add(t); } } }
 function noTerrain(m){ m.defines = Object.assign(m.defines || {}, { NO_TERRAIN: '' }); m.needsUpdate = true; return m; }
 /* skråningsnormaler for statiske bakkelag regnes ut én gang her i stedet for i shaderen */
 function terrNormalsGeo(g){ if (!TERR.H || !g || !g.attributes.normal) return g; const P = g.attributes.position.array, N = g.attributes.normal.array;
   for (let i = 0; i < P.length; i += 3){ const x = P[i], z = P[i + 2], nx = terrD(x - 2, z) - terrD(x + 2, z), nz = terrD(x, z - 2) - terrD(x, z + 2), l = Math.hypot(nx, 4, nz); N[i] = nx / l; N[i + 1] = 4 / l; N[i + 2] = nz / l; }
   g.attributes.normal.needsUpdate = true; return g; }
 { const GL = `
-uniform highp sampler2D terrMap; uniform vec4 terrM; uniform vec3 terrS;
+uniform highp sampler2D terrMap; uniform vec4 terrM; uniform vec3 terrS; float terrHv = 0.0;
 float terrT(vec2 ij){ vec4 c = texture2D(terrMap, (ij + 0.5) / terrS.xy); return max(0.0, (floor(c.r * 255.0 + 0.5) * 256.0 + floor(c.g * 255.0 + 0.5)) / 100.0 - ${GROUND.toFixed(1)}); }
 float terrH(vec2 p){
 #ifdef NO_TERRAIN
@@ -4391,14 +4403,14 @@ float terrH(vec2 p){
 #ifdef USE_INSTANCING
 	mvPosition = instanceMatrix * mvPosition;
 #endif
-mvPosition = modelMatrix * mvPosition; mvPosition.y += terrH(mvPosition.xz); mvPosition = viewMatrix * mvPosition;
+mvPosition = modelMatrix * mvPosition; terrHv = terrH(mvPosition.xz); mvPosition.y += terrHv; mvPosition = viewMatrix * mvPosition;
 gl_Position = projectionMatrix * mvPosition;`;
   const WP = `#if defined( USE_ENVMAP ) || defined( DISTANCE ) || defined ( USE_SHADOWMAP )
 	vec4 worldPosition = vec4( transformed, 1.0 );
 	#ifdef USE_INSTANCING
 		worldPosition = instanceMatrix * worldPosition;
 	#endif
-	worldPosition = modelMatrix * worldPosition; worldPosition.y += terrH(worldPosition.xz);
+	worldPosition = modelMatrix * worldPosition; worldPosition.y += terrHv;
 #endif`;
   const BN = `vec3 objectNormal = vec3( normal );
 #ifdef USE_TANGENT
@@ -4669,7 +4681,7 @@ function buildGround(){
   // land med kaimur ned i vannet
   const lg = terrFlat(C.land, GROUND, 0.2), lm = groundLayer(new THREE.Mesh(lg, mat(TX.ground)), 0); lm.material.depthWrite = false;
   /* bunn: usynlig, grov kopi 2 m under bakken som bare skriver dybde, så bakketopper skjuler bakkelag som ligger bak */
-  if (TERR.H){ const base = new THREE.Mesh(terrFlat(C.land, GROUND - 2, 1.5), new THREE.MeshBasicMaterial({ colorWrite: false })); base.renderOrder = -5; scene.add(base); } lm.receiveShadow = true; scene.add(lm);
+  if (TERR.H){ const base = new THREE.Mesh(terrFlat(C.land, GROUND - 2, 1.5), new THREE.MeshBasicMaterial({ colorWrite: false })); base.renderOrder = -5; scene.add(base); W.terrBase = base; } lm.receiveShadow = true; scene.add(lm);
   const gb = new GB(), wc = lin('#ffffff');
   for (const [r, holes] of C.land) for (const ring of [r, ...holes]){
     for (let i = 0; i < ring.length; i++){ const a = ring[i], b = ring[(i + 1) % ring.length]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.01) continue;
@@ -7089,7 +7101,7 @@ async function boot(){
   await loading('Starter grafikk…', 0.05); initRenderer(); await terrainLoad();
   await loading('Bygger kysten, kaiene og gatene…', 0.15); makeTextures(); buildSky(); buildGround(); buildRoads();
   await loading('Reiser ' + C.bld.length + ' bygg i ekte størrelse…', 0.35); buildBuildings(); buildLandmarks(); landmarksOnTerrain(); buildMarkings();
-  await loading('Planter trær og legger kart…', 0.55); buildMasks(); try { buildFiskebrygga(); } catch (e){ console.warn('[fiskebrygga]', e); } try { buildFountains(); } catch (e){ console.warn('[fontener]', e); } buildTrees(); try { buildSeason(); } catch (e){ console.warn('[årstid]', e); } setTime(G.hour);
+  await loading('Planter trær og legger kart…', 0.55); buildMasks(); try { buildFiskebrygga(); } catch (e){ console.warn('[fiskebrygga]', e); } try { buildFountains(); } catch (e){ console.warn('[fontener]', e); } buildTrees(); try { buildSeason(); } catch (e){ console.warn('[årstid]', e); } terrTiles(); setTime(G.hour);
   await loading('Lager kart og ruter…', 0.65); prepLanes(); buildPathGrid(); UI.buildMap(); UI.mapInit && UI.mapInit(); places(); pickHome(); pickCasino();
   await loading('Vekker innbyggerne (motion capture)…', 0.8); try { await avLoad(); } catch (e) { console.warn('[avatar]', e); }
   lookLoad(); PL.av = new Avatar(PL.k, PL.look); if (!AV.ready) console.warn('[avatar] bruker enkle figurer');

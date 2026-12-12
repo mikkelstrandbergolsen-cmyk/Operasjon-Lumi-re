@@ -7,7 +7,7 @@ async function boot(){
   await loading('Starter grafikk…', 0.05); initRenderer(); await terrainLoad();
   await loading('Bygger kysten, kaiene og gatene…', 0.15); makeTextures(); buildSky(); buildGround(); buildRoads();
   await loading('Reiser ' + C.bld.length + ' bygg i ekte størrelse…', 0.35); buildBuildings(); buildLandmarks(); landmarksOnTerrain(); buildMarkings();
-  await loading('Planter trær og legger kart…', 0.55); buildMasks(); try { buildFiskebrygga(); } catch (e){ console.warn('[fiskebrygga]', e); } try { buildFountains(); } catch (e){ console.warn('[fontener]', e); } buildTrees(); try { buildSeason(); } catch (e){ console.warn('[årstid]', e); } setTime(G.hour);
+  await loading('Planter trær og legger kart…', 0.55); buildMasks(); try { buildFiskebrygga(); } catch (e){ console.warn('[fiskebrygga]', e); } try { buildFountains(); } catch (e){ console.warn('[fontener]', e); } buildTrees(); try { buildSeason(); } catch (e){ console.warn('[årstid]', e); } terrTiles(); setTime(G.hour);
   await loading('Lager kart og ruter…', 0.65); prepLanes(); buildPathGrid(); UI.buildMap(); UI.mapInit && UI.mapInit(); places(); pickHome(); pickCasino();
   await loading('Vekker innbyggerne (motion capture)…', 0.8); try { await avLoad(); } catch (e) { console.warn('[avatar]', e); }
   lookLoad(); PL.av = new Avatar(PL.k, PL.look); if (!AV.ready) console.warn('[avatar] bruker enkle figurer');
