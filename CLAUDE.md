@@ -35,13 +35,15 @@ Spillet er én selvstendig HTML-fil: build.py limer inn three.js, GLTFLoader (pa
 - `src/shop.js` – butikker: dører og skilt (parodinavn), åpningstider, interiørmaler som bygges ved inngang og frigis ved utgang, kjøpsmeny, varer og utstyr (kikkert, sporingsbrikke, telelinse), egen bil.
 - `src/people.js` – roller for fotgjengere (`ROLE`, `roleMix`), tetthet etter klokka, politi i par, elever i flokk, hunder, fiskere på bryggene, vike for spilleren, replikker etter rolle og hukommelse. Overstyrer `npcSpawn` og `npcUpdate`.
 - `src/lore.js` – Fyrlykta-meldinger, 24 lysmerker og Brannboka 1892, 12 informanter med tillit, avisa Sør-Posten, spilldag og ukedag. Tilstand i `PHONE.extra.lore` (`lo()`).
-- `data/city.json` – bydata generert av `tools/city.py` fra `data/osm-raw/*.osm` (bare de to første filene brukes nå: Kvadraturen og Odderøya; resten er Vågsbygd/Flekkerøya m.m. til senere).
+- `data/city.json` – bydata generert av `tools/city.py` fra `data/osm-raw/*.osm` (bare de to første filene brukes nå: Kvadraturen og Odderøya).
+- `data/flekk.json` + `data/terrain_flekk.*` – Flekkerøya (nordre del), laget med `tools/city.py --flekk` og `tools/terrain.py --flekk` fra `data/osm-raw/flekkeroy-overpass.osm`. Fastlandet i utsnittet vises som sjø.
+- `src/region.js` – regioner. `REGION` ('by' eller 'flekk') settes i build.py fra `localStorage` `lk-region`, og `CITY`/`TERR_META` velges etter den. Sjøtaxi fra gjestehavna og fra brygga på Flekkerøya lagrer, bytter `lk-region` og laster siden på nytt. Oppdragene i akt 1 står på pause på Flekkerøya (`nextStep`, `spawnList`, `storyUpdate` og banneret gjør ingenting der). Landemerker, Fiskebrygga, kasino og spesialbutikker finnes bare i byen. Nytt spill starter alltid i byen.
 - `assets/ubc_m.glb`, `ubc_f.glb` – figurer fra Quaternius «Universal Base Characters» (CC0), pakket av `tools/chars.py` (kropp, øyne, bryn, frisyrer, glattet kropp og klessoner `_ZONE`). `ubc_skin.json` er mørk hudtekstur. `anims.glb` er Xbot-animasjoner fra three.js-eksemplene, retargetet til UE-skjelettet via `UE2MX`. Se `assets/LISENSER.md`.
 - Figurenes utseende (`look`): `top`, `bot`, `shoe`, `sleeve` (0 = korte ermer), `jacket` (dress med skjorte), `tie`/`tieC`, `skin` (0/1), `hair` (indeks), `hairC`, `beard`, `hat`/`hatC`, `height`, `wide`. Klærne farges i shaderen (`avBodyMat`), hatten er en fedora på hodebeinet.
 
 ## Viktige fakta
 - Koordinater: meter, x øst, z sør, origo ved Torvet (58.14628 N, 7.99695 E).
-- Lagring: `localStorage` `lk-save` (fremdrift) og `lk-look` (karakter). Skylagring i Firestore `saves/{uid}` bare på github.io-adressen.
+- Lagring: `localStorage` `lk-save` (fremdrift), `lk-look` (karakter) og `lk-region` (hvor du er). Skylagring i Firestore `saves/{uid}` bare på github.io-adressen.
 - Claude-artifactvisningen blokkerer `fetch()` og blob-URL-er: GLTFLoader er patchet til data-URL-er og vanlig TextureLoader. Ikke fjern disse patchene i build.py.
 - Terreng (`data/terrain.png`, `tools/terrain.py`): geometri bygges flatt på GROUND, og shaderen (patchet `Material.prototype.onBeforeCompile` i engine.js) løfter alt med `terrD(x, z)`. Ekte bakkehøyde er `groundY(x, z)`. Logikk som projiserer 3D-punkter til skjermen må bruke `groundY`. Materialer som ikke skal løftes, får `noTerrain(m)`.
 - Bakkelagene bruker `depthWrite: false` + `renderOrder` (groundLayer) mot flimring. Ikke slå på logarithmicDepthBuffer (gir gjennomsiktige hus på iPhone).

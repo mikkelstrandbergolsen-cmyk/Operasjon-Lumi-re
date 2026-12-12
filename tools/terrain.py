@@ -16,6 +16,8 @@ LAT0, LON0 = 58.14628, 7.99695            # samme som tools/city.py
 KX = 111320 * math.cos(math.radians(LAT0)); KY = 110574
 X0, Z0, X1, Z1 = -830, -665, 930, 2120     # dekker bbox i city.json med margin
 STEP = 4.0                                 # meter per rute
+SUF = ''
+if '--flekk' in sys.argv: X0, Z0, X1, Z1, SUF = -1120, 6130, 1520, 8270, '_flekk'   # akt 2: Flekkerøya (samme som --flekk i city.py)
 
 def main():
     W = round((X1 - X0) / STEP); H = round((Z1 - Z0) / STEP)
@@ -32,15 +34,15 @@ def main():
     a[~np.isfinite(a)] = 0; a[a < -100] = 0; a = np.clip(a, 0, 600)
     cm = np.round(a * 100).astype(np.uint16)
     rgb = np.zeros((h, w, 3), np.uint8); rgb[..., 0] = cm >> 8; rgb[..., 1] = cm & 255
-    Image.fromarray(rgb, 'RGB').save(os.path.join(ROOT, 'data', 'terrain.png'), optimize=True)
+    Image.fromarray(rgb, 'RGB').save(os.path.join(ROOT, 'data', 'terrain' + SUF + '.png'), optimize=True)
     meta = {'x0': round((tlon + sx / 2 - LON0) * KX, 3), 'z0': round(-(tlat - sy / 2 - LAT0) * KY, 3),
             'dx': round(sx * KX, 5), 'dz': round(sy * KY, 5), 'w': w, 'h': h,
             'kilde': 'Kartverket, Nasjonal høydemodell DTM (CC BY 4.0)'}
-    json.dump(meta, open(os.path.join(ROOT, 'data', 'terrain.json'), 'w'), ensure_ascii=False)
+    json.dump(meta, open(os.path.join(ROOT, 'data', 'terrain' + SUF + '.json'), 'w'), ensure_ascii=False)
     def at(x, z):
         i = (x - meta['x0']) / meta['dx']; j = (z - meta['z0']) / meta['dz']; return a[int(round(j)), int(round(i))]
     print(meta)
-    print('Torvet %.1f  maks %.1f' % (at(-50, 0), a.max()))
+    print('maks %.1f' % a.max()) if SUF else print('Torvet %.1f  maks %.1f' % (at(-50, 0), a.max()))
     if tif.endswith('_dtm.tif'): os.remove(tif)
 
 main()

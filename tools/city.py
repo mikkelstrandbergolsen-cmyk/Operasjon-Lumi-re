@@ -7,8 +7,11 @@ from shapely.ops import linemerge, polygonize, unary_union
 from shapely.validation import make_valid
 
 FILES = ['data/osm-raw/176210d9-map.osm', 'data/osm-raw/c23902e8-map_1.osm']
-LAT0, LON0 = 58.14628, 7.99695            # Torvet
+LAT0, LON0 = 58.14628, 7.99695            # Torvet (samme origo for alle regioner)
 BB = (7.9830, 58.1272, 8.0126, 58.1522)   # lon/lat: Kvadraturen, Odderøya, Tangen, Kanalbyen
+OUT = 'data/city.json'
+if '--flekk' in sys.argv:                 # akt 2: Flekkerøya som egen region (python3 tools/city.py --flekk)
+    FILES = ['data/osm-raw/flekkeroy-overpass.osm']; BB = (7.97823, 58.07167, 8.02248, 58.09066); OUT = 'data/flekk.json'
 KX = 111320 * math.cos(math.radians(LAT0)); KY = 110574
 def P(lat, lon): return ((lon - LON0) * KX, -(lat - LAT0) * KY)
 X0, Z1 = P(BB[1], BB[0]); X1, Z0 = P(BB[3], BB[2])
@@ -342,6 +345,6 @@ for r in ROADS:
     r['sl'], r['sr'] = sw(L_), sw(R_)
 out = {'cross': CROSS, 'signals': SIGNALS, 'stops': STOPS, 'bus': BUS, 'bbox': [r1(X0), r1(Z0), r1(X1), r1(Z1)], 'land': LAND, 'roads': ROADS, 'areas': AREAS, 'piers': PIERS, 'bld': BLD, 'trees': TREES, 'poi': POI,
        'credit': '© OpenStreetMap-bidragsytere (ODbL)'}
-json.dump(out, open('data/city.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+json.dump(out, open(OUT, 'w'), separators=(',', ':'), ensure_ascii=False)
 print('land', len(LAND), 'gater', len(ROADS), 'flater', len(AREAS), 'brygger', len(PIERS), 'bygg', len(BLD), 'trær', len(TREES), 'poi', len(POI),
       'størrelse m', round(X1 - X0), 'x', round(Z1 - Z0))

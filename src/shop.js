@@ -75,7 +75,7 @@ function pickShops(){
           const d = doorOn(rec, x, z); if (d && distSeg(d.wx, d.wz, a, b) < r.w / 2 + 6 && ok(d)){ add(fill[fi++ % fill.length], rec, d); break; } } } } }
   /* spesialbutikker: Q-verkstedet i en bakgate, bilforhandleren ved en bred hovedvei */
   const spec = (t, tx, tz) => { let best = null; for (const rec of W.bld){ const b = rec.b; if (b.pt || holyT(b.t) || b.h < 6 || b.h > 20) continue; const cx = (rec.bb[0] + rec.bb[2]) / 2, cz = (rec.bb[1] + rec.bb[3]) / 2, dd = Math.hypot(cx - tx, cz - tz); if (dd > 260 || (best && dd > best.dd)) continue; const d = doorOn(rec, cx, cz); if (ok(d)) best = { rec, d, dd }; } if (best) add(t, best.rec, best.d); };
-  spec('q', 60, 150); spec('car', -330, 60); if (!out.some(s => s.t === 'florist')) spec('florist', -60, 80); if (!out.some(s => s.t === 'estate')) spec('estate', -120, 40);
+  if (REGION === 'by'){ spec('q', 60, 150); spec('car', -330, 60); if (!out.some(s => s.t === 'florist')) spec('florist', -60, 80); if (!out.some(s => s.t === 'estate')) spec('estate', -120, 40); }
   SHOPS.list = out.slice(0, 64);
 }
 

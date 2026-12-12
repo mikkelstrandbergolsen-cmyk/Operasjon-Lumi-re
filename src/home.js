@@ -5,7 +5,9 @@ function pickHome(){
   // et lite hvitt trehus i Posebyen, nær Torvet, med dør mot gata
   let best = null;
   for (const rec of W.bld){ const b = rec.b; if (!['house', 'detached', 'semidetached_house', 'terrace', 'apartments', 'residential', 'yes'].includes(b.t) || b.h > 11 || b.pt) continue;
-    const cx = (rec.bb[0] + rec.bb[2]) / 2, cz = (rec.bb[1] + rec.bb[3]) / 2; if (cz > -150 || cz < -420 || Math.abs(cx + 120) > 220) continue;
+    const cx = (rec.bb[0] + rec.bb[2]) / 2, cz = (rec.bb[1] + rec.bb[3]) / 2;
+    if (REGION === 'flekk'){ const d = Math.hypot(cx - 250, cz - 7700); if (!best || d < best.d) best = { d, rec }; continue; }   // leid hytte nær Flekkerøy sentrum
+    if (cz > -150 || cz < -420 || Math.abs(cx + 120) > 220) continue;
     const d = Math.hypot(cx + 90, cz + 230); if (!best || d < best.d) best = { d, rec }; }
   if (!best) best = { rec: W.bld[0] };
   const r = best.rec.r; let door = null;

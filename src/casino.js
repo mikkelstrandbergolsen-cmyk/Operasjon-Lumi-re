@@ -4,6 +4,7 @@ const CAS = { door: null, scene: null, boxes: [], W: 26, D: 18, H: 5.2, label: '
 INTS.casino = CAS;
 
 function pickCasino(){
+  if (REGION !== 'by') return;
   // stort bygg nær havna og Fiskebrygga, med dør mot gata
   const fx = P.fisk ? P.fisk.x : -111, fz = P.fisk ? P.fisk.z : 565; let best = null;
   for (const rec of W.bld){ const b = rec.b; if (b.pt || b.h < 10 || b.h > 30 || holyT(b.t) || b.__sea) continue; const A = Math.abs(signedArea(rec.r)); if (A < 450 || A > 4000) continue;

@@ -162,6 +162,7 @@ function lmMaterial(src){ const n = src.name || '';
 { const _st = setTime; setTime = function(h){ _st(h); const n = G.night || 0, e = n > 0.2 ? Math.min(1, (n - 0.2) * 2) : 0;   // samme kurve som vinduene i byen
     for (const m of LM.night) m.emissive.copy(m.userData.glow).multiplyScalar(e * 0.55); }; }
 function buildLandmarks(){
+  if (REGION !== 'by') return;
   const data = typeof LM_DATA !== 'undefined' ? LM_DATA : {}, ld = new THREE.GLTFLoader();
   for (const l of LM.list){
     const put = o => { if (LM.groups[l.id]) scene.remove(LM.groups[l.id]); LM.groups[l.id] = o; scene.add(o); };
@@ -189,6 +190,7 @@ function fiskSigns(){ const c = cnv(1024, 256), g = c.getContext('2d');
     g.fillStyle = k % 4 === 1 ? '#3a2418' : '#f4ead2'; g.font = 'bold 30px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, x + 128, y + 33); });
   return tex(c); }
 function buildFiskebrygga(){
+  if (REGION !== 'by') return;
   if (!FISK.bld.length || !W.bmats) return;
   const rr = rngSeed(1892), wood = new GB(), roof = new GB(), trim = new GB(), deck = new GB(), glass = new GB(), sign = new GB(), umb = new GB(), furn = new GB();
   const PAINT = ['#d9a83a', '#a8382c', '#c68a3c', '#d9a83a', '#9c2f27', '#e3c98a', '#efe9dc'].map(lin), ROOFC = ['#4a3a33', '#3d3f44', '#7a3b2c'].map(lin), WHITEC = lin('#f2efe8');

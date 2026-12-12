@@ -350,3 +350,38 @@ Bildetiden er 16,7 ms både før og etter. Øyne og bryn skjules lenger unna enn
 - Redigereren i hovedmenyen viser bare hatten i headless-testen, også med den gamle versjonen. Det må sjekkes på ekte maskin.
 
 Bilder: `docs/screenshots/figurer-for/` og `figurer-etter/`.
+
+
+## Flekkerøya som egen region (12.12.2026)
+
+Flekkerøya er lagt inn som en egen region med samme origo som byen. Byrastrene er på 1 m per rute innenfor byens ramme. Én felles fil ville gitt en ramme på rundt 10 km, så øya har fått egne filer.
+
+**Data:**
+- OSM-utdrag fra Overpass (ODbL) er lagret i `data/osm-raw/flekkeroy-overpass.osm`.
+- `data/flekk.json` er laget med `tools/city.py --flekk` og har 2658 bygg, 565 veier, 34 holdeplasser og buss M1.
+- Utsnittet er 2,6 × 2,1 km over den nordre delen av øya. Det tar med Christiansø festning, Flekkerøy fort, Skålevik, Lindebø og kirken.
+- Fastlandet og den søndre delen av øya er ikke med. Tunnelen er ikke med.
+- Terreng fra Kartverket DTM (CC BY 4.0) med 4 m oppløsning. Høyeste punkt er 57 m.
+
+**I spillet:**
+- Sjøtaxi (180 kr) går fra gjestehavna og fra brygga øst for Flekkerøy sentrum. Den lagrer spillet, bytter region og laster siden på nytt.
+- Oppdragene i akt 1 står på pause på Flekkerøya. Målet viser «Oppdraget fortsetter i byen».
+- Du har en leid hytte nær kirken, med samme interiør som leiligheten.
+- Fotgjengere, biler, busser og butikker virker som i byen.
+
+**Ytelse:** Flekkerøy sentrum har mange småhus. Headless på Mac:
+
+| Sted | Tegnekall | Trekanter |
+|---|---|---|
+| Sentrum | 1078–1259 | 1,4–1,7 mill. |
+| Skålevik | ca. 500 | 1,1 mill. |
+| Fortet | ca. 160 | 1,0 mill. |
+
+Dette er høyere enn Torvet. Det må måles på iPhone, og husene bør trolig slås sammen per rute.
+
+**Kjent:**
+- Akt 2 har ingen oppdrag ennå. De kommer i LORE-planen.
+- Skylagringen husker ikke regionen. Fortsetter du på en annen enhet, starter du i byen.
+- Turen tar 27 minutter spilltid. Det er ikke en ekte rutetid.
+
+Bilder: `docs/screenshots/flekkeroya/`.

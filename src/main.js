@@ -45,8 +45,8 @@ function loop(t){
   if (W.water) TX.waterN.offset.set(G.t * 0.006, G.t * 0.004);
   if (EDIT.on){ editFrame(dt); renderer.render(scene, camera); return; }
   if (lobbyOn){
-    const a = G.t * 0.045, R0 = 520; camera.position.set(-40 + Math.cos(a) * R0, 210, 260 + Math.sin(a) * R0); camera.lookAt(-40, 0, 260);
-    sun.position.set(camera.position.x + G.sunDir.x * 400, G.sunDir.y * 400, camera.position.z + G.sunDir.z * 400); sun.target.position.set(-40, 0, 260);
+    const a = G.t * 0.045, R0 = 520, LC = REGION === 'flekk' ? [150, 7250] : [-40, 260]; camera.position.set(LC[0] + Math.cos(a) * R0, 210, LC[1] + Math.sin(a) * R0); camera.lookAt(LC[0], 0, LC[1]);
+    sun.position.set(camera.position.x + G.sunDir.x * 400, G.sunDir.y * 400, camera.position.z + G.sunDir.z * 400); sun.target.position.set(LC[0], 0, LC[1]);
     renderFrame(scene); return;
   }
   if (!G.paused){
@@ -57,6 +57,7 @@ function loop(t){
     else if (mailboxCheck()) {}
     else if (shopDoorCheck()) {}
     else if (busStopCheck()) {}
+    else if (regionDockCheck()) {}
     else if (HOME.door && !STORY.cine && Math.hypot(PL.x - HOME.door.x, PL.z - HOME.door.z) < 1.8){ UI.hint('Gå inn hjemme [E]'); if (IN.act) HOMEenter(); }
     if (HOME.glow) HOME.glow.material.opacity = 0.3 + Math.sin(G.t * 3) * 0.2;
     G.hour += dt / 240; if (G.hour >= 24) G.hour -= 24; if ((frames & 63) === 0) setTime(G.hour);

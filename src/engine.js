@@ -742,6 +742,7 @@ function buildSky(){
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }',
     fragmentShader: 'uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir; uniform vec3 sunCol; uniform float lin; varying vec3 vP; void main(){ float h = max(vP.y, 0.0); vec3 c = mix(hor, top, pow(h, 0.55)); float s = max(dot(vP, sunDir), 0.0); c += sunCol * (pow(s, 600.0) * 4.0 + pow(s, 12.0) * 0.35); c = mix(c, hor * 0.7, step(vP.y, 0.0) * 0.6); c = mix(c, pow(max(c, vec3(0.0)), vec3(2.2)), lin); gl_FragColor = vec4(c, 1.0); }' });
   skyMesh = new THREE.Mesh(new THREE.SphereGeometry(3000, 32, 16), m); skyMesh.renderOrder = -10; skyMesh.frustumCulled = false; scene.add(skyMesh);
+  skyMesh.onBeforeRender = (r, s, cam) => { skyMesh.position.copy(cam.position); skyMesh.updateMatrixWorld(); };   // følger kameraet, også på Flekkerøya
 }
 function lerpC(a, b, t){ return new THREE.Color(a).lerp(new THREE.Color(b), t); }
 function setTime(h){

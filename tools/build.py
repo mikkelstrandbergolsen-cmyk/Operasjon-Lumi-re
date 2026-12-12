@@ -27,8 +27,13 @@ s += '\n<script>' + '\n'.join(open(p('vendor/three/post', f + '.js')).read() for
 s += '\n<script>const AV3_DATA = ' + json.dumps(av) + ';</script>'
 lm = {f[:-4]: base64.b64encode(open(p('assets', 'landmarks', f), 'rb').read()).decode() for f in sorted(os.listdir(p('assets', 'landmarks'))) if f.endswith('.glb')}
 s += '\n<script>const LM_DATA = ' + json.dumps(lm) + ';</script>'
-s += '\n<script>const CITY = ' + open(p('data/city.json')).read() + ';</script>'
-if os.path.exists(p('data/terrain.png')): s += '\n<script>const TERR_META = ' + open(p('data/terrain.json')).read() + '; const TERR_PNG = "' + base64.b64encode(open(p('data/terrain.png'), 'rb').read()).decode() + '";</script>'
-for f in ['engine.js', 'landmarks.js', 'actors.js', 'life.js', 'story.js', 'home.js', 'casino.js', 'drive.js', 'audio.js', 'season.js', 'street.js', 'post.js', 'lobby.js', 'main.js', 'phone.js', 'homelife.js', 'shop.js', 'people.js', 'lore.js']: s += '\n<script>\n' + open(p('src', f)).read() + '\n</script>'
+# regioner: byen (Kvadraturen/Odderøya) og Flekkerøya (akt 2). Samme origo; lk-region i localStorage velger hvilken som bygges.
+s += '\n<script>const REGION = (() => { try { return localStorage.getItem("lk-region") === "flekk" ? "flekk" : "by"; } catch (e) { return "by"; } })();'
+s += '\nconst CITY_BY = ' + open(p('data/city.json')).read() + ';'
+s += '\nconst CITY_FLEKK = ' + open(p('data/flekk.json')).read() + ';'
+s += '\nconst CITY = REGION === "flekk" ? CITY_FLEKK : CITY_BY;</script>'
+tr = lambda suf: ('{ meta: ' + open(p('data/terrain' + suf + '.json')).read() + ', png: "' + base64.b64encode(open(p('data/terrain' + suf + '.png'), 'rb').read()).decode() + '" }')
+s += '\n<script>const TERR_ALL = { by: ' + tr('') + ', flekk: ' + tr('_flekk') + ' }; const TERR_META = TERR_ALL[REGION].meta, TERR_PNG = TERR_ALL[REGION].png;</script>'
+for f in ['engine.js', 'landmarks.js', 'actors.js', 'life.js', 'story.js', 'home.js', 'casino.js', 'drive.js', 'audio.js', 'season.js', 'street.js', 'post.js', 'lobby.js', 'main.js', 'phone.js', 'homelife.js', 'shop.js', 'people.js', 'lore.js', 'region.js']: s += '\n<script>\n' + open(p('src', f)).read() + '\n</script>'
 h = open(p('src/page.html')).read().replace('<!--SCRIPTS-->', s)
 open(p(out), 'w').write(h); print(out, len(h))
