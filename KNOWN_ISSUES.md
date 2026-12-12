@@ -6,7 +6,7 @@
 - Bystranda: rett vannkant, ingen våt sand.
 - 23 overlappende grunnflater i byen og 1 på Flekkerøya (`docs/overlapp-city.json`). Ikke kontrollert enkeltvis.
 - Rå fortauslinje (før tilpasning) har 593 av 27 882 punkter i hus. Tegnede biter og fotgjengerruter har 0.
-- Kveldsbilder i parken er for mørke.
+- Lysfeltene under lyktene er teksturer på bakken, ikke ekte lys på fasader og trær.
 - Speiling i vannet er miljøkart, ikke ekte speiling av bygg.
 - Ikke testet i Safari eller på fysisk iPhone.
 - Skjermløs Chromium gir cirka 5 fps (programvarerendering). Bruk synlig Chrome til ytelsesmåling.

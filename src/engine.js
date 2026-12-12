@@ -469,21 +469,37 @@ function buildRoads(){
       while (acc < L){ const t = acc / L, side = lamps.length % 2 ? 1 : -1, o = r.w / 2 + 0.95, x = a[0] + (b[0] - a[0]) * t + nx * o * side, z = a[1] + (b[1] - a[1]) * t + nz * o * side;
         if (tot + acc > 7 && tot + acc < RL - 7 && !onCarriage(x, z, 0.2) && !bldAt(x, z)) lamps.push([x, z, Math.atan2(-nz * side, nx * side)]); acc += 28; }
       acc -= L; tot += L; } }
-  W.lampPos = lamps;
+  // parklykter: lave, klassiske lykter langs gangveier og stier i byparkene (Wergelandsparken, Tresse, Festningen), hver 16. m
+  const park = [];
+  for (const r of C.roads){ if (!['footway', 'path', 'pedestrian', 'cycleway'].includes(r.k) || r.b) continue; let acc = 6;
+    for (let i = 1; i < r.p.length; i++){ const a = r.p[i - 1], b = r.p[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.1) continue; const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L;
+      while (acc < L){ const t = acc / L, side = park.length % 2 ? 1 : -1, o = Math.max(1.5, (r.w || 2) / 2 + 0.95), x = a[0] + (b[0] - a[0]) * t + nx * o * side, z = a[1] + (b[1] - a[1]) * t + nz * o * side;
+        const inTown = x > -700 && x < 800 && z > -650 && z < 700;
+        if (inTown && !onCarriage(x, z, 4) && !bldAt(x, z) && !bldAt(x + 0.5, z) && !bldAt(x - 0.5, z) && !bldAt(x, z + 0.5) && !bldAt(x, z - 0.5) && !park.some(q => Math.hypot(q[0] - x, q[1] - z) < 11) && !lamps.some(q => Math.hypot(q[0] - x, q[1] - z) < 12)) park.push([x, z, Math.atan2(-nz * side, nx * side)]);
+        acc += 16; }
+      acc -= L; } }
+  W.parkLamps = park;
+  W.lampPos = lamps.concat(park);
   const pole = new THREE.CylinderGeometry(0.07, 0.1, 6.5, 6).translate(0, 3.25, 0), head = new THREE.BoxGeometry(0.9, 0.18, 0.32).translate(0.35, 6.45, 0);
   const pm = new THREE.InstancedMesh(pole, new THREE.MeshLambertMaterial({ color: lin('#2d3034') }), lamps.length), hm = new THREE.InstancedMesh(head, new THREE.MeshLambertMaterial({ color: lin('#2d3034'), emissive: 0x000000 }), lamps.length);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), S1 = new THREE.Vector3(1, 1, 1);
   lamps.forEach((l, i) => { M.compose(new THREE.Vector3(l[0], GROUND, l[1]), Q.setFromAxisAngle(Y, l[2]), S1); pm.setMatrixAt(i, M); hm.setMatrixAt(i, M); });
   pm.castShadow = false; scene.add(pm, hm); W.lampHead = hm;
-  const lp = new Float32Array(lamps.length * 3); lamps.forEach((l, i) => { lp.set([l[0] + Math.cos(l[2]) * 0.45, GROUND + 6.3, l[1] - Math.sin(l[2]) * 0.45], i * 3); });
+  { // parklykt: 3,6 m mørkegrønn stolpe med lanterne
+    const pp = new THREE.CylinderGeometry(0.05, 0.08, 3.4, 6).translate(0, 1.7, 0), ph = new THREE.CylinderGeometry(0.2, 0.13, 0.42, 6).translate(0, 3.62, 0);
+    const ppm = new THREE.InstancedMesh(pp, new THREE.MeshLambertMaterial({ color: lin('#20302a') }), park.length), phm = new THREE.InstancedMesh(ph, new THREE.MeshLambertMaterial({ color: lin('#e8dcc0'), emissive: 0x000000 }), park.length);
+    park.forEach((l, i) => { M.makeTranslation(l[0], GROUND, l[1]); ppm.setMatrixAt(i, M); phm.setMatrixAt(i, M); });
+    scene.add(ppm, phm); W.parkHead = phm; }
+  const lp = new Float32Array((lamps.length + park.length) * 3); lamps.forEach((l, i) => { lp.set([l[0] + Math.cos(l[2]) * 0.45, GROUND + 6.3, l[1] - Math.sin(l[2]) * 0.45], i * 3); }); park.forEach((l, i) => lp.set([l[0], GROUND + 3.62, l[1]], (lamps.length + i) * 3));
   const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(lp, 3));
   W.glow = new THREE.Points(gg, new THREE.PointsMaterial({ color: 0xffd9a0, size: 1.6, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, map: glowTex() })); scene.add(W.glow);
   // Ett tegnekall for lysfeltene. Små ruter følger terrengshaderen.
   const pools=new THREE.InstancedMesh(new THREE.PlaneGeometry(8,8,4,4).rotateX(-Math.PI/2),
     new THREE.MeshBasicMaterial({map:glowTex(),color:0xffd9ad,transparent:true,
-      blending:THREE.AdditiveBlending,depthWrite:false}), lamps.length);
+      blending:THREE.AdditiveBlending,depthWrite:false}), lamps.length+park.length);
   lamps.forEach(([x,z,a],i)=>pools.setMatrixAt(i,M.makeTranslation(
     x+.6*Math.cos(a),GROUND+.055,z-.6*Math.sin(a))));
+  park.forEach(([x,z],i)=>pools.setMatrixAt(lamps.length+i,M.compose(new THREE.Vector3(x,GROUND+.055,z),new THREE.Quaternion(),new THREE.Vector3(.85,1,.85))));
   pools.renderOrder=24;
   pools.visible=false;
   scene.add(pools);
@@ -914,13 +930,13 @@ function setTime(h){
   skyMesh.material.uniforms.sunDir.value.copy(dir); skyMesh.material.uniforms.sunCol.value.copy(lerpC('#fff4e0', '#ff8a40', dusk)).multiplyScalar(1 - night).convertSRGBToLinear();
   sun.color.copy(lerpC('#fff2dc', '#ffae6a', dusk)); sun.intensity = 1.63 * (1 - night) * Math.max(0.25, Math.min(1, sunEl * 4 + 0.3)) + night * 0.12;
   if (night > 0.5) sun.color.set('#9fb4e0');
-  hemi.color.copy(lerpC(lerpC('#d7e6ff', '#ffd2b0', dusk), '#2a3a5c', night)); hemi.groundColor.copy(lerpC('#6a5b4a', '#1a1612', night)); hemi.intensity = 0.75 - night * 0.35;
+  hemi.color.copy(lerpC(lerpC('#d7e6ff', '#ffd2b0', dusk), '#3a4d74', night)); hemi.groundColor.copy(lerpC('#6a5b4a', '#262420', night)); hemi.intensity = 0.75 - night * 0.22;
   scene.fog.color.copy(hor).convertSRGBToLinear().lerp(new THREE.Color(0, 0, 0), night * 0.3); scene.fog.near = 120 - night * 60; scene.fog.far = 1500 - night * 700;
   G.sunDir = dir; G.night = night;
   const em = night > 0.2 ? Math.min(1, (night - 0.2) * 2) : 0;
   for (const k in W.bmats) if (W.bmats[k].emissiveMap){ W.bmats[k].emissive.setScalar(em * (k === 'sign' ? 1.0 : k === 'shop' ? 0.78 : 0.85)); }
   if(W.pools){ W.pools.visible=em>.01; W.pools.material.opacity=.36*em; }
-  if (W.glow) W.glow.material.opacity = em; if (W.lampHead) W.lampHead.material.emissive.setScalar(em * 0.9);
+  if (W.glow) W.glow.material.opacity = em; if (W.lampHead) W.lampHead.material.emissive.setScalar(em * 0.9); if (W.parkHead) W.parkHead.material.emissive.setRGB(em, em * 0.82, em * 0.55);
   W.water.color.copy(lerpC('#19505b', '#091c28', night)).convertSRGBToLinear();
   renderer.toneMappingExposure = 1.0 + night * 0.35;
 }

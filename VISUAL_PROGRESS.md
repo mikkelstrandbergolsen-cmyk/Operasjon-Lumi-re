@@ -17,7 +17,7 @@ Sist oppdatert 2026-12-12 av Claude etter at Codex stoppet midt i arbeidet.
 | 6 Landemerker | Domkirken og Kilden uendret fra originalen (Poly Haven-teksturer). Ingen nye landemerker. |
 | 7 Veier | Del 2.1 ferdig (se under). |
 | 8 Vann | Delvis. To bølgeskalaer, mørkere sjø, pullerter og fendere ved Fiskebrygga. Ingen båter eller skum. |
-| 9 Lys | Delvis. Lavere sol, lysfelt under gatelykter. Kveldsbildene i parken er fortsatt svært mørke. |
+| 9 Lys | Delvis. Lavere sol, lysfelt under gatelykter, parklykter (2.2). |
 | 10-16 | Ikke gjort, bortsett fra lyd i `src/audio.js` som fantes fra før. |
 | 17 Ytelse | Målt, se `PERFORMANCE.md`. |
 | 18 Kvalitetssikring | Bilder fra 20 steder x 5 tidspunkt i `docs/visuell/for` og `docs/visuell/etter`. |
@@ -38,12 +38,17 @@ Rekkefølge: 1 veier, 2 kveldslys, 3 overlappende bygg, 4 tak og butikkfasader, 
   - S10: testen ga opp skyggingen (444 m, ca. 5 min) før gjesten kom fram. Samme i kasino-utgaven. Testen venter nå lenger.
   - S7 (Codex-feil): vakt 2 fikk et patruljepunkt inne i et bygg og sto fast og snudde seg. Patruljepunkter i snikesteg velges nå med `spotNear` (story.js). Testen går nå inn først når ingen vakt ser målet, slik en spiller ville gjort. Før gikk den inn i samme øyeblikk som vaktene startet og ble sett hver gang.
 
+### 2.2 Kveldslys – ferdig
+- 653 parklykter (3,6 m, mørkegrønn stolpe med varm lanterne) langs gangveier og stier i sentrum (x -700 til 800, z -650 til 700), hver 16. m, ikke nærmere enn 12 m fra en gatelykt. 32 i Wergelandsparken. De lager lysfelt på bakken og glød som gatelyktene, og står i `W.lampPos` (kollisjon og geometritest).
+- Litt mer himmellys om natta (hemi 0,53 mot 0,40, blåere og lysere bakkefarge), så trær og plener ikke blir svarte. Ingen ekstra tåke.
+- Ytelse: 60 fps i alle moduser, cirka 4 % flere trekanter (`docs/del2/lys/ytelse_*.json`).
+- Gjenstår: lysfeltene er fortsatt teksturer på bakken, ikke ekte lys på fasader og trær.
+
 ## Neste steg (forslag i prioritert rekkefølge)
 
 2. Odderøya: svaberg (helningsbasert materiale i terrengshaderen), furuskog med `furu0/1` fra kyst.json.
 3. Løvkort som står på skrå mot kameraet gir fortsatt striper. Vurder kryssede kort eller å vri kortene mot kameraet.
 4. Tak og takrenner i `kyst.py`, deretter butikkfasader i Markens.
-5. Kveldslys i parken.
 
 ## Slik fortsetter du
 

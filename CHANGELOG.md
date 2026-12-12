@@ -1,5 +1,8 @@
 # Endringslogg
 
+## 2026-12-12 (Claude, del 2.2 kveldslys)
+- 653 parklykter langs gangveier og stier i sentrum, mer himmellys om natta.
+
 ## 2026-12-12 (Claude, del 2.1 veier)
 - Asfalt med Poly Haven-tekstur og normalkart, slitasje langs veien, kantstein med høyde, gangfelt fra kant til kant, linjer som stopper før gangfelt.
 - Full gangfelttest (`gangfelt_hele`) i geo_check. Sideoppdragstesten venter lenger på S10 og venter på et ledig øyeblikk i snikesteg.
