@@ -19,7 +19,8 @@ Spillet er én selvstendig HTML-fil: build.py limer inn three.js, GLTFLoader (pa
 ## Struktur
 - `src/page.html` – HTML/CSS, HUD, meny, pause, kart, editor. `<!--SCRIPTS-->` erstattes ved bygging.
 - `src/engine.js` – renderer, teksturer, bakke/veier/fortau/markeringer, bygninger (fasader, tak), kollisjon, masker, lys, tid på døgnet.
-- `src/landmarks.js` – landemerker fra `assets/landmarks/*.glb` (Blender-skript i `tools/blender/`). Domkirken: OSM-delene med `t === 'cathedral'` brukes bare til kollisjon, og den gamle kodemodellen er reserve.
+- `src/landmarks.js` – landemerker fra `assets/landmarks/*.glb` (Blender-skript i `tools/blender/`). Materialer med tekstur i GLB-filen blir Phong med normalkart på middels og høy grafikk, og Lambert med bare farge på lav (`lmPbr`). Domkirken: OSM-delene med `t === 'cathedral'` brukes bare til kollisjon, og den gamle kodemodellen er reserve.
+- `assets/textures/` – PBR-teksturer fra Poly Haven (CC0), 512 px JPEG, brukt av `tools/blender/pbr.py` (`tex_mat`, `uv_box`). Kreditering i `docs/CREDITS.md`. Blender styres med MCP for Blender. Skriptene kan kjøres i den åpne Blender-økta eller med `blender --background --python tools/blender/<navn>.py`.
 - `src/actors.js` – figurer (Avatar, retargeting av animasjoner), input, spiller, kamera, fotgjengere.
 - `src/life.js` – biler, busser, grupper som prater, snakk med folk (rykter). Overstyrer enkelte funksjoner fra actors.js.
 - `src/story.js` – A*-stifinner, steder, 7 oppdrag, oppdragsmotor, poker, UI (kart, dialog, mål, pauselogg).

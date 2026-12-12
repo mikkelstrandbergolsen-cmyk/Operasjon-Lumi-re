@@ -153,7 +153,16 @@ function slateTex(){ if (TX.slate) return TX.slate; const c = cnv(256, 256), g =
   g.fillStyle = '#2f3338'; g.fillRect(0, 0, 256, 256);
   for (let r = 0; r < 10; r++) for (let k = -1; k < 9; k++){ const t = R(); g.fillStyle = `rgb(${66 + t * 22},${72 + t * 22},${80 + t * 22})`; g.fillRect(k * 32 + (r % 2) * 16 + 1, r * 25.6 + 1, 30, 23); }
   noise(g, 256, 256, 2000, 40, 120, 0.08); const t = tex(c); t.repeat.set(0.5, 0.5); return (TX.slate = t); }
+/* PBR-teksturer fra Blender (Poly Haven, CC0, se docs/CREDITS.md): Phong med normalkart på middels og høy grafikk, bare farge på lav */
+const LM_SHINE = { eik: 12, svartmetall: 40, tegl: 6, skifer: 30, kobber: 18, stein: 8, puss: 6 };
+function lmPbr(src, n){ const k = (n.match(/^[a-zæøå]+/) || [''])[0], lo = G.gfx === 'low';
+  src.map.anisotropy = lo ? 1 : Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const o = { map: src.map, side: k === 'eik' ? THREE.DoubleSide : THREE.FrontSide };
+  if (lo){ if (src.normalMap) src.normalMap.dispose(); return new THREE.MeshLambertMaterial(o); }
+  if (src.normalMap){ o.normalMap = src.normalMap; o.normalScale = new THREE.Vector2(1, -1); }   // glTF-normalkart har grønn opp, three r128 med flipY=false trenger -1
+  return new THREE.MeshPhongMaterial(Object.assign(o, { shininess: LM_SHINE[k] || 10, specular: new THREE.Color(k === 'svartmetall' || k === 'skifer' ? 0x333333 : 0x1a1a1a) })); }
 function lmMaterial(src){ const n = src.name || '';
+  if (src.map) return lmPbr(src, n);
   if (/^tegl/.test(n)) return new THREE.MeshLambertMaterial({ map: brickTex() });
   if (/^skifer/.test(n)) return new THREE.MeshLambertMaterial({ map: slateTex() });
   if (/^eik/.test(n)) return new THREE.MeshLambertMaterial({ map: oakTex(), side: THREE.DoubleSide });
@@ -171,7 +180,7 @@ function buildLandmarks(){
     ld.parse(avBuf(data[l.id]), '', g => { const root = g.scene; root.position.y = GROUND;
       root.traverse(o => { if (!o.isMesh) return; const src = o.material;
         o.material = lmMaterial(src);
-        src.dispose(); o.castShadow = G.gfx !== 'low'; o.receiveShadow = true; });
+        if (o.material.map !== src.map && src.map) src.map.dispose(); src.dispose(); o.castShadow = G.gfx !== 'low'; o.receiveShadow = true; });
       const fb = LM.groups[l.id]; put(root); if (fb) fb.traverse(o => { if (o.isMesh){ o.geometry.dispose(); o.material.dispose(); } }); },
       e => console.warn('[landemerke]', l.id, e));
   }

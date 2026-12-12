@@ -15,7 +15,9 @@ Antakelser (MÅ VERIFISERES):
 - Bølgens form: en buet eikeflate fra takkanten ut over kaia, med fri underkant 4–14 m utenfor glasset. Nordenden går nesten ned til bakken, og sørenden står cirka 14 m høyt.
 - Foajéen er 9 m dyp (glass), og resten er svart volum. Takfarge og farger generelt.
 """
-import bpy, bmesh, math, os
+import bpy, bmesh, math, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pbr import tex_mat, uv_box
 from mathutils import Vector
 
 OUT = os.path.join(os.getcwd(), 'assets', 'landmarks', 'kilden.glb')
@@ -28,14 +30,17 @@ if NW[0] > 0: NW = (-NW[0], -NW[1])
 FOY = 9.0
 
 def g2b(x, z, y=0.0): return Vector((x, -z, y))
-bpy.ops.wm.read_factory_settings(use_empty=True)
+if bpy.app.background: bpy.ops.wm.read_homefile(use_empty=True)
+else:
+    for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
 def mat(name, hexcol, rough=0.85):
     m = bpy.data.materials.new(name); m.use_nodes = True
     c = tuple(int(hexcol[i:i + 2], 16) / 255 for i in (1, 3, 5))
     c = tuple((v / 12.92) if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c) + (1,)
-    b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = c; b.inputs['Roughness'].default_value = rough; return m
-M_BLACK = mat('svart_fasade', '#1e1f22'); M_ROOF = mat('tak', '#2d2f33'); M_GLASS = mat('glass', '#33424f', 0.2)
-M_OAK = mat('eik', '#b07f52'); M_TRIM = mat('kant', '#3a3c40')
+    b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = c; b.inputs['Roughness'].default_value = rough; return m
+# Poly Haven: corrugated_iron_02 (mørknet) til den svarte fasaden
+M_BLACK = tex_mat('svartmetall', 'svartmetall_farge.jpg', 'svartmetall_normal.jpg', rough=0.55, metal=0.3); M_ROOF = mat('tak', '#2d2f33'); M_GLASS = mat('glass', '#33424f', 0.2)
+M_OAK = tex_mat('eik', 'eik_farge.jpg', 'eik_normal.jpg', rough=0.7); M_TRIM = mat('kant', '#3a3c40')   # eik: Poly Haven oak_wood_planks
 
 def link(bm, name, m):
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.materials.append(m)
@@ -79,7 +84,7 @@ for i in range(NS):
     for j in range(NT):
         f = bm.faces.new((V[i, j], V[i + 1, j], V[i + 1, j + 1], V[i, j + 1]))
         for lp, (a, b) in zip(f.loops, [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]):
-            lp[uv].uv = (a / NS * L / 2.4, arc[b] / 6.0)   # tekstur: 2,4 m bred bordrute, 6 m lang
+            lp[uv].uv = (arc[b] / 3.6, a / NS * L / 1.2)   # teksturen dekker 1,2 m; bordene går langs profilen og strekkes 3x i lengderetningen mot synlig gjentakelse
 link(bm, 'eikebolge', M_OAK)
 # tynn kant langs underkanten (leppa) så flaten får tykkelse
 bm = bmesh.new(); lo, hi = [], []
@@ -88,6 +93,8 @@ for i in range(NS + 1):
 for i in range(NS): bm.faces.new((lo[i], lo[i + 1], hi[i + 1], hi[i]))
 link(bm, 'eikekant', M_TRIM)
 
+for o in bpy.data.objects:
+    if o.type == 'MESH' and o.data.materials[0] == M_BLACK: uv_box(o, 4.0)   # profilerte plater, 4 m per rute
 for m in list(bpy.data.materials):
     objs = [o for o in bpy.data.objects if o.type == 'MESH' and o.data.materials[0] == m]
     if not objs: continue
@@ -96,5 +103,5 @@ for m in list(bpy.data.materials):
     bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.join(); objs[0].name = 'kilden_' + m.name
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(30))
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
-bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', export_apply=True, export_yup=True, export_normals=True, export_texcoords=True, export_materials='EXPORT')
+bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', export_apply=True, export_yup=True, export_normals=True, export_texcoords=True, export_materials='EXPORT', export_image_format='JPEG')
 print('LAGRET', OUT, os.path.getsize(OUT), 'byte')

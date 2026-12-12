@@ -20,7 +20,9 @@ Antakelser (MÅ VERIFISERES):
 - Antall og form på vinduer, rosevinduer i korsarmgavlene, klokkestubåpninger.
 - De fire småspirene ved spirfoten og våpenhuset foran tårnet.
 """
-import bpy, bmesh, math, os
+import bpy, bmesh, math, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pbr import tex_mat
 from mathutils import Vector
 
 OUT = os.path.join(os.getcwd(), 'assets', 'landmarks', 'domkirken.glb')
@@ -28,13 +30,19 @@ O = (-113.25, 16.15)                                   # tårnets midtpunkt i sp
 d = (26.0, -0.95); n = math.hypot(*d); AX = (d[0] / n, d[1] / n); VX = (-AX[1], AX[0])
 
 def g(u, v, y): return Vector((O[0] + AX[0] * u + VX[0] * v, -(O[1] + AX[1] * u + VX[1] * v), y))
-bpy.ops.wm.read_factory_settings(use_empty=True)
+if bpy.app.background: bpy.ops.wm.read_homefile(use_empty=True)
+else:
+    for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
 def mat(name, hexcol, rough=0.85):
     m = bpy.data.materials.new(name); m.use_nodes = True
     c = tuple(int(hexcol[i:i + 2], 16) / 255 for i in (1, 3, 5))
     c = tuple((x / 12.92) if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c) + (1,)
-    b = m.node_tree.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = c; b.inputs['Roughness'].default_value = rough; return m
-TEGL = mat('tegl', '#8e8f8b'); SKIFER = mat('skifer', '#474c53'); STEIN = mat('stein', '#b3afa5'); KOBBER = mat('kobber', '#5f9c82')
+    b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = c; b.inputs['Roughness'].default_value = rough; return m
+# Poly Haven (CC0, se docs/CREDITS.md), farget om i Blender til tonene under og skalert ned til 512 px:
+# tegl = brick_wall_08 (#8e8f8b), skifer = roof_slates_03, stein = sandstone_blocks_08 (lys grå), kobber = metal_plate_02 (irret grønn)
+TEGL = tex_mat('tegl', 'tegl_farge.jpg', 'tegl_normal.jpg', rough=0.9); SKIFER = tex_mat('skifer', 'skifer_farge.jpg', 'skifer_normal.jpg', rough=0.6)
+STEIN = tex_mat('stein', 'stein_farge.jpg', 'stein_normal.jpg', rough=0.85); KOBBER = tex_mat('kobber', 'kobber_farge.jpg', rough=0.5, metal=0.2)
+TILE = {'tegl': 1.9, 'skifer': 3.0, 'stein': 3.0, 'kobber': 2.0}   # meter per teksturrute
 VINDU = mat('glassmaleri', '#2a3140', 0.3); DOR = mat('dor', '#3b2a20'); GULL = mat('gull', '#c9a227', 0.3)
 BM = {}
 def bm_of(m):
@@ -187,9 +195,12 @@ for name, (bm, m) in BM.items():
             if h.length < 1e-4: continue
             h.normalize(); along = Vector((-h.y, h.x, 0))
             for lp in f.loops: co = lp.vert.co; lp[uv].uv = (co.dot(along), co.z / max(0.2, math.sqrt(max(1e-4, 1 - nn.z * nn.z))))
+    sc = TILE.get(m.name, 1.0)
+    for f in bm.faces:
+        for lp in f.loops: lp[uv].uv = lp[uv].uv / sc
     me = bpy.data.meshes.new('domkirken_' + name); bm.to_mesh(me); bm.free(); me.materials.append(m)
     o = bpy.data.objects.new('domkirken_' + name, me); bpy.context.collection.objects.link(o)
     bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.shade_flat(); o.select_set(False)
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
-bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', export_apply=True, export_yup=True, export_normals=True, export_texcoords=True, export_materials='EXPORT')
+bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', export_apply=True, export_yup=True, export_normals=True, export_texcoords=True, export_materials='EXPORT', export_image_format='JPEG')
 print('LAGRET', OUT, os.path.getsize(OUT), 'byte')

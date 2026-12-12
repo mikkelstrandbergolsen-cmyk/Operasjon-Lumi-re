@@ -494,3 +494,41 @@ Skyggen dukker bare opp i byen, ute, til fots og når du ikke er midt i skygging
 **Kjent:** Skyggen går rett mot deg langs fortauet og bruker ikke A*-stien. I trange bakgårder kan han sette seg fast og blir da ristet av.
 
 Bilder: `docs/screenshots/varme/`.
+
+
+## Kilden og Domkirken med Poly Haven-materialer (12.12.2026)
+
+Grafikkrunden del 1 (busstopp, fortau, fontener, skøytebane, terreng) var allerede gjort og er dokumentert over. `tests/geo_check.py` er ikke kjørt på nytt, fordi ingen av de filene er endret.
+
+**Hva er gjort:**
+- Begge modellene er bygget på nytt i Blender, styrt direkte gjennom MCP for Blender. Hvert steg ble sjekket med `look` fra flere vinkler før eksport.
+- Ekte PBR-teksturer fra Poly Haven (CC0) erstatter teksturene som før ble tegnet i kode:
+  - Kilden: eikebord på bølgen, og svarte profilerte metallplater på hovedvolumet. Det svarte volumet hadde ingen tekstur før.
+  - Domkirken: grå tegl, skifertak, lys stein i hjørner og lister, og irret kobber på spiret.
+- Teksturene er 512 px JPEG, med farge og normalkart, til sammen cirka 400 kB.
+- Normalkart virker bare på lyssiden. Derfor er skyggen fra ribbene og fugene også bakt inn i fargeteksturen, slik at de syns i skyggen og på avstand.
+- `tools/blender/pbr.py` lager materialer og UV-er i meter. Skriptene for Kilden og Domkirken bruker den.
+- I spillet (`lmPbr` i `landmarks.js`):
+  - middels og høy grafikk: Phong med normalkart og anisotropisk filtrering;
+  - lav grafikk: Lambert med bare farge (normalkartet frigis).
+
+**Feil som ble funnet og rettet underveis:**
+- Eiketeksturen viste et tydelig rutenett der den gjentok seg. Den strekkes nå 3 ganger langs bordene.
+- Den svarte fasaden ble helt svart i spillet. Fargen var satt i sRGB, men regnet som lineær. Den er nå 0,2 sRGB.
+- Kobberspiret ble hvitt av glansen. Glansen er tonet ned.
+
+**Kostnad:**
+
+| | Før | Etter |
+|---|---|---|
+| `index.html` | 5,93 MB | 6,48 MB |
+| `kilden.glb` | 77 kB | 190 kB |
+| `domkirken.glb` | 115 kB | 411 kB |
+
+Antall draw calls og trekanter er uendret.
+
+**Tester:** csp True, playthrough FERDIG 1, og audit uten feil (mac, mac-liten, iphone, iphone-stor).
+
+**Ærlig vurdering:** På avstand er forskjellen liten. Nærme er den tydelig: du ser tegl med fuger, skiferrader, eikebord og platefalser. Formen på byggene er den samme som før. Det som mangler mest på Kilden, er de trinnvise svarte volumene (scenetårn og sal). Høydene på dem MÅ VERIFISERES, så de er ikke lagt inn.
+
+Bilder: `docs/screenshots/landemerker-pbr/` (`for/`, `etter/` og to sammenstillinger).
