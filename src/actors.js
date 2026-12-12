@@ -2,24 +2,62 @@
 /* ====================== MENNESKER, SPILLER, KAMERA, BILER ====================== */
 const AV = { ready: false, tpl: {}, clips: {}, pool: [] };
 function avBuf(s){ const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }
+/* Quaternius-skjelettet bruker UE-navn; animasjonene (Xbot) bruker Mixamo-navn */
+const UE2MX = (() => { const m = { pelvis: 'Hips', spine_01: 'Spine', spine_02: 'Spine1', spine_03: 'Spine2', neck_01: 'Neck', Head: 'Head' };
+  for (const [s, S] of [['l', 'Left'], ['r', 'Right']]){ Object.assign(m, { ['clavicle_' + s]: S + 'Shoulder', ['upperarm_' + s]: S + 'Arm', ['lowerarm_' + s]: S + 'ForeArm', ['hand_' + s]: S + 'Hand', ['thigh_' + s]: S + 'UpLeg', ['calf_' + s]: S + 'Leg', ['foot_' + s]: S + 'Foot', ['ball_' + s]: S + 'ToeBase' });
+    for (const f of ['thumb', 'index', 'middle', 'ring', 'pinky']) for (let i = 1; i <= 3; i++) m[f + '_0' + i + '_' + s] = S + 'Hand' + f[0].toUpperCase() + f.slice(1) + i; }
+  return m; })();
 function avLoad(){
   const ld = new THREE.GLTFLoader(), parse = k => new Promise((ok, no) => ld.parse(avBuf(AV3_DATA[k]), '', ok, no));
-  return Promise.all([parse('man'), parse('woman'), parse('anims')]).then(([m, w, a]) => {
-    for (const [k, g] of [['m', m], ['f', w]]){
+  const skinTex = k => new Promise(ok => { if (!AV3_DATA['skin_' + k]) return ok(null); new THREE.TextureLoader().load('data:image/jpeg;base64,' + AV3_DATA['skin_' + k], t => { t.flipY = false; t.encoding = THREE.sRGBEncoding; t.anisotropy = MAXANI; ok(t); }, undefined, () => ok(null)); });
+  return Promise.all([parse('man'), parse('woman'), parse('anims'), skinTex('m'), skinTex('f')]).then(([m, w, a, dm, df]) => {
+    for (const [k, g, dark] of [['m', m, dm], ['f', w, df]]){
       const root = g.scene; root.updateMatrixWorld(true);
-      const bone = re => { let b = null; root.traverse(o => { if (!b && o.isBone && re.test(o.name)) b = o; }); return b; }, wp = o => new THREE.Vector3().setFromMatrixPosition(o.matrixWorld);
-      const head = bone(/HeadTop_End$/) || bone(/Head$/), fl = bone(/LeftToe_?End$/) || bone(/LeftFoot$/), fr = bone(/RightToe_?End$/) || bone(/RightFoot$/);
-      const y0 = Math.min(wp(fl).y, wp(fr).y), top = wp(head).y + (/End$/.test(head.name) ? 0 : 0.12 * (wp(head).y - y0));
-      root.traverse(o => { if (o.isMesh){ o.castShadow = true; o.frustumCulled = false; } });
-      AV.tpl[k] = { root, h: top - y0, y0 };
+      let body = null, head = null; const hair = [];
+      root.traverse(o => { if (o.isMesh){ o.castShadow = true; o.frustumCulled = false; if (o.name === 'Body') body = o; else if (/^Hair_/.test(o.name) && o.name !== 'Hair_Beard') hair.push(o.name); } if (o.isBone && o.name === 'Head') head = o; });
+      body.geometry.computeBoundingBox(); const bb = body.geometry.boundingBox, hp = new THREE.Vector3().setFromMatrixPosition(head.matrixWorld);
+      // hatten sitter i hodebeinets rom: plassert på toppen av hodet i hvilestillingen
+      const hatM = head.matrixWorld.clone().invert().multiply(new THREE.Matrix4().makeTranslation(hp.x, bb.max.y - (k === 'm' ? 0.075 : 0.07), hp.z - 0.012));
+      const bw = n => { let b = null; root.traverse(o => { if (!b && o.isBone && o.name === n) b = o; }); return new THREE.Vector3().setFromMatrixPosition(b.matrixWorld).y; };
+      const lm = new THREE.Vector3(bw('neck_01'), bw('thigh_l') + 0.02, 0); // halsrot og jakkekant
+      AV.tpl[k] = { root, h: bb.max.y - bb.min.y, y0: bb.min.y, light: body.material.map, dark: dark || body.material.map, hair, hatM, lm };
       AV.clips[k] = {}; for (const c of a.animations) AV.clips[k][c.name] = avBake(a.scene, c, root);
     }
+    // felles fedora: hattekropp (dreid profil) og bånd
+    const P = [[0.172, 0], [0.174, 0.006], [0.15, 0.011], [0.104, 0.016], [0.1, 0.06], [0.095, 0.105], [0.07, 0.128], [0.03, 0.118], [0, 0.122]].map(([x, y]) => new THREE.Vector2(x, y));
+    AV.hatGeo = new THREE.LatheGeometry(P, 18); AV.bandGeo = new THREE.CylinderGeometry(0.1015, 0.1035, 0.024, 18, 1, true).translate(0, 0.03, 0);
+    AV.bandMat = new THREE.MeshStandardMaterial({ color: lin('#141414'), roughness: 0.6 });
     AV.ready = true;
   });
 }
+/* kropp med klær som farges i shaderen: _zone = (overkropp, underarm, bein, sko) fra beinvektene (tools/chars.py) */
+const AVZ = `vec4 zz = vZone; zz.y *= uSleeve; float zcl = smoothstep(.3, .62, zz.x + zz.y + zz.z + zz.w);
+float zj = uJacket * smoothstep(uLm.y - .015, uLm.y + .015, vBind.y) * zcl;
+float zco = uJacket * (1. - smoothstep(.1, .12, abs(vBind.x))) * step(uLm.x - .12, vBind.y) * (1. - smoothstep(uLm.x + .03, uLm.x + .045, vBind.y));
+zj = max(zj, zco); zcl = max(zcl, zco);
+vec3 zcol = mix(uBot, uTop, max(smoothstep(-.05, .05, zz.x + zz.y - zz.z), zj)); zcol = mix(zcol, uShoe, smoothstep(-.05, .05, zz.w - zz.z));
+if (uJacket > .5){ float vy = vBind.y - (uLm.x - .2), hw = clamp(vy, 0., .2) * .28, fr = smoothstep(.0, .05, vBind.z);
+  float sh = (1. - smoothstep(hw - .01, hw + .01, abs(vBind.x))) * smoothstep(-.01, .01, vy) * (1. - smoothstep(uLm.x + .01, uLm.x + .03, vBind.y)) * fr;
+  float tie = uTieOn * (1. - smoothstep(.008, .013, abs(vBind.x))) * smoothstep(-.03, -.01, vy) * (1. - smoothstep(uLm.x - .02, uLm.x - .005, vBind.y)) * fr;
+  zcol = mix(zcol, uShirt, sh); zcol = mix(zcol, uTie, tie * sh); }
+float zl = dot(diffuseColor.rgb, vec3(.3, .59, .11)), det = .9 + .2 * smoothstep(.12, .55, zl);
+diffuseColor.rgb = mix(diffuseColor.rgb * uSkin, zcol * det, zcl);`;
+/* glattet kropp under klærne (_smoothd/_smoothn fra tools/chars.py) og litt tykkere stoff */
+const AVV = `float zsl = uSleeve; vec4 zs = smoothstep(.3, .62, _zone); float zcm = smoothstep(.3, .62, _zone.x + _zone.y * zsl + _zone.z + _zone.w);
+objectNormal = normalize(mix(objectNormal, _smoothn.xyz, zcm));
+#include <skinbase_vertex>`;
+function avBodyMat(src){
+  const m = src.clone(); m.roughness = 0.78; m.metalness = 0; m.metalnessMap = m.roughnessMap = null;
+  const u = m.userData.u = { uTop: { value: new THREE.Color() }, uBot: { value: new THREE.Color() }, uShoe: { value: new THREE.Color() }, uSkin: { value: new THREE.Color(1, 1, 1) }, uSleeve: { value: 1 }, uPuff: { value: new THREE.Vector3(0.016, 0.013, 0.02) }, uShirt: { value: new THREE.Color() }, uTie: { value: new THREE.Color() }, uLm: { value: new THREE.Vector3() }, uJacket: { value: 0 }, uTieOn: { value: 0 } };
+  m.onBeforeCompile = function(sh, r){ THREE.Material.prototype.onBeforeCompile.call(this, sh, r); Object.assign(sh.uniforms, u);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 _zone, _smoothd, _smoothn; varying vec4 vZone; varying vec3 vBind; uniform vec3 uPuff; uniform float uSleeve;').replace('#include <skinbase_vertex>', AVV).replace('#include <begin_vertex>', '#include <begin_vertex>\nvZone = _zone; vBind = position; transformed += _smoothd.xyz * 0.1 * zcm + _smoothn.xyz * (uPuff.x * (zs.x + zs.y * zsl) + uPuff.y * zs.z + uPuff.z * zs.w);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vZone; varying vec3 vBind; uniform vec3 uTop, uBot, uShoe, uSkin, uShirt, uTie, uLm; uniform float uSleeve, uJacket, uTieOn;').replace('#include <map_fragment>', '#include <map_fragment>\n' + AVZ); };
+  m.customProgramCacheKey = () => 'avbody';
+  return m;
+}
 /* retargeting via verdensrommet, med A-/T-positur-justering */
 function avBake(src, clip, tgt){
-  const key = n => n.replace(/^mixamorig:?/, '');
+  const key = n => n.replace(/^mixamorig:?/, ''), tkey = n => UE2MX[n] || key(n);
   const sb = {}; src.traverse(o => { if (o.isBone || /mixamorig/.test(o.name)) sb[key(o.name)] = o; });
   src.updateMatrixWorld(true); tgt.updateMatrixWorld(true);
   const wq = o => { const q = new THREE.Quaternion(); o.getWorldQuaternion(q); return q; }, wpos = o => new THREE.Vector3().setFromMatrixPosition(o.matrixWorld);
@@ -27,32 +65,21 @@ function avBake(src, clip, tgt){
   const tb = []; tgt.traverse(o => { if (o.isBone) tb.push(o); });
   const tRestW = new Map(), tRestL = new Map(); for (const b of tb){ tRestW.set(b, wq(b)); tRestL.set(b, b.quaternion.clone()); }
   const kid = o => o.children.find(c => c.isBone || /mixamorig/.test(c.name));
-  for (const b of tb){ const s0 = sb[key(b.name)], tc = kid(b), sc = s0 && kid(s0); if (!s0 || !tc || !sc || !/Arm|ForeArm|Hand|Shoulder|UpLeg|Leg|Foot/.test(b.name)) continue;
+  for (const b of tb){ const s0 = sb[tkey(b.name)], tc = kid(b), sc = s0 && kid(s0); if (!s0 || !tc || !sc || !/Arm|ForeArm|Shoulder|UpLeg|Leg|Foot/.test(tkey(b.name))) continue;
     const dt = wpos(tc).sub(wpos(b)).normalize(), ds = wpos(sc).sub(wpos(s0)).normalize(); tRestW.set(b, new THREE.Quaternion().setFromUnitVectors(dt, ds).multiply(tRestW.get(b))); }
   const mixer = new THREE.AnimationMixer(src), act = mixer.clipAction(clip); act.play();
   const fps = 30, n = Math.max(2, Math.round(clip.duration * fps) + 1), times = new Float32Array(n), vals = new Map(); for (const b of tb) vals.set(b, new Float32Array(n * 4));
   const newW = new Map(), inv = new THREE.Quaternion();
   for (let f = 0; f < n; f++){
     const t = Math.min(clip.duration, f / fps); times[f] = t; mixer.setTime(t); src.updateMatrixWorld(true); newW.clear();
-    for (const b of tb){ const pW = b.parent && newW.has(b.parent) ? newW.get(b.parent) : (b.parent ? wq(b.parent) : new THREE.Quaternion()); const s0 = sb[key(b.name)];
-      const w = s0 ? wq(s0).multiply(inv.copy(srcRest[key(b.name)]).invert()).multiply(tRestW.get(b)) : pW.clone().multiply(tRestL.get(b));
+    for (const b of tb){ const pW = b.parent && newW.has(b.parent) ? newW.get(b.parent) : (b.parent ? wq(b.parent) : new THREE.Quaternion()); const s0 = sb[tkey(b.name)];
+      const w = s0 ? wq(s0).multiply(inv.copy(srcRest[tkey(b.name)]).invert()).multiply(tRestW.get(b)) : pW.clone().multiply(tRestL.get(b));
       newW.set(b, w); const l = inv.copy(pW).invert().multiply(w); l.normalize(); l.toArray(vals.get(b), f * 4); }
   }
   act.stop(); mixer.uncacheRoot(src);
   return new THREE.AnimationClip(clip.name, clip.duration, tb.map(b => new THREE.QuaternionKeyframeTrack(b.name + '.quaternion', times, vals.get(b))));
 }
 const OUTFITS = ['#1d2430', '#3a2f28', '#5a2a2a', '#244a3a', '#2e3e5c', '#6b6158', '#8a7a5a', '#2a2a2a', '#4a5560', '#7a3a2a', '#c9b79a', '#3d5a6e'];
-/* klær i gråtoner, slik at fargevalget i karakterredigereren blir den faktiske fargen */
-const GRAY = new Map();
-function grayTex(t){
-  if (GRAY.has(t)) return GRAY.get(t); const im = t.image; if (!im || !im.width){ return t; }
-  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
-  const d = g.getImageData(0, 0, c.width, c.height), p = d.data; let sum = 0; const n = p.length / 4;
-  for (let i = 0; i < p.length; i += 4) sum += 0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2];
-  const k = 180 / Math.max(1, sum / n);
-  for (let i = 0; i < p.length; i += 4){ const l = Math.min(255, (0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2]) * k); p[i] = p[i + 1] = p[i + 2] = l; }
-  g.putImageData(d, 0, 0); const o = new THREE.CanvasTexture(c); o.flipY = t.flipY; o.encoding = t.encoding; o.wrapS = t.wrapS; o.wrapT = t.wrapT; o.anisotropy = MAXANI; GRAY.set(t, o); return o;
-}
 function simpleFigure(k, look){
   const g = new THREE.Group(), cloth = new THREE.MeshLambertMaterial({ color: lin(look.top || '#2b2f36') }), legs = new THREE.MeshLambertMaterial({ color: lin(look.bot || '#22252b') }), skin = new THREE.MeshLambertMaterial({ color: lin('#e6b99a') });
   const body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.62, 10), cloth); body.position.y = 1.18; g.add(body);
@@ -61,33 +88,52 @@ function simpleFigure(k, look){
   const ar = []; for (const x of [-0.25, 0.25]){ const a = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.05, 0.6, 8).translate(0, -0.3, 0), cloth); a.position.set(x, 1.46, 0); g.add(a); ar.push(a); }
   g.traverse(o => { if (o.isMesh) o.castShadow = true; }); g.userData = { lg, ar }; return g;
 }
+const AVP = new THREE.Vector3();
 class Avatar {
   constructor(k, look = {}){
     if (!AV.ready){ this.k = k; this.simple = true; this.g = simpleFigure(k, look); this.g.scale.setScalar((look.height || 1.78) / 1.78); scene.add(this.g); this.ph = Math.random() * 6; this.st = 'idle'; this.mats = {}; return; }
-    const T = AV.tpl[k]; this.k = k; this.root = THREE.SkeletonUtils.clone(T.root); this.mats = {};
-    this.root.traverse(o => { if (o.isMesh){ o.material = o.material.clone(); this.mats[o.material.name] = o.material; o.castShadow = G.gfx !== 'low'; o.frustumCulled = false; } });
-    if (k === 'm') for (const n of ['Wolf3D_Outfit_Top', 'Wolf3D_Outfit_Bottom']){ const m = this.mats[n]; if (m && m.map){ m.map = grayTex(m.map); m.needsUpdate = true; } }
+    const T = AV.tpl[k]; this.k = k; this.root = THREE.SkeletonUtils.clone(T.root); this.mats = {}; this.parts = {};
+    this.root.traverse(o => { if (o.isBone && o.name === 'Head') this.head = o; if (!o.isMesh) return; o.castShadow = G.gfx !== 'low'; o.frustumCulled = false; this.parts[o.name] = o;
+      const n = o.material.name; if (n === 'Body') o.material = this.mats.Body = avBodyMat(o.material); else if (n === 'Hair' || n === 'Brow') o.material = this.mats.Hair || (this.mats.Hair = o.material.clone()); });
+    this.root.traverse(o => { if (!o.isBone) return; if (/^upperarm_/.test(o.name)) o.scale.set(0.86, 1, 0.86); else if (/^thigh_/.test(o.name)) o.scale.set(0.92, 1, 0.92); else if (/^neck_01$/.test(o.name)) o.scale.set(0.92, 1, 0.92); });
+    this.mats.Hat = new THREE.MeshStandardMaterial({ color: 0x3a3a3c, roughness: 0.85 });
+    const hat = this.hat = new THREE.Group(); hat.add(new THREE.Mesh(AV.hatGeo, this.mats.Hat), new THREE.Mesh(AV.bandGeo, AV.bandMat)); hat.matrixAutoUpdate = false; hat.matrix.copy(T.hatM);
+    hat.children.forEach(c => { c.castShadow = G.gfx !== 'low'; }); if (this.head) this.head.add(hat);
     this.g = new THREE.Group(); this.g.add(this.root); scene.add(this.g);
     this.mixer = new THREE.AnimationMixer(this.root); this.act = {}; this.st = 'idle';
     for (const n of ['idle', 'walk', 'run']){ const a = this.mixer.clipAction(AV.clips[k][n]); a.play(); a.setEffectiveWeight(n === 'idle' ? 1 : 0); this.act[n] = a; }
     this.act.idle.time = Math.random() * 3; this.act.walk.time = Math.random();
-    const height = look.height || (k === 'm' ? 1.80 : 1.68); this.s = height / T.h; this.y0 = T.y0; this.g.scale.set(this.s * (look.wide || 1.05), this.s, this.s * (look.wide || 1.05));
+    const height = look.height || (k === 'm' ? 1.80 : 1.68); this.s = height / T.h; this.y0 = T.y0; this.g.scale.set(this.s * (look.wide || 0.94), this.s, this.s * (look.wide || 0.94));
     this.look(look);
   }
-  look(L){ if (this.simple || this.k !== 'm') return; const mix = (hex, t) => new THREE.Color(1, 1, 1).lerp(new THREE.Color(hex), t);
-    const top = this.mats.Wolf3D_Outfit_Top, bot = this.mats.Wolf3D_Outfit_Bottom; if (L.top && top) top.color.copy(lin(L.top)).multiplyScalar(1.6); if (L.bot && bot) bot.color.copy(lin(L.bot)).multiplyScalar(1.6);
-    if (this.mats.Wolf3D_Headwear){ this.mats.Wolf3D_Headwear.visible = true; if (L.hatC) this.mats.Wolf3D_Headwear.color.copy(new THREE.Color(L.hatC)); } if (this.mats.Wolf3D_Beard) this.mats.Wolf3D_Beard.visible = !!L.beard; }
+  /* utseende: klær (overdel, bukse, sko, korte ermer), hud, frisyre og hårfarge, skjegg og hatt. Manglende felt trekkes og lagres i L. */
+  look(L){ if (this.simple) return; const T = AV.tpl[this.k], f = this.k === 'f', R = Math.random;
+    if (L.skin === undefined) L.skin = R() < 0.13 ? 1 : 0;
+    if (L.hair === undefined) L.hair = f ? (R() < 0.6 ? 0 : R() < 0.75 ? 1 : 2) : (R() < 0.62 ? 1 : 0);
+    if (!L.hairC) L.hairC = L.skin ? '#1a1410' : ['#2a1e16', '#3b2a1e', '#5a4330', '#8a6a44', '#b89a6a', '#6a3a22', '#8a8a86'][Math.floor(R() * 7)];
+    const u = this.mats.Body.userData.u; u.uTop.value.copy(lin(L.top || '#4a4f5a')); u.uBot.value.copy(lin(L.bot || '#2e3138')); u.uShoe.value.copy(lin(L.shoe || '#1c1a18')); u.uSleeve.value = L.sleeve === 0 ? 0 : 1;
+    u.uLm.value.copy(T.lm); u.uJacket.value = L.jacket ? 1 : 0; u.uTieOn.value = L.tie === false || f ? 0 : 1; u.uShirt.value.copy(lin(L.shirt || '#e8e6e0')); u.uTie.value.copy(lin(L.tieC || '#1a1a1e'));
+    this.mats.Body.map = L.skin ? T.dark : T.light;
+    const hat = !!L.hat && L.hat !== false, list = T.hair; let hi = (L.hair || 0) % list.length; if (hat) hi = f ? 0 : list.indexOf('Hair_Buzzed');
+    for (const n of list) if (this.parts[n]) this.parts[n].visible = n === list[hi];
+    if (this.parts.Hair_Beard) this.parts.Hair_Beard.visible = !!L.beard && !f;
+    if (this.mats.Hair) this.mats.Hair.color.copy(lin(L.hairC)).multiplyScalar(2.2);
+    this.hat.visible = hat; if (L.hatC) this.mats.Hat.color.copy(lin(L.hatC)); }
   set(st){ if (this.simple){ this.st = st; return; } if (this.st === st) return; const f = this.act[this.st], t = this.act[st]; t.enabled = true; t.setEffectiveWeight(1); if (st !== 'idle' && f === this.act.idle) t.time = 0; f.crossFadeTo(t, 0.25, false); this.st = st; }
   place(x, z, a, speed){ if (this.simple){ this.g.position.set(x, GROUND + 0.1, z); this.g.rotation.y = a; this.sp = speed; return; }
     this.g.position.set(x, GROUND + 0.1 - this.y0 * this.s, z); this.g.rotation.y = a;
     this.set(speed > 3.2 ? 'run' : speed > 0.25 ? 'walk' : 'idle'); this.act.walk.timeScale = Math.max(0.6, Math.min(1.6, speed / 1.45)); this.act.run.timeScale = Math.max(0.7, Math.min(1.25, speed / 5.4)); }
-  update(dt){ if (this.simple){ this.ph += dt * (this.sp || 0) * 3.2; const w = Math.min(1, (this.sp || 0) / 2) * 0.6, u = this.g.userData; u.lg[0].rotation.x = Math.sin(this.ph) * w; u.lg[1].rotation.x = -Math.sin(this.ph) * w; u.ar[0].rotation.x = -Math.sin(this.ph) * w; u.ar[1].rotation.x = Math.sin(this.ph) * w; return; } this.mixer.update(dt); }
+  update(dt){ if (this.simple){ this.ph += dt * (this.sp || 0) * 3.2; const w = Math.min(1, (this.sp || 0) / 2) * 0.6, u = this.g.userData; u.lg[0].rotation.x = Math.sin(this.ph) * w; u.lg[1].rotation.x = -Math.sin(this.ph) * w; u.ar[0].rotation.x = -Math.sin(this.ph) * w; u.ar[1].rotation.x = Math.sin(this.ph) * w; return; } this.mixer.update(dt);
+    // detaljnivå: små deler og skygge bare nær kameraet
+    if ((this.lt = (this.lt || 0) - dt) < 0){ this.lt = 0.4 + Math.random() * 0.2; const d = this.g.getWorldPosition(AVP).distanceTo(camera.position), near = d < 24, sh = d < 34 && G.gfx !== 'low';
+      if (near !== this.near){ this.near = near; for (const n of ['Eyes', 'Brows']) if (this.parts[n]) this.parts[n].visible = near; }
+      if (sh !== this.sh){ this.sh = sh; for (const n in this.parts) this.parts[n].castShadow = sh; this.hat.children[0].castShadow = sh; } } }
   dispose(){ if (this.g.parent) this.g.parent.remove(this.g); else scene.remove(this.g);
     // frigi det som hører til akkurat denne figuren: beintekstur (lages av three.js per skjelett), klonede materialer og animasjoner.
     // Geometri og teksturer deles med malen og skal ikke frigis.
     if (this.simple || this.gone) return; this.gone = true;
     if (this.mixer){ this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.root); }
-    const sk = new Set(); this.root.traverse(o => { if (o.isSkinnedMesh && o.skeleton) sk.add(o.skeleton); if (o.isMesh) o.material.dispose(); });
+    const sk = new Set(); this.root.traverse(o => { if (o.isSkinnedMesh && o.skeleton) sk.add(o.skeleton); }); for (const k in this.mats) this.mats[k].dispose();
     for (const k of sk){ if (k.dispose) k.dispose(); else if (k.boneTexture){ k.boneTexture.dispose(); k.boneTexture = null; } } }
 }
 
@@ -113,7 +159,7 @@ function initPointer(){
 }
 
 /* ---------------- spiller og kamera ---------------- */
-const PL = { x: -40, z: 10, a: 0, speed: 0, stam: 1, av: null, yaw: Math.PI, pitch: 0.18, dist: 4.2, look: { top: '#4a4f5a', bot: '#2e3138', hat: true, mix: 1, hatC: '#3a3a3c' } };
+const PL = { x: -40, z: 10, a: 0, speed: 0, stam: 1, av: null, yaw: Math.PI, pitch: 0.18, dist: 4.2, look: { top: '#4a4f5a', bot: '#2e3138', hat: true, mix: 1, hatC: '#3a3a3c', hair: 1, hairC: '#3b2a1e', skin: 0, jacket: true } };
 function toggleView(){ G.mode = G.mode === 'chase' ? 'fp' : 'chase'; try { localStorage.setItem('lk-cam', G.mode); } catch (e) {} UI.sync && UI.sync(); }
 function playerUpdate(dt){
   let ix = (IN.keys.KeyD || IN.keys.ArrowRight ? 1 : 0) - (IN.keys.KeyA || IN.keys.ArrowLeft ? 1 : 0) + IN.jx;

@@ -7,7 +7,8 @@ p = lambda *a: os.path.join(R, *a)
 out = sys.argv[1] if len(sys.argv) > 1 else 'index.html'; local = '--local' in sys.argv
 three = ('<script>' + open(p('vendor/three/three.min.js')).read() + '</script>') if local else \
         '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'
-av = {k: base64.b64encode(open(p('assets', f), 'rb').read()).decode() for k, f in [('man', 'man_q.glb'), ('woman', 'woman_q.glb'), ('anims', 'anims.glb')]}
+av = {k: base64.b64encode(open(p('assets', f), 'rb').read()).decode() for k, f in [('man', 'ubc_m.glb'), ('woman', 'ubc_f.glb'), ('anims', 'anims.glb')]}
+for k, v in json.load(open(p('assets', 'ubc_skin.json'))).items(): av['skin_' + k] = v  # mørk hudtekstur (JPEG)
 s = three
 gl = open(p('vendor/three/GLTFLoader.js')).read()
 old_blob = '''					isObjectURL = true;

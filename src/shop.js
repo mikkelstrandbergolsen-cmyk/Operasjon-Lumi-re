@@ -29,9 +29,9 @@ const WARES = {
   cafe: [['e-kaffe', 'Kaffe her', 'Sett deg og drikk. 15 minutter.', 42, { type: 'eat', v: 0.3, awake: 4 }], ['e-bolle', 'Skolebolle', 'Sett deg og spis.', 39, { type: 'eat', v: 0.45 }],
     ['e-reke', 'Rekesmørbrød', 'Sett deg og spis et ordentlig måltid.', 145, { type: 'eat', v: 1, awake: 1 }], ['kake', 'Sitronkake å ta med', 'Til senere.', 55, { type: 'food', v: 0.4 }]],
   pharmacy: [['vitamin', 'Vitaminer', 'Full stamina med én gang.', 129, { type: 'food', v: 1 }], ['hodepine', 'Hodepinetabletter', 'Tar bort trøttheten en stund.', 69, { type: 'food', v: 0.1, awake: 8 }], ['plaster', 'Plaster', 'For gnagsår etter lange dager.', 39, { type: 'food', v: 0.2 }]],
-  clothes: [['o-marine', 'Marinedress', 'Mørkeblå, smal snitt.', 1990, { type: 'outfit', top: '#1f2a44', bot: '#1b1f2a' }], ['o-sommer', 'Lys sommerdress', 'Lin, perfekt på brygga.', 1790, { type: 'outfit', top: '#d8d0bc', bot: '#c9c0aa' }],
-    ['o-smoking', 'Smoking', 'For kasinoet.', 2990, { type: 'outfit', top: '#111111', bot: '#111111' }], ['o-tweed', 'Tweedjakke', 'Brun tweed og mørke bukser.', 1490, { type: 'outfit', top: '#6a5a44', bot: '#3a3530' }],
-    ['o-skinn', 'Skinnjakke', 'Svart skinn. Mindre spion, mer rocker.', 1690, { type: 'outfit', top: '#2a2420', bot: '#20222a' }], ['o-regn', 'Regnjakke', 'Gul. Du blir lagt merke til.', 990, { type: 'outfit', top: '#c9a24a', bot: '#2e3138' }]],
+  clothes: [['o-marine', 'Marinedress', 'Mørkeblå, smal snitt.', 1990, { type: 'outfit', top: '#1f2a44', bot: '#1b1f2a' }], ['o-sommer', 'Lys sommerdress', 'Lin, perfekt på brygga.', 1790, { type: 'outfit', top: '#d8d0bc', bot: '#c9c0aa', tieC: '#3d5a6e' }],
+    ['o-smoking', 'Smoking', 'For kasinoet.', 2990, { type: 'outfit', top: '#111111', bot: '#111111', tieC: '#050505' }], ['o-tweed', 'Tweedjakke', 'Brun tweed og mørke bukser.', 1490, { type: 'outfit', top: '#6a5a44', bot: '#3a3530' }],
+    ['o-skinn', 'Skinnjakke', 'Svart skinn. Mindre spion, mer rocker.', 1690, { type: 'outfit', top: '#2a2420', bot: '#20222a', tie: false }], ['o-regn', 'Regnjakke', 'Gul. Du blir lagt merke til.', 990, { type: 'outfit', top: '#c9a24a', bot: '#2e3138', tie: false }]],
   hair: [['s-barber', 'Barbering', 'Glattbarbert.', 349, { type: 'service', look: { beard: false } }], ['s-skjegg', 'Skjeggstell', 'Kort, velstelt skjegg.', 249, { type: 'service', look: { beard: true } }],
     ['s-hatt1', 'Ny hatt: grå', 'Klassisk filthatt.', 499, { type: 'service', look: { hat: true, hatC: '#3a3a3c' } }], ['s-hatt2', 'Ny hatt: brun', 'Brun filthatt.', 499, { type: 'service', look: { hat: true, hatC: '#5a4030' } }],
     ['s-hatt3', 'Ny hatt: lys', 'Lys sommerhatt.', 549, { type: 'service', look: { hat: true, hatC: '#d8cfb8' } }]],
@@ -175,7 +175,7 @@ function shopBuy(s, w){
   const [id, n, d, pr, it] = w; if (STORY.money < pr){ UI.toast('Du har ikke nok penger.'); return; }
   STORY.money -= pr; PHONE.label = s.name + ': ' + n;
   if (it.type === 'eat'){ const f = document.getElementById('fade'); f.classList.add('on'); setTimeout(() => { G.hour = (G.hour + 0.25) % 24; setTime(G.hour); PL.stam = Math.min(1, PL.stam + it.v); hx().awake = Math.max(0, hx().awake - (it.awake || 0)); f.classList.remove('on'); UI.toast('Du satt en stund og spiste. Stamina fylt opp.'); }, 700); }
-  else if (it.type === 'outfit'){ outfits().push({ id, n, top: it.top, bot: it.bot }); UI.toast(n + ' er hengt i garderoben hjemme.'); }
+  else if (it.type === 'outfit'){ outfits().push({ id, n, top: it.top, bot: it.bot, tie: it.tie, tieC: it.tieC }); UI.toast(n + ' er hengt i garderoben hjemme.'); }
   else if (it.type === 'service'){ Object.assign(PL.look, it.look); if (PL.av) PL.av.look(PL.look); lookSave(); UI.toast('Ferdig. Ta en titt i et vindu.'); }
   else if (it.type === 'clue'){ (hx().clues || (hx().clues = [])).push({ n: it.clue[0], d: it.clue[1] }); PHONE.inv.push({ id, n, d, type: 'clue' }); UI.toast('Ny ledetråd på tavla hjemme: ' + it.clue[0]); }
   else if (it.type === 'car'){ hx().car = { id, type: it.car, col: it.col }; ownCarPlace(); UI.toast(n + ' er levert utenfor hjemmet ditt.'); }

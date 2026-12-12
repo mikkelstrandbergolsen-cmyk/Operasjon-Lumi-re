@@ -5,6 +5,8 @@
 const LOOK_KEY = 'lk-look';
 const SW_TOP = ['#1d1f24', '#4a4f5a', '#6b4a2f', '#2f3d55', '#5a2a2a', '#3d4a3a', '#c9c2b4', '#8a6a3a'];
 const SW_BOT = ['#1a1b1f', '#2e3138', '#3a3226', '#25304a', '#4a4a4a', '#6a6255'];
+const SW_HAIR = ['#1a1410', '#2a1e16', '#3b2a1e', '#5a4330', '#8a6a44', '#b89a6a', '#6a3a22', '#8a8a86'];
+const HAIR_N = { m: ['Kortklipt', 'Sideskill'], f: ['Langt', 'Knute', 'Kortklipt'] };
 const SW_HAT = ['#3a3a3c', '#1b1b1d', '#5a4632', '#2a3550', '#6e2a2a', '#d8d2c4'];
 function lookLoad(){ try { const s = JSON.parse(localStorage.getItem(LOOK_KEY) || 'null'); if (s && typeof s === 'object'){ PL.k = s.k === 'f' ? 'f' : 'm'; Object.assign(PL.look, s.look || {}); } } catch (e) {} if (!PL.k) PL.k = 'm'; }
 function lookSave(){ try { localStorage.setItem(LOOK_KEY, JSON.stringify({ k: PL.k, look: PL.look })); localStorage.setItem(CLOUD_T, String(Date.now())); } catch (e) {} cloudSoon(); }
@@ -18,17 +20,19 @@ function editOpen(on){
 }
 function editUI(){
   const sw = (id, list, key) => { const el = $(id); el.innerHTML = ''; for (const c of list){ const b = document.createElement('button'); b.className = 'sw' + (PL.look[key] === c ? ' on' : ''); b.style.background = c; b.setAttribute('aria-label', c); b.onclick = () => { PL.look[key] = c; if (key === 'hatC') PL.look.hat = true; PL.av.look(PL.look); editUI(); }; el.appendChild(b); } };
-  sw('ed-top', SW_TOP, 'top'); sw('ed-bot', SW_BOT, 'bot'); sw('ed-hatc', SW_HAT, 'hatC');
+  sw('ed-top', SW_TOP, 'top'); sw('ed-bot', SW_BOT, 'bot'); sw('ed-hatc', SW_HAT, 'hatC'); sw('ed-hairc', SW_HAIR, 'hairC');
+  const hn = HAIR_N[PL.k], he = $('ed-hair'); he.innerHTML = ''; hn.forEach((n, i) => { const b = document.createElement('button'); b.textContent = n; b.className = ((PL.look.hair || 0) % hn.length) === i ? 'on' : ''; b.onclick = () => { PL.look.hair = i; PL.av.look(PL.look); editUI(); }; he.appendChild(b); });
+  for (const b of document.querySelectorAll('#ed-skin [data-s]')) b.classList.toggle('on', +b.dataset.s === (PL.look.skin || 0));
   for (const b of document.querySelectorAll('[data-k]')) b.classList.toggle('on', b.dataset.k === PL.k);
   $('ed-hat').classList.toggle('on', PL.look.hat !== false); $('ed-beard').classList.toggle('on', !!PL.look.beard);
   const h = PL.look.height || (PL.k === 'm' ? 1.80 : 1.68); $('ed-h').value = h; $('ed-hv').textContent = h.toFixed(2).replace('.', ',') + ' m';
-  const male = PL.k === 'm'; for (const id of ['ed-row-top', 'ed-row-bot', 'ed-row-hat', 'ed-row-beard']) $(id).classList.toggle('off', !male);
-  $('ed-note').hidden = male;
+  $('ed-row-beard').classList.toggle('off', PL.k !== 'm');
 }
 function editInit(){
   for (const b of document.querySelectorAll('[data-k]')) b.onclick = () => { if (PL.k === b.dataset.k) return; PL.k = b.dataset.k; delete PL.look.height; rebuildPlayer(); editUI(); };
   $('ed-hat').onclick = () => { PL.look.hat = PL.look.hat === false; PL.av.look(PL.look); editUI(); };
   $('ed-beard').onclick = () => { PL.look.beard = !PL.look.beard; PL.av.look(PL.look); editUI(); };
+  for (const b of document.querySelectorAll('#ed-skin [data-s]')) b.onclick = () => { PL.look.skin = +b.dataset.s; PL.av.look(PL.look); editUI(); };
   $('ed-h').oninput = e => { PL.look.height = +e.target.value; $('ed-hv').textContent = PL.look.height.toFixed(2).replace('.', ',') + ' m'; };
   $('ed-h').onchange = () => rebuildPlayer();
   $('ed-done').onclick = () => editOpen(false);

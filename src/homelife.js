@@ -80,7 +80,7 @@ function homeSleep(){
 const OUTFITS0 = [{ n: 'Grå dress', top: '#4a4f5a', bot: '#2e3138' }];
 function outfits(){ const o = hx(); if (!o.outfits) o.outfits = OUTFITS0.slice(); return o.outfits; }
 function homeWardrobe(){
-  const list = outfits(); HL.pick = i => { const o = list[i]; PL.look.top = o.top; PL.look.bot = o.bot; if (PL.av) PL.av.look(PL.look); lookSave(); infoClose(); UI.toast('Du har på deg: ' + o.n); };
+  const list = outfits(); HL.pick = i => { const o = list[i]; PL.look.top = o.top; PL.look.bot = o.bot; PL.look.jacket = true; PL.look.tie = o.tie; PL.look.tieC = o.tieC; if (PL.av) PL.av.look(PL.look); lookSave(); infoClose(); UI.toast('Du har på deg: ' + o.n); };
   infoPanel('Garderobe', list.map((o, i) => `<button class="pnl-row" data-i="${i}"><i style="background:${o.top}"></i><i style="background:${o.bot}"></i>${esc(o.n)}${PL.look.top === o.top && PL.look.bot === o.bot ? ' <em>(på)</em>' : ''}</button>`).join('') + (PL.k === 'f' ? '<p class="pnl-note">Klærne på kvinnefiguren kan ikke farges ennå.</p>' : '') + '<p class="pnl-note">Flere klær finner du i klesbutikkene i Markens.</p>');
 }
 function foods(){ return PHONE.inv.filter(i => i.type === 'food'); }

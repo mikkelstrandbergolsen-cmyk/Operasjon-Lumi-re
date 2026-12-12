@@ -218,12 +218,14 @@ body.tired #vig{background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 40%,
 <section id="editor" hidden>
   <h3>Karakter</h3>
   <div class="ed-row"><span>Figur</span><div class="seg"><button data-k="m">Mann</button><button data-k="f">Kvinne</button></div></div>
-  <div class="ed-row" id="ed-row-top"><span>Jakke</span><div class="sws" id="ed-top"></div></div>
+  <div class="ed-row" id="ed-row-top"><span>Overdel</span><div class="sws" id="ed-top"></div></div>
   <div class="ed-row" id="ed-row-bot"><span>Bukse</span><div class="sws" id="ed-bot"></div></div>
   <div class="ed-row" id="ed-row-hat"><span>Hatt</span><div class="sws"><button class="tg" id="ed-hat" hidden>På</button><span id="ed-hatc" class="sws"></span></div></div>
+  <div class="ed-row"><span>Frisyre</span><div class="seg" id="ed-hair"></div></div>
+  <div class="ed-row"><span>Hår</span><div class="sws" id="ed-hairc"></div></div>
+  <div class="ed-row"><span>Hud</span><div class="seg" id="ed-skin"><button data-s="0">Lys</button><button data-s="1">Mørk</button></div></div>
   <div class="ed-row" id="ed-row-beard"><span>Skjegg</span><div class="sws"><button class="tg" id="ed-beard">På</button></div></div>
   <div class="ed-row"><span>Høyde <b id="ed-hv"></b></span><input type="range" id="ed-h" min="1.58" max="1.96" step="0.01"></div>
-  <p id="ed-note" hidden>Klærne på kvinnefiguren kan ikke farges ennå. Høyden kan endres.</p>
   <p class="ed-tip">Dra for å snu figuren.</p>
   <button class="pri" id="ed-done">Ferdig</button>
 </section>

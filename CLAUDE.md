@@ -36,7 +36,8 @@ Spillet er én selvstendig HTML-fil: build.py limer inn three.js, GLTFLoader (pa
 - `src/people.js` – roller for fotgjengere (`ROLE`, `roleMix`), tetthet etter klokka, politi i par, elever i flokk, hunder, fiskere på bryggene, vike for spilleren, replikker etter rolle og hukommelse. Overstyrer `npcSpawn` og `npcUpdate`.
 - `src/lore.js` – Fyrlykta-meldinger, 24 lysmerker og Brannboka 1892, 12 informanter med tillit, avisa Sør-Posten, spilldag og ukedag. Tilstand i `PHONE.extra.lore` (`lo()`).
 - `data/city.json` – bydata generert av `tools/city.py` fra `data/osm-raw/*.osm` (bare de to første filene brukes nå: Kvadraturen og Odderøya; resten er Vågsbygd/Flekkerøya m.m. til senere).
-- `assets/*.glb` – komprimerte figurer (readyplayer.me-mann, Michelle) og Xbot-animasjoner fra three.js-eksemplene.
+- `assets/ubc_m.glb`, `ubc_f.glb` – figurer fra Quaternius «Universal Base Characters» (CC0), pakket av `tools/chars.py` (kropp, øyne, bryn, frisyrer, glattet kropp og klessoner `_ZONE`). `ubc_skin.json` er mørk hudtekstur. `anims.glb` er Xbot-animasjoner fra three.js-eksemplene, retargetet til UE-skjelettet via `UE2MX`. Se `assets/LISENSER.md`.
+- Figurenes utseende (`look`): `top`, `bot`, `shoe`, `sleeve` (0 = korte ermer), `jacket` (dress med skjorte), `tie`/`tieC`, `skin` (0/1), `hair` (indeks), `hairC`, `beard`, `hat`/`hatC`, `height`, `wide`. Klærne farges i shaderen (`avBodyMat`), hatten er en fedora på hodebeinet.
 
 ## Viktige fakta
 - Koordinater: meter, x øst, z sør, origo ved Torvet (58.14628 N, 7.99695 E).
@@ -58,6 +59,6 @@ python3 tests/screenshots.py "navn=JS-uttrykk" ...   # skjermbilder til tests/sh
 - Lyd (skritt, trafikk, havn, kasinomusikk, oppdragsmusikk).
 - Kjøre bil/scooter/båt/helikopter selv (eldre versjoner hadde helikopter og scooter).
 - Mer varierte oppdrag; kapittel 2 på Flekkerøya (reise med båt/helikopter).
-- Bedre figurer (mannens hår og hatt er samme mesh; kvinnens klær kan ikke farges).
+- Flere klestyper på figurene (frakk, skjørt, ekte jakkeslag) og vanlige kroppsproporsjoner (bare Superhero-kroppene er gratis).
 - Flere landemerker bygget for hånd: Kilden, Fiskebrygga, Christiansholm, Markens gate.
 - Butikker og leiligheter på ekte adresser.

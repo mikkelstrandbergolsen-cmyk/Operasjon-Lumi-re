@@ -6,7 +6,7 @@
    Figurene er de samme to modellene som før: nye figurer med flere kroppstyper krever nye modellfiler (se QUALITY_AUDIT). */
 const PEOPLE = { sayT: 0, fish: null, dogGeo: null };
 const ROLE = {
-  pendler:   { v: [1.35, 1.6], top: ['#1d2430', '#2e3e5c', '#4a5560', '#2a2a2a', '#3d5a6e'], bot: ['#1d2430', '#2a2a2a', '#3a3a40'], hat: 0.15,
+  pendler:   { v: [1.35, 1.6], jacket: 0.6, top: ['#1d2430', '#2e3e5c', '#4a5560', '#2a2a2a', '#3d5a6e'], bot: ['#1d2430', '#2a2a2a', '#3a3a40'], hat: 0.15,
     lines: ['Jeg rekker bussen hvis jeg går nå.', 'Lang dag på kontoret. Lang dag i morgen også.', 'Kvadraturen er fin, men det er alltid kø ved Lundsbroa.', 'Morgenkaffen på Torvet er dagens høydepunkt.'] },
   handlende: { v: [1.0, 1.35], top: ['#8a7a5a', '#c9b79a', '#5a2a2a', '#7a3a2a', '#244a3a', '#6b6158'], bot: ['#2a2a2a', '#3a2f28', '#4a5560'], hat: 0.1,
     lines: ['Det er salg i Markens i dag.', 'Jeg skulle bare kjøpe én ting. Nå har jeg fire poser.', 'Har du sett den nye klesbutikken? Dyr, men fin.', 'Bakeriet ved Torvet har de beste skolebollene.'] },
@@ -20,7 +20,7 @@ const ROLE = {
     lines: ['Jeg husker da Torvet var full av hester og vogner. Nei, det gjør jeg ikke. Men far gjorde.', 'Ungdommen i dag har så dårlig tid.', 'Det har kommet mange rare båter til byen i sommer.', 'Jeg sitter her hver dag. Jeg ser alt som skjer.'] },
   elev:      { v: [1.25, 1.55], top: ['#c94a3a', '#2a5a8a', '#e8c14a', '#3a7a4a', '#8a4a8a', '#1c1d20'], bot: ['#2e3e5c', '#2a2a2a'], hat: 0, young: true,
     lines: ['Vi har fri i dag!', 'Læreren sier at det finnes tunneler under Kvadraturen.', 'Er du politi? Du ser ut som politi.'] },
-  politi:    { v: [1.05, 1.15], top: ['#14243a'], bot: ['#14243a'], hat: 1, hatC: '#14243a', police: true,
+  politi:    { v: [1.05, 1.15], top: ['#14243a'], bot: ['#14243a'], hat: 1, hatC: '#14243a', police: true, jacket: 1, tie: '#0a0f18',
     lines: ['Alt i orden her?', 'Vi har økt patruljeringen i Kvadraturen. Ikke spør hvorfor.', 'Gå videre, takk.'] },
   uteliv:    { v: [1.0, 1.35], top: ['#111111', '#5a2a2a', '#2a2a2a', '#8a1f22', '#c9b79a'], bot: ['#111111', '#2a2a2a'], hat: 0.05,
     lines: ['Kommer du på fest? Nei? Kjedelig.', 'Kasinoet slipper ikke inn hvem som helst.', 'Det er en bar i Markens som er åpen til fire.'] },
@@ -63,7 +63,7 @@ npcSpawn = function(){
 };
 function npcMake(role, l, s, dir, side, lead){
   const R = ROLE[role], k = R.police ? (Math.random() < 0.6 ? 'm' : 'f') : Math.random() < 0.5 ? 'm' : 'f';
-  const h0 = R.young ? (k === 'm' ? 1.5 : 1.45) : (k === 'm' ? 1.72 : 1.62), look = { top: pick(R.top), bot: pick(R.bot), hat: Math.random() < R.hat, hatC: R.hatC || pick(['#3a3a3c', '#5a4030', '#d8cfb8', '#2a2a2a']), beard: !R.young && k === 'm' && Math.random() < (R.old ? 0.5 : 0.3), height: h0 + Math.random() * (R.young ? 0.1 : 0.14) };
+  const h0 = R.young ? (k === 'm' ? 1.5 : 1.45) : (k === 'm' ? 1.72 : 1.62), look = { top: pick(R.top), bot: pick(R.bot), hat: Math.random() < R.hat, hatC: R.hatC || pick(['#3a3a3c', '#5a4030', '#d8cfb8', '#2a2a2a']), beard: !R.young && k === 'm' && Math.random() < (R.old ? 0.5 : 0.3), height: h0 + Math.random() * (R.young ? 0.1 : 0.14), jacket: Math.random() < (R.jacket !== undefined ? R.jacket : R.old ? 0.45 : 0.2), tieC: R.tie, tie: R.tie ? true : Math.random() < 0.5, shoe: pick(['#1c1a18', '#1c1a18', '#3a2a1e', '#d8d4cc', '#5a4a3a']), sleeve: SEASON.mode === 'summer' && !R.police && Math.random() < 0.35 ? 0 : 1, wide: 0.9 + Math.random() * 0.1 };
   let n = NPC.list.find(o => o.dead && o.av.k === k && !o.group);
   if (n){ n.dead = false; n.av.look(look); n.av.g.visible = true; } else { n = { av: new Avatar(k, look) }; NPC.list.push(n); }
   if (n.dog){ n.dog.visible = false; }

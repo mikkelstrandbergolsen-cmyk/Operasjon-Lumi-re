@@ -313,3 +313,40 @@ Fyrlykta-appen i telefonen viser antall lysmerker, hvor Fyrlykta har pekt, infor
 - **Etter oppdrag 4:** kommer du i nærheten av Tollbodgata om natta, ser du Ingrid gå inn en dør. Det havner som spor på tavla. Når oppdrag 6 starter, skriver hun at hun var hjemme og sov.
 - **Oppdrag 5 og senere:** en jerndør med fyrsymbol inn til det indre kruttårnet på Christiansholm. Den er låst, og skal åpnes i akt 3.
 - **Etter finalen:** et gammelt fotografi av et barn ved Odderøya fyr i 1983 (oppdiktet) havner i inventaret og på tavla. Fyrlykta sier at kapittel 2 begynner på Flekkerøya.
+
+## Figurer: Quaternius-figurer (CC0) med klær som kan farges
+
+**Hva:** De gamle figurene (readyplayer.me-mann og Michelle) er byttet med «Universal Base Characters» fra Quaternius (CC0). Pakken ble lastet ned fra quaternius.itch.io med Mikkels ja. `tools/chars.py` pakker dem til `assets/ubc_m.glb` og `assets/ubc_f.glb`.
+
+Pakkeverktøyet gjør dette:
+- skalerer teksturene ned til 1024 px (JPEG);
+- kvantiserer hjørnedataene (KHR_mesh_quantization);
+- binder frisyrene til samme skjelett;
+- regner ut klessoner fra beinvektene;
+- glatter kroppen under klærne (Taubin), så musklene ikke tegnes gjennom stoffet.
+
+Animasjonene er de samme som før (Xbot). De retargetes til UE-skjelettet gjennom en navnetabell (`UE2MX`).
+
+**Nytt i spillet:**
+- Begge kjønn kan farges: overdel, bukse, sko og korte eller lange ermer.
+- Dress med skjorte, slips og krage. Jakken dekker hoftene.
+- To hudtoner, frisyrer (mann 2, kvinne 3), åtte hårfarger og skjegg.
+- Fedora på hodebeinet, for både menn og kvinner.
+- Karakterredigereren har nye rader for frisyre, hår og hud. Raden for kvinnefiguren er ikke lenger grå.
+- Folk på gata trekker hud, frisyre, sko og ermer tilfeldig. Pendlere og pensjonister går ofte i dress, og politiet har uniform.
+
+**Ytelse:** Markens kl. 13 med 37 fotgjengere, headless:
+
+| | Tegnekall | Trekanter |
+|---|---|---|
+| Før | 1115 | 1,29 mill. |
+| Etter | 798 | 0,99 mill. |
+
+Bildetiden er 16,7 ms både før og etter. Øyne og bryn skjules lenger unna enn 24 m, og skyggene slås av lenger unna enn 34 m. Figurdataene er 1,4 MB mot 1,1 MB før.
+
+**Kjent:**
+- Den gratis utgaven har bare Superhero-proporsjoner. Armer og lår er slanket med beinskala, men kroppene er fortsatt kraftige.
+- Kantene på skjorteåpningen er litt hakkete på nært hold.
+- Redigereren i hovedmenyen viser bare hatten i headless-testen, også med den gamle versjonen. Det må sjekkes på ekte maskin.
+
+Bilder: `docs/screenshots/figurer-for/` og `figurer-etter/`.
