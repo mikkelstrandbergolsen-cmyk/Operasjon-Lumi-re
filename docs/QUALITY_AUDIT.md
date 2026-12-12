@@ -257,3 +257,30 @@ Målt ved Torvet i 40 sekunder, med farten til alle biler hvert sekund (cirka 80
 - De lengste stoppene i målingen (opptil 23 s) var alle ved rødt lys.
 - Buss for spilleren: stå ved en holdeplass og trykk E. Velg mellom 26 holdeplasser, betal 42 kr (spillpris, ikke ekte takst) og spol fram. Tida går, og spillet lagres.
 - Ikke gjort: NPC-er som går av og på bussen (fase F).
+
+## OPPDRAG_RUNDE3 fase F: folk med roller og rutiner
+`src/people.js`. Hver fotgjenger får en rolle når den dukker opp. Rollen styrer klær, fart, oppførsel og replikker.
+
+Rollene: pendler, handlende, turist, jogger, hundelufter (med hund), pensjonist, skoleelever (i flokk), politi (to og to, i mørkeblått med lue), uteliv og bud. I tillegg står fiskere med stang på bryggene om dagen.
+
+**Når og hvor:** rush morgen og ettermiddag gir flere pendlere. Handlende er ute kl. 10–19 og flest i Markens. Uteliv er ute fra kl. 19, og elever og pensjonister på dagtid. Langs sjøen er det flere turister og joggere. Tettheten går fra 25 % om natta til 100 % midt på dagen. Målt antall folk i nærheten:
+
+| Sted | Antall | Viktigste roller |
+|---|---|---|
+| Torvet kl. 08 | 27 | 9 pendlere og 5 elever |
+| Markens kl. 13 | 34 | 14 handlende og 4 politi |
+| Markens kl. 21:30 | 26 | 13 uteliv |
+| Torvet kl. 02 | 9 | |
+
+**Oppførsel:**
+- Folk går til side når du kommer mot dem.
+- Løper du inn i noen, stopper de, snur seg og sier fra (som undertekst).
+- Turister stopper og ser på landemerker.
+- Handlende går inn i åpne butikker.
+- Pensjonister stopper ofte og lenge.
+
+**Samtaler:** replikkene passer rollen, og pendlere, handlende og pensjonister kan ha rykter om historien. Andre gang du snakker med noen, husker de deg («Du igjen?»).
+
+**Ytelse:** uendret innenfor målestøyen (iPhone Torvet 318 tegnekall og 363k trekanter). Hunden er én delt geometri.
+
+**Ikke gjort, og krever en beslutning:** nye figurer med flere kroppstyper, frisyrer og klær som kan farges for seg. Det krever nye modellfiler, for eksempel CC0 fra Quaternius eller Kenney. De må lastes ned, og lisensen må sjekkes. Kvinnemodellen kan fortsatt ikke farges.
