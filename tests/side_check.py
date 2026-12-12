@@ -29,7 +29,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist'])
         ctx = await b.new_context(viewport={'width': 1280, 'height': 800})
-        await ctx.add_init_script("try{ localStorage.clear(); localStorage.setItem('lk-save', JSON.stringify({idx:1,money:9000,x:0,z:0,done:false})); }catch(e){}")
+        await ctx.add_init_script("try{ localStorage.clear(); localStorage.setItem('lk-fri-save', JSON.stringify({idx:1,money:9000,x:0,z:0,done:false})); }catch(e){}")
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append('PAGEERR ' + str(e) + ' ' + (e.stack or '')[:400])); pg.on('console', lambda m: errs.append(m.type + ': ' + m.text[:200]) if m.type == 'error' else None)
         await pg.goto('file://' + os.path.abspath('test.html'))
@@ -59,6 +59,6 @@ async def main():
             st = await pg.evaluate(f"JSON.stringify({{done: sqx().done.includes('{Q}'), money: STORY.money - {m0}, trust: lo().trust[SQ.find(q => q.id === '{Q}').giver], step: STORY.step, obj: document.getElementById('obj-t').textContent, k: document.getElementById('obj-k').textContent, actors: Object.keys(STORY.actors).join(',')}})")
             print(Q, r, st); print('   ', ' > '.join(log)[:400])
         await pg.evaluate('if (DRIVE.on) driveExit(true); 0'); print('hoved etter', await pg.evaluate("JSON.stringify({idx:STORY.idx, step:STORY.step, obj:document.getElementById('obj-t').textContent, ev: lo().ev.map(e=>e.k).join(',')})"))
-        await pg.evaluate("storySave(); 0"); print('lagret side', await pg.evaluate("JSON.stringify(JSON.parse(localStorage.getItem('lk-save')).ph.x.side)"))
+        await pg.evaluate("storySave(); 0"); print('lagret side', await pg.evaluate("JSON.stringify(JSON.parse(localStorage.getItem('lk-fri-save')).ph.x.side)"))
         print('\n'.join(errs[:20])); await b.close()
 asyncio.run(main())

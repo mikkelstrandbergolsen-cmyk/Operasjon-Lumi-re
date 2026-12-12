@@ -1,0 +1,25 @@
+<!doctype html><html lang="nb"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kristiansand i to versjoner • Operasjon Lumière</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c181e;color:#f7f1de;font:16px/1.5 system-ui}main{width:min(94%,1120px);margin:4vh auto}header,nav,footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center}header,footer{justify-content:space-between}small{letter-spacing:.18em;color:#cdba84}h1{font:400 clamp(29px,5vw,48px) Georgia;margin:.2em 0}a{color:#efdbab}nav{margin:18px 0}button{background:none;color:inherit;border:1px solid #536267;border-radius:5px;padding:11px 14px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#dfcc9e;color:#12232b;border-color:#dfcc9e}
+figure{position:relative;margin:0;aspect-ratio:1.6;overflow:hidden;--p:50%}figure img,figure input{position:absolute;inset:0;width:100%;height:100%;margin:0}#old{clip-path:inset(0 calc(100% - var(--p)) 0 0)}figure:before,figure:after{position:absolute;z-index:1;top:12px;background:#0c181ecc;color:white;padding:4px 10px;border-radius:4px;font-size:14px}figure:before{content:'Før';left:12px}figure:after{content:'Etter';right:12px}i{position:absolute;left:var(--p);height:100%;border-left:2px solid white;filter:drop-shadow(0 1px 4px #000)}i:after{content:'↔';position:absolute;top:50%;left:-21px;width:40px;text-align:center;border-radius:50%;background:white;color:#12232b;font:24px/40px system-ui}figure input{opacity:0;cursor:ew-resize;z-index:2;touch-action:pan-y}figure:focus-within{outline:2px solid #dfcc9e}footer{font-size:14px;color:#c8d1d2}p{margin:10px 0}
+</style>
+<main><header><div><small>OPERASJON LUMIÈRE &nbsp; / &nbsp; LOKAL UTGAVE</small><h1>Kristiansand før og etter</h1></div><a href="../index.html">Åpne spillet</a></header>
+<nav aria-label="Kameravinkel"></nav>
+<figure><img id="new" alt="Etter"><img id="old" alt="Før"><i></i><input aria-label="Andel av førbildet" type="range" min="0" max="100" value="50"></figure>
+<footer><p>Dra skillelinjen eller bruk piltastene.</p><p id="caption" aria-live="polite"></p></footer>
+<p>Samme kamera og klokkeslett i begge utgaver. Trafikk, skyer og personer kan variere.</p></main>
+<script>
+const nav=document.querySelector('nav'), slider=document.querySelector('input');
+slider.oninput=()=>slider.parentElement.style.setProperty('--p',slider.value+'%');
+for(const [id,label,time] of [['park','Parken','15.00'],['havn','Fiskebrygga','20.48'],['kilden','Kilden','18.00'],['domkirken','Domkirken','16.00'],['strand','Bystranda','13.00'],['kyst','Odderøya','19.00'],['gate','Kveld','23.48']]){
+ const button=document.createElement('button');button.textContent=label;nav.append(button);
+ button.onclick=()=>{
+ for(const other of nav.children)other.setAttribute('aria-pressed',String(other===button));
+ document.querySelector('#old').src='kamera-for/'+id+'.jpg';
+ document.querySelector('#new').src='kamera-etter/'+id+'.jpg';
+ document.querySelector('#caption').textContent=label+' · kl. '+time;
+ };
+}
+nav.firstElementChild.click()
+</script></html>

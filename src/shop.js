@@ -2,7 +2,7 @@
 /* ====================== butikker (OPPDRAG_RUNDE3 del 5) ======================
    Dører på butikkbygg (fra OSM-butikker og butikkfronter i Markens og Dronningens gate), parodinavn på skilt over døra,
    åpningstider, interiør som bygges når du går inn og frigis når du går ut, ekspeditør bak disken og kjøpsmeny.
-   Kjøp havner i telefonens inventar (PHONE.inv) og lagres i lk-save (feltet ph). */
+   Kjøp havner i telefonens inventar (PHONE.inv) og lagres i lk-fri-save (feltet ph). */
 const SHOPS = { list: [], cur: null, zoom: false };
 const SHOP_T = {
   clothes:  { n: 'Klær', names: ['Kappe & Kjole', 'Markens Mote', 'Sørlandsk Snitt', 'Herre & Hatt', 'Tweed & Tråd', 'Friluft Sør'], open: [10, 19], floor: '#c9c2b4', wall: '#efe9df', acc: '#2f3a44' },
@@ -30,7 +30,7 @@ const WARES = {
     ['e-reke', 'Rekesmørbrød', 'Sett deg og spis et ordentlig måltid.', 145, { type: 'eat', v: 1, awake: 1 }], ['kake', 'Sitronkake å ta med', 'Til senere.', 55, { type: 'food', v: 0.4 }]],
   pharmacy: [['vitamin', 'Vitaminer', 'Full stamina med én gang.', 129, { type: 'food', v: 1 }], ['hodepine', 'Hodepinetabletter', 'Tar bort trøttheten en stund.', 69, { type: 'food', v: 0.1, awake: 8 }], ['plaster', 'Plaster', 'For gnagsår etter lange dager.', 39, { type: 'food', v: 0.2 }]],
   clothes: [['o-marine', 'Marinedress', 'Mørkeblå, smal snitt.', 1990, { type: 'outfit', top: '#1f2a44', bot: '#1b1f2a' }], ['o-sommer', 'Lys sommerdress', 'Lin, perfekt på brygga.', 1790, { type: 'outfit', top: '#d8d0bc', bot: '#c9c0aa', tieC: '#3d5a6e' }],
-    ['o-smoking', 'Smoking', 'For kasinoet.', 2990, { type: 'outfit', top: '#111111', bot: '#111111', tieC: '#050505' }], ['o-tweed', 'Tweedjakke', 'Brun tweed og mørke bukser.', 1490, { type: 'outfit', top: '#6a5a44', bot: '#3a3530' }],
+    ['o-smoking', 'Smoking', 'For arkivet.', 2990, { type: 'outfit', top: '#111111', bot: '#111111', tieC: '#050505' }], ['o-tweed', 'Tweedjakke', 'Brun tweed og mørke bukser.', 1490, { type: 'outfit', top: '#6a5a44', bot: '#3a3530' }],
     ['o-skinn', 'Skinnjakke', 'Svart skinn. Mindre spion, mer rocker.', 1690, { type: 'outfit', top: '#2a2420', bot: '#20222a', tie: false }], ['o-regn', 'Regnjakke', 'Gul. Du blir lagt merke til.', 990, { type: 'outfit', top: '#c9a24a', bot: '#2e3138', tie: false }]],
   hair: [['s-barber', 'Barbering', 'Glattbarbert.', 349, { type: 'service', look: { beard: false } }], ['s-skjegg', 'Skjeggstell', 'Kort, velstelt skjegg.', 249, { type: 'service', look: { beard: true } }],
     ['s-hatt1', 'Ny hatt: grå', 'Klassisk filthatt.', 499, { type: 'service', look: { hat: true, hatC: '#3a3a3c' } }], ['s-hatt2', 'Ny hatt: brun', 'Brun filthatt.', 499, { type: 'service', look: { hat: true, hatC: '#5a4030' } }],

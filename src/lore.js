@@ -5,7 +5,7 @@
       Hvert sjette merke gir en belønning.
    3. 12 informanter med tillit 1–5: snakk med dem hver dag, gi dem det de ønsker seg, og få bedre tips.
    4. Avisa Sør-Posten (oppdiktet) med en ny utgave hver morgen i spilltid, med overskrifter som speiler det du har gjort.
-   Ukedag: spilldager telles i lore.day (dag 0 er en tirsdag). Alt lagres i ph.x.lore i lk-save. */
+   Ukedag: spilldager telles i lore.day (dag 0 er en tirsdag). Alt lagres i ph.x.lore i lk-fri-save. */
 const LORE = { marks: [], meshes: [], inf: [], live: [] };
 const WD = ['tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag', 'mandag'];
 function lo(){ const x = hx(); if (!x.lore) x.lore = { marks: [], act: [], trust: {}, met: {}, gift: {}, day: 0, nextMsg: 0, msgN: 0, ev: [], paper: -1, lastIdx: 0, lastProg: 0 }; return x.lore; }
@@ -54,7 +54,7 @@ const INFS = [
   { id: 'taxi', k: 'm', n: 'Sør-Taxi-sjåfør', at: () => off(P.stasjon, 8, 6), look: { top: '#1c1d20', bot: '#1c1d20', hat: false }, want: ['kaffe', 'Kaffe'], tips: ['Det er alltid noen som skal til Odderøya etter midnatt. Ingen av dem vil ha kvittering.', 'Jeg kjørte Ingrid Vik en gang. Hun ga meg feil adresse med vilje.', 'Den hvite yachten har egen sjåfør på land. Han tipser aldri.'] },
   { id: 'pensjonist', k: 'm', n: 'Pensjonisten på benken', at: () => off(P.werg, 4, 5), look: { top: '#6b6158', bot: '#4a4540', hat: true, beard: true, height: 1.7 }, want: ['blomster', 'Rosebukett'], tips: ['Jeg har sittet her i tjue år. Duene og jeg vet alt.', 'Bestefaren min snakket om brannen. Han sa at noen tjente godt på den.', 'Spør om Lysets orden, og folk blir stille. Prøv selv.'] },
   { id: 'elev', k: 'f', n: 'Elev fra Kvadraturen', at: () => off(P.otter, -5, 4), look: { top: '#2a5a8a', bot: '#2e3e5c', hat: false, height: 1.55 }, want: ['sjoko', 'Sjokolade'], tips: ['Vi fant en jerndør bak busken i parken. Den var låst.', 'Læreren vår sier at tunnelene under byen er en myte. Hun lyver dårlig.', 'Jeg har et bilde av en mann som gikk inn i fjellet på Odderøya. Vil du se?'] },
-  { id: 'bartender', k: 'f', n: 'Bartenderen i Markens', at: () => spotNear(-420, -120), look: { top: '#111111', bot: '#111111', hat: false }, want: ['brus', 'Brusland'], tips: ['Folk sier mye når de har drukket. Jeg hører alt og husker halvparten.', 'Croupieren på kasinoet drikker her etter skiftet. Han teller kort selv når han er full.', 'Noen leier bakrommet hver fredag. De betaler med messingmynter.'] },
+  { id: 'bartender', k: 'f', n: 'Bartenderen i Markens', at: () => spotNear(-420, -120), look: { top: '#111111', bot: '#111111', hat: false }, want: ['brus', 'Brusland'], tips: ['Folk sier mye når de har drukket. Jeg hører alt og husker halvparten.', 'Arkivaren kom innom etter skiftet. Han hadde funnet to avgangslister for samme kveld.', 'Noen leier bakrommet hver fredag. De betaler med messingmynter.'] },
   { id: 'vakt', k: 'm', n: 'Vakta på Kunstsiloen', at: () => off(P.silo, 7, -5), look: { top: '#2a2a2a', bot: '#2a2a2a', hat: true, hatC: '#2a2a2a' }, want: ['kaffe', 'Kaffe'], tips: ['Nattevakt er kjedelig. Bortsett fra når lastebilene kommer.', 'En av kassene var for tung til å være et maleri.', 'Silo 17 har lys om natta. Det står ingen ting der inne på tegningene.'] },
   { id: 'kirke', k: 'm', n: 'Kirketjeneren', at: () => off(P.dom, -6, 6), look: { top: '#1d2430', bot: '#1d2430', hat: false, height: 1.68 }, want: ['blomster', 'Tulipaner'], tips: ['Klokkene ringer etter et fast program. Men noen har endret programmet.', 'En mann ber i kirken hver kveld kl. ni. Han ser aldri opp.', 'Det er en plate med et fyrsymbol bak orgelet. Den har vært der lenge.'] },
   { id: 'havn', k: 'm', n: 'Havnebetjenten', at: () => off(P.gjest, 5, 5), look: { top: '#c9a24a', bot: '#2a2a2a', hat: true, hatC: '#2a2a2a' }, want: ['kaffe', 'Kaffe'], tips: ['Seilbåtene betaler havneavgift. Yachten gjør ikke det. Ordre ovenfra.', 'Det kom en seilbåt uten mannskap i forrige uke. Ingen vil snakke om det.', 'Lacroix eier ikke yachten. Den er leid av noen som kaller seg Fyrvokteren.'] },
@@ -130,7 +130,7 @@ function infTalk(I){
   storySave();
 }
 { const _tc2 = npcTalkCheck; npcTalkCheck = function(){
-  if (UI.dlg || STORY.cine || G.inside || POKER.on || HL.open) return _tc2();
+  if (UI.dlg || STORY.cine || G.inside || HL.open) return _tc2();
   const hint = document.getElementById('hint'); if (hint && !hint.hidden && hint.textContent) return;
   for (const I of INFS){ const o = I.live; if (!o || Math.hypot(o.x - PL.x, o.z - PL.z) > 2.2) continue; UI.hint('Snakk med ' + I.n + ' [E]'); if (IN.act){ IN.act = false; o.talk = 6; infTalk(I); } return; }
   return _tc2(); }; }
@@ -138,7 +138,7 @@ function infTalk(I){
 /* ---------- avisa Sør-Posten ---------- */
 function evAdd(k){ const L = lo(); L.ev.push({ k, d: L.day }); if (L.ev.length > 30) L.ev.shift(); }
 const EV_HEAD = { merke: ['Mystiske messingplater dukker opp i byen', 'Byantikvaren: «Ingen vet hvem som har satt dem opp.»'], fart: ['Villmann i bil gjennom Kvadraturen', 'Politiet leter etter en sjåfør som kjørte langt over fartsgrensen.'],
-  kasino: ['Storgevinst på Casino Lumière', 'En ukjent gjest skal ha vunnet stort i går kveld.'], jobb: ['Sør-Posten takker lesernes fotografer', 'Flere lesere har sendt inn bilder denne uka.'], bil: ['Bilsalget går godt hos Sør-Bil', 'Selgeren: «Folk vil kjøre selv igjen.»'] };
+  jobb: ['Sør-Posten takker lesernes fotografer', 'Flere lesere har sendt inn bilder denne uka.'], bil: ['Bilsalget går godt hos Sør-Bil', 'Selgeren: «Folk vil kjøre selv igjen.»'] };
 function paperMake(){
   const L = lo(), n = newsNow(), ev = L.ev.filter(e => e.d >= L.day - 1).map(e => e.k), uniq = [...new Set(ev)], h = [];
   h.push(uniq.length ? EV_HEAD[uniq[uniq.length - 1]] : [n[0], n[1]]);
@@ -161,17 +161,16 @@ PH_APPS.splice(6, 0, ['lore', 'Fyrlykta', '#7a5a1a', 'M10 21h4 M9 21l1-12h4l1 12
     for (const m of pages) h += `<div class="ph-card"><div class="ph-k">${esc(m.place)}</div><div style="font-family:Georgia,serif;font-style:italic">«${esc(m.page)}»</div></div>`; }
   sc.innerHTML = h; }; }
 /* hendelser til avisa */
-{ let lastM = null; const _mw = phoneMoneyWatch; phoneMoneyWatch = function(){ const m0 = PHONE.lastMoney; _mw(); if (m0 != null && STORY.money - m0 >= 3000 && G.inside === 'casino') evAdd('kasino'); }; }
 { const _se = sideEnd; sideEnd = function(ok){ if (ok) evAdd('jobb'); _se(ok); }; }
 { const _ocp = ownCarPlace; ownCarPlace = function(){ const had = PHONE.extra && PHONE.extra.__car; _ocp(); if (PHONE.extra && PHONE.extra.car && !had){ PHONE.extra.__car = 1; evAdd('bil'); } }; }
 { const _dr = driveUpdate; driveUpdate = function(dt){ _dr(dt); if (DRIVE.on && Math.abs(DRIVE.v) > 22 && PHONE.extra){ const L = lo(); if (!L.ev.some(e => e.k === 'fart' && e.d === L.day)) evAdd('fart'); } }; }
 
 /* ====================== akt 1-kroker (LORE del 4) ====================== */
-/* kald åpning ved nytt spill: et glimt fram i tid til pokerbordet, lysene går, et skudd, «Tre uker tidligere» */
+/* kald åpning ved nytt spill: et glimt fram i tid til arkivbordet, lysene går, et skudd, «Tre uker tidligere» */
 function coldOpen(){
-  const el = document.createElement('div'); el.id = 'coldopen'; el.innerHTML = '<div class="co-t">Casino Lumière. Pokerrommet.</div>'; document.body.appendChild(el);
+  const el = document.createElement('div'); el.id = 'coldopen'; el.innerHTML = '<div class="co-t">Salong Lumière. Arkivet.</div>'; document.body.appendChild(el);
   const t = el.firstChild, step = (ms, f) => new Promise(r => setTimeout(() => { f(); r(); }, ms));
-  (async () => { await step(1600, () => { t.textContent = 'Lacroix legger kortene på bordet. Han smiler.'; });
+  (async () => { await step(1600, () => { t.textContent = 'Lacroix lukker havnejournalen. Et fotografi glir ut.'; });
     await step(1800, () => { t.textContent = ''; el.classList.add('dark'); });
     await step(500, () => { el.classList.add('flash'); try { if (SND.ctx){ const c = SND.ctx, n = c.createBufferSource(), b = c.createBuffer(1, c.sampleRate * 0.4, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (c.sampleRate * 0.05)); n.buffer = b; const g = c.createGain(); g.gain.value = 0.6; n.connect(g); g.connect(c.destination); n.start(); } } catch (e) {} });
     await step(250, () => el.classList.remove('flash'));
@@ -184,8 +183,8 @@ function coldOpen(){
 { const _sm = startMission; startMission = function(i, tp){ _sm(i, tp); if (!PHONE.extra || STORY.loading) return; const L = lo();
   if (i === 2 && !L.h2){ L.h2 = 1; setTimeout(() => phoneMsg('fyrlykta', 'Hvorfor tror du leiligheten sto tom i seks år?', { name: 'Ukjent nummer' }), 20000); if (!CONTACTS.some(c => c.id === 'fyrlykta')) CONTACTS.push({ id: 'fyrlykta', n: 'Ukjent nummer', d: 'Kaller seg Fyrlykta' }); }
   if (i === 5 && L.ingridSeen && !L.ingridLie){ L.ingridLie = 1; setTimeout(() => phoneMsg('ingrid', 'Tollboden? I natt? Jeg var hjemme og sov. Du trenger hvile, du også.'), 9000); }
-  if (STORY.done && !L.photo){ L.photo = 1; (L.clues = hx().clues || (hx().clues = [])).push({ n: 'Fotografiet fra pokerbordet', d: 'Et gammelt bilde av et barn ved Odderøya fyr, 1983. På baksiden: «Han kom hjem.» Det er faren din.' });
-    PHONE.inv.push({ id: 'foto1983', n: 'Gammelt fotografi', d: 'Et barn ved Odderøya fyr, 1983. Lå på pokerbordet etter at Vera forsvant.', type: 'clue' });
+  if (STORY.done && !L.photo){ L.photo = 1; (L.clues = hx().clues || (hx().clues = [])).push({ n: 'Fotografiet fra arkivbordet', d: 'Et gammelt bilde av et barn ved Odderøya fyr, 1983. På baksiden: «Han kom hjem.» Det er faren din.' });
+    PHONE.inv.push({ id: 'foto1983', n: 'Gammelt fotografi', d: 'Et barn ved Odderøya fyr, 1983. Lå på arkivbordet etter at Vera forsvant.', type: 'clue' });
     setTimeout(() => phoneMsg('fyrlykta', 'Du fant bildet. Nå vet du hvorfor du ble kalt hjem. Kapittel 2 begynner på Flekkerøya.', { name: 'Ukjent nummer' }), 6000); storySave(); } }; }
 const HOOK = { ing: null };
 function hooksTick(dt){

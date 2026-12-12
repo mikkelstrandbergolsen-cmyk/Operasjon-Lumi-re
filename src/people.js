@@ -23,7 +23,7 @@ const ROLE = {
   politi:    { v: [1.05, 1.15], top: ['#14243a'], bot: ['#14243a'], hat: 1, hatC: '#14243a', police: true, jacket: 1, tie: '#0a0f18',
     lines: ['Alt i orden her?', 'Vi har økt patruljeringen i Kvadraturen. Ikke spør hvorfor.', 'Gå videre, takk.'] },
   uteliv:    { v: [1.0, 1.35], top: ['#111111', '#5a2a2a', '#2a2a2a', '#8a1f22', '#c9b79a'], bot: ['#111111', '#2a2a2a'], hat: 0.05,
-    lines: ['Kommer du på fest? Nei? Kjedelig.', 'Kasinoet slipper ikke inn hvem som helst.', 'Det er en bar i Markens som er åpen til fire.'] },
+    lines: ['Kommer du på fest? Nei? Kjedelig.', 'Salongen slipper ikke inn hvem som helst.', 'Det er en bar i Markens som er åpen til fire.'] },
   bud:       { v: [2.2, 2.5], top: ['#e8c14a'], bot: ['#2a2a2a'], hat: 0,
     lines: ['Har dårlig tid, pakke til Tangen!', 'Bud & Bølge AS, vi leverer alt.'] },
 };
@@ -97,7 +97,12 @@ npcUpdate = function(dt){
     if (fwd > -0.5 && fwd < 3 && Math.abs(lat - side) < 0.9 && !DRIVE.on){ n.dodge = Math.max(-1.4, Math.min(1.4, lat > side ? lat - 1.0 : lat + 1.0)); } else if (n.dodge != null){ n.dodge *= Math.max(0, 1 - dt * 1.5); if (Math.abs(n.dodge - side) < 0.05) n.dodge = null; }
     if (n.dodge != null) side += (n.dodge - side) * 0.8;
     let x = p[0] - p[3] * side, z = p[1] + p[2] * side;
-    if (insideBld(x, z)) [x, z] = pushOut(x, z, 0.3);
+    if (insideBld(x,z)){
+      [x,z]=pushOut(x,z,.3);
+      if(insideBld(x,z)||onCarriage(x,z)||Math.hypot(x-p[0],z-p[1])>3.5){
+        n.dir*=-1; n.s=Math.max(0,Math.min(n.lane.len,n.s+n.dir*.45));continue;
+      }
+    }
     const dpl = Math.hypot(x - PL.x, z - PL.z);
     /* løper du inn i noen, snur de seg og sier fra */
     if (plRun && dpl < 1.0 && n.bump <= 0){ n.bump = 4; n.stop = Math.max(n.stop, 1.5); peopleSay(n.name, pick(['Hei, se deg for!', 'Pass deg!', 'Oi! Hva er det som haster?', 'Unnskyld meg?'])); }
@@ -136,7 +141,7 @@ function fishersUpdate(dt){
 
 /* ---------- samtaler: rollen styrer replikken, og folk husker deg ---------- */
 { const _tc = npcTalkCheck; npcTalkCheck = function(){
-  if (UI.dlg || STORY.cine || G.inside || POKER.on) return;
+  if (UI.dlg || STORY.cine || G.inside) return;
   const hint = document.getElementById('hint'); if (hint && !hint.hidden && hint.textContent) return;
   let best = null, bd = 2.2; for (const n of NPC.list){ if (n.dead || n.x === undefined) continue; const d = Math.hypot(n.x - PL.x, n.z - PL.z); if (d < bd){ bd = d; best = n; } }
   if (!best) return; if (!best.talked) return _tc();

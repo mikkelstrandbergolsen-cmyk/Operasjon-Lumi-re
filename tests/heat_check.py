@@ -7,7 +7,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=['--use-gl=angle', '--enable-webgl', '--ignore-gpu-blocklist'])
         ctx = await b.new_context(viewport={'width': 1280, 'height': 800})
-        await ctx.add_init_script("try{ localStorage.clear(); localStorage.setItem('lk-save', JSON.stringify({idx:1,money:9000,x:0,z:0,done:false})); }catch(e){}")
+        await ctx.add_init_script("try{ localStorage.clear(); localStorage.setItem('lk-fri-save', JSON.stringify({idx:1,money:9000,x:0,z:0,done:false})); }catch(e){}")
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append('PAGEERR ' + str(e) + (e.stack or '')[:300]))
         await pg.goto('file://' + os.path.abspath('test.html'))
@@ -50,6 +50,6 @@ async def main():
         await pg.evaluate("HOMEenter(); 0"); await pg.wait_for_timeout(1500); v0 = await pg.evaluate("ht().v")
         await pg.evaluate("for (let i = 0; i < 240; i++) heatTick(1); 0"); print('hjemme 1 time (bil der)', await pg.evaluate("(%s - ht().v).toFixed(2)" % v0))
         await pg.evaluate("HOMEexit(); heatAdd(-100); 0"); await pg.wait_for_timeout(1500); print('rolig', await pg.evaluate(st))
-        await pg.evaluate("storySave(); 0"); print('lagret', await pg.evaluate("JSON.stringify(JSON.parse(localStorage.getItem('lk-save')).ph.x.heat)"))
+        await pg.evaluate("storySave(); 0"); print('lagret', await pg.evaluate("JSON.stringify(JSON.parse(localStorage.getItem('lk-fri-save')).ph.x.heat)"))
         print(errs[:8]); await b.close()
 asyncio.run(main())

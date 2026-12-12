@@ -1,0 +1,18 @@
+{
+  "bygg": 1827,
+  "hjorner": 15640,
+  "tin": 305191,
+  "gap": 0,
+  "hoydeforskjell": 1260,
+  "gjennomTak": 0,
+  "fortau": 104261,
+  "treff": 0,
+  "gangfelt": 200,
+  "ender": 37,
+  "kilden": [
+    -62.901232770047066,
+    695.1090929294013,
+    true,
+    false
+  ]
+}

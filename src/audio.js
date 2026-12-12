@@ -1,9 +1,9 @@
 'use strict';
 /* ====================== LYD (Web Audio, alt lages i kode) ======================
    Bakgrunn: bytrafikk, stemmer, bølger og måker ved sjøen. Skritt, bilmotor, kollisjon, horn.
-   Musikk: jazz inne på kasinoet, spenningsmusikk under action-steg i oppdrag. Av/på i pausemenyen (lagres i lk-sound). */
+   Musikk: jazz inne på arkivet, spenningsmusikk under action-steg i oppdrag. Av/på i pausemenyen (lagres i lk-fri-sound). */
 const SND = { on: true, ctx: null, t: 0, stepPh: 0, scan: 0, voices: [], jazz: { next: 0, beat: 0 }, tense: { next: 0, n: 0 }, gullT: 4, amt: { traffic: 0, crowd: 0, water: 0 } };
-try { SND.on = localStorage.getItem('lk-sound') !== 'off'; } catch (e) {}
+try { SND.on = localStorage.getItem('lk-fri-sound') !== 'off'; } catch (e) {}
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
 function sndInit(){
@@ -31,6 +31,8 @@ function sndInit(){
   SND.waveG = g(SND.amb, 0); const wl = filt('lowpass', 520); loop(SND.brown, 0.8).connect(wl); wl.connect(SND.waveG);
   SND.foamG = g(SND.amb, 0); const fh = filt('highpass', 2500); loop(SND.white, 0.6).connect(fh); fh.connect(SND.foamG);
   // fontener: plasking (hvit støy gjennom båndpass), styrt av avstanden til nærmeste fontene
+  SND.rainG=g(SND.amb,0);const rainFilter=filt('highpass',2600,.5);loop(SND.white,.85).connect(rainFilter);rainFilter.connect(SND.rainG);
+  SND.windG=g(SND.amb,0);const windFilter=filt('lowpass',370,.67);loop(SND.white,.62).connect(windFilter);windFilter.connect(SND.windG);
   SND.fontG = g(SND.amb, 0); const fb = filt('bandpass', 1900, 0.7); loop(SND.white, 1.1).connect(fb); fb.connect(SND.fontG);
   // bilmotor
   SND.engG = g(SND.sfx, 0); SND.engF = filt('lowpass', 400, 2); SND.engF.connect(SND.engG);
@@ -42,7 +44,7 @@ function sndInit(){
   rv.buffer = ir; const rg = g(SND.mus, 0.22); rv.connect(rg); SND.jazzG.connect(rv); SND.tenseG.connect(rv);
 }
 addEventListener('pointerdown', sndInit); addEventListener('keydown', sndInit); addEventListener('touchend', sndInit);
-function sndSet(on){ SND.on = on; try { localStorage.setItem('lk-sound', on ? 'on' : 'off'); } catch (e) {} if (SND.master) SND.master.gain.setTargetAtTime(on ? 0.9 : 0, SND.ctx.currentTime, 0.05); UI.sync && UI.sync(); }
+function sndSet(on){ SND.on = on; try { localStorage.setItem('lk-fri-sound', on ? 'on' : 'off'); } catch (e) {} if (SND.master) SND.master.gain.setTargetAtTime(on ? 0.9 : 0, SND.ctx.currentTime, 0.05); UI.sync && UI.sync(); }
 
 /* ---------- små lydbiter ---------- */
 function noiseHit(t, dur, type, f, q, vol, out, rate){
@@ -72,7 +74,7 @@ SND.crash = (k) => { if (!SND.ctx) return; const t = SND.ctx.currentTime; noiseH
 SND.horn = () => { if (!SND.ctx) return; const t = SND.ctx.currentTime; for (const f of [392, 494]){ const o = tone(t, f, 0.55, 'square', 0.12, SND.sfx, 0, 0.02); } };
 SND.engine = (on) => { if (!SND.ctx) return; SND.engG.gain.setTargetAtTime(on ? 0.1 : 0, SND.ctx.currentTime, on ? 0.15 : 0.3); if (on) tone(SND.ctx.currentTime, 60, 0.5, 'sawtooth', 0.15, SND.engF, 110, 0.1); };
 
-/* ---------- jazz på kasinoet: walking bass, ride, piano og vibrafon (F-dur, swing) ---------- */
+/* ---------- jazz på arkivet: walking bass, ride, piano og vibrafon (F-dur, swing) ---------- */
 const JZ_BARS = [[[55, 'm7']], [[48, '7']], [[53, 'maj7']], [[50, '7']], [[55, 'm7']], [[48, '7']], [[57, 'm7'], [50, '7']], [[55, 'm7'], [48, '7']]];
 const JZ_Q = { m7: [0, 3, 7, 10, 14], '7': [0, 4, 7, 10, 14], maj7: [0, 4, 7, 11, 14] };
 function jazzBeat(t, beat, spb){
@@ -122,6 +124,8 @@ function sndTick(now){
   SND.trafG.gain.setTargetAtTime((0.05 + A.traffic * 0.5) * night * ambK, T, 0.4);
   SND.crowdG.gain.setTargetAtTime(A.crowd * 0.5 * ambK * (G.inside ? 0 : 1), T, 0.4);
   const swell = Math.pow((Math.sin(G.t * 0.85) + 1) / 2, 2);
+  SND.rainG.gain.setTargetAtTime(weather.rain?.visible?.042*ambK:0,T,.55);
+  SND.windG.gain.setTargetAtTime(G.inside?0:ambK*(.03+.12*Math.min(1,terrD(PL.x,PL.z)/55)+.07*A.water)*(.8+.2*Math.sin(T*.41)),T,.7);
   SND.fontG.gain.setTargetAtTime((A.fountain || 0) * 0.22 * ambK * (G.inside ? 0 : 1), T, 0.3);
   SND.waveG.gain.setTargetAtTime(A.water * (0.25 + swell * 0.6) * ambK, T, 0.3); SND.foamG.gain.setTargetAtTime(A.water * swell * 0.06 * ambK, T, 0.3);
   // stemmer: korte stavelser med vokalfiltre

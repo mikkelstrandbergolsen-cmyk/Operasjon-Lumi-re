@@ -14,6 +14,33 @@ from playwright.async_api import async_playwright
 PAGE = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else 'test.html')
 JS = r"""(() => {
   const out = {};
+  const matrix=new THREE.Matrix4(), tree=W.treeMesh.tm;
+  let trunkFail=0;
+  for(let i=0;i<tree.count;i++){
+    tree.getMatrixAt(i,matrix);
+    const x=matrix.elements[12],z=matrix.elements[14];
+    if(!onLand(x,z)||onCarriage(x,z,.5)||insideBld(x,z)) trunkFail++;
+  }
+  out.vegetasjon={stammer:tree.count,feil:trunkFail};
+  out.lykt={antall:W.lampPos.length,feil:W.lampPos.filter(([x,z])=>insideBld(x,z)||onCarriage(x,z,.1)).length};
+  const cross=C.cross.filter(c=>c.p&&c.p.length);
+  out.gangfelt={linjer:cross.length,uten_kjorebane:cross.filter(c=>!c.p.some(([x,z],i)=>{
+    const a=c.p[i-1]||[x,z];return onCarriage(x,z)||onCarriage((a[0]+x)/2,(a[1]+z)/2);
+  })).length};
+  let samples=0,bad=0;
+  for(const lane of W.lanes){
+    if(!lane.off) continue;
+    for(let s=1;s<lane.len;s+=2){
+      const [x,z]=laneAt(lane,s);
+      samples++;
+      if(insideBld(x,z)) bad++;
+    }
+  }
+  out.ganglinje={punkter:samples,inne_i_hus:bad};
+  out.arkiv=typeof POKER==='undefined' && typeof ROUL==='undefined' &&
+    typeof BJ==='undefined' && !document.querySelector('#poker,#cg') &&
+    MISSIONS[6].steps.filter(s=>s.desk!==undefined).length===3;
+
   if (W.stopParts){
     let bad = 0, sh = 0; const list = [];
     for (const s of W.stopParts){ if (s.shelter) sh++; const hit = s.pts.some(([x, z]) => onCarriage(x, z, 0.05) || insideBldSafe(x, z)); if (hit){ bad++; list.push(s.n); } }
@@ -49,7 +76,7 @@ async def main():
         for _ in range(90):
             await pg.wait_for_timeout(1000)
             if await pg.evaluate("!!(document.getElementById('loader') && document.getElementById('loader').hidden)"): break
-        r = await pg.evaluate(JS); print(json.dumps(r, ensure_ascii=False, indent=1)); await b.close()
+        r = await pg.evaluate(JS); print(json.dumps(r, ensure_ascii=False, indent=1)); assert r["arkiv"] and not r["vegetasjon"]["feil"]; await b.close()
         ok = (r.get('stopp', {}).get('feil', 1) == 0)
         print('STOPP OK' if ok else 'STOPP FEIL')
         t = r.get('terreng')

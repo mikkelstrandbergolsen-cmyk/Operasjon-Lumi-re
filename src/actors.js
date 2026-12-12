@@ -161,7 +161,7 @@ function initPointer(){
 
 /* ---------------- spiller og kamera ---------------- */
 const PL = { x: -40, z: 10, a: 0, speed: 0, stam: 1, av: null, yaw: Math.PI, pitch: 0.18, dist: 4.2, look: { top: '#4a4f5a', bot: '#2e3138', hat: true, mix: 1, hatC: '#3a3a3c', hair: 1, hairC: '#3b2a1e', skin: 0, jacket: true } };
-function toggleView(){ G.mode = G.mode === 'chase' ? 'fp' : 'chase'; try { localStorage.setItem('lk-cam', G.mode); } catch (e) {} UI.sync && UI.sync(); }
+function toggleView(){ G.mode = G.mode === 'chase' ? 'fp' : 'chase'; try { localStorage.setItem('lk-fri-cam', G.mode); } catch (e) {} UI.sync && UI.sync(); }
 function playerUpdate(dt){
   let ix = (IN.keys.KeyD || IN.keys.ArrowRight ? 1 : 0) - (IN.keys.KeyA || IN.keys.ArrowLeft ? 1 : 0) + IN.jx;
   let iz = (IN.keys.KeyS || IN.keys.ArrowDown ? 1 : 0) - (IN.keys.KeyW || IN.keys.ArrowUp ? 1 : 0) + IN.jy;
@@ -210,14 +210,30 @@ function cameraUpdate(dt){
 /* ---------------- fotgjengere ---------------- */
 const NPC = { list: [], max: { high: 22, mid: 10, low: 5 }[G.gfx] || 10 };
 function laneAt(l, s){   // punkt + retning langs en fotgjengerlinje (med sideforskyvning)
+  s=Math.min(l.len,Math.max(0,s))+(l.start||0);
   const p = l.p; let acc = 0;
   for (let i = 1; i < p.length; i++){ const a = p[i - 1], b = p[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (acc + L >= s || i === p.length - 1){ const t = Math.max(0, Math.min(1, (s - acc) / (L || 1))), ux = (b[0] - a[0]) / (L || 1), uz = (b[1] - a[1]) / (L || 1);
-      return [a[0] + (b[0] - a[0]) * t - uz * l.off, a[1] + (b[1] - a[1]) * t + ux * l.off, ux, uz]; } acc += L; }
+      const x=a[0]+(b[0]-a[0])*t, z=a[1]+(b[1]-a[1])*t;
+      const px=x-uz*l.off, pz=z+ux*l.off;
+      if(l.off && insideBld(px,pz)){
+        for(let d=.25;d<=l.w;d+=.25){
+          const shift=Math.sign(l.off)*d, cx=px+uz*shift, cz=pz-ux*shift;
+          if(onCarriage(cx,cz,.2)) break;
+          if(!insideBld(cx,cz) && onLand(cx,cz)) return [cx,cz,ux,uz];
+        }
+      }
+      if(insideBld(px,pz)){
+        const [cx,cz]=pushOut(px,pz,.38);
+        if(Math.hypot(cx-px,cz-pz)<3.5 && walkable(cx,cz,.18) && !onCarriage(cx,cz))
+          return [cx,cz,ux,uz];
+      }
+      return [px,pz,ux,uz]; } acc += L; }
   return [p[0][0], p[0][1], 1, 0];
 }
 function prepLanes(){
   for (const l of W.lanes){ let L = 0; for (let i = 1; i < l.p.length; i++) L += Math.hypot(l.p[i][0] - l.p[i - 1][0], l.p[i][1] - l.p[i - 1][1]); l.len = L; }
   W.lanes = W.lanes.filter(l => l.len > 6);
+  W.initialLanes=W.lanes; W.lanes=W.lanes.flatMap(laneSections);
   W.laneEnds = new Map(); const key = (x, z) => Math.round(x / 4) * 100003 + Math.round(z / 4);
   W.lanes.forEach((l, i) => { for (const [s, end] of [[0, 0], [l.len, 1]]){ const p = laneAt(l, s); const k = key(p[0], p[1]); if (!W.laneEnds.has(k)) W.laneEnds.set(k, []); W.laneEnds.get(k).push([i, end]); } });
   W.laneKey = key;

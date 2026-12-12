@@ -1,0 +1,23 @@
+{
+  "driver": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+  "Torvet": {
+    "x": -37,
+    "z": 9,
+    "profil": "high",
+    "pikselforhold": 1,
+    "bilder": 330,
+    "fps": 60,
+    "median_ms": 16.69999999999891,
+    "p95_ms": 17.599999999998545
+  },
+  "Odder\u00f8ya": {
+    "x": 436,
+    "z": 1498,
+    "profil": "high",
+    "pikselforhold": 1,
+    "bilder": 331,
+    "fps": 60.00072508429103,
+    "median_ms": 16.69999999999709,
+    "p95_ms": 17.599999999998545
+  }
+}

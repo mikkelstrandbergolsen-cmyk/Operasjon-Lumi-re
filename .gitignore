@@ -1,5 +1,5 @@
 test.html
-tests/shots/*.png
-__pycache__/
+startpunkt.tgz
 .DS_Store
+__pycache__/
 tests/shots/*.jpg

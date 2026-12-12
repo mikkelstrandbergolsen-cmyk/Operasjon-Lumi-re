@@ -6,7 +6,7 @@
    Nye stegtyper her: choice (valg med følger), when (vent til et klokkeslett), nextday (kom tilbake en annen dag),
    drive (sett deg i en bil), cargo (kjør til et sted, gjerne på tid), need (skaff en ting), look (sikt med kikkert eller blikk).
    Steg kan ha if: 'flagg' eller not: 'flagg' for å bare kjøres etter et bestemt valg.
-   Lagring: hx().side = { done: [ids] } i lk-save (nytt felt, gamle lagringer virker som før). Et sideoppdrag som er i gang, lagres ikke:
+   Lagring: hx().side = { done: [ids] } i lk-fri-save (nytt felt, gamle lagringer virker som før). Et sideoppdrag som er i gang, lagres ikke:
    lastes spillet på nytt, kan det startes igjen fra informanten. Alle personer, firmaer og hendelser her er oppdiktet. */
 const SQS = { };
 function sqx(){ const x = hx(); if (!x.side) x.side = { done: [] }; return x.side; }
@@ -32,7 +32,7 @@ const SQ = [
       { type: 'cut', if: 'pay', lines: [['Innkreveren', '…Greit. Halve er bedre enn ingenting. Si til Kjell at vi er skuls.']] },
       { type: 'cut', if: 'bluff', lines: [['Innkreveren', 'Politiet? Hah.'], ['', 'Han ser seg rundt likevel. Så går han, raskere enn han kom.'], ['Innkreveren', 'Vi snakkes, kioskmann.']] },
       { type: 'goto', at: () => infAt('kjell'), r: 4, text: 'Gå tilbake til Kjell' },
-      { type: 'cut', lines: [['Kjell «Kiosken»', 'Er han borte? Sånn helt?'], ['Kjell «Kiosken»', 'Her. Og et tips gratis: Brødrene Bie låner penger til folk som skal på kasinoet. Alltid samme kveld.']] }] },
+      { type: 'cut', lines: [['Kjell «Kiosken»', 'Er han borte? Sånn helt?'], ['Kjell «Kiosken»', 'Her. Og et tips gratis: Brødrene Bie låner penger til folk som skal på arkivet. Alltid samme kveld.']] }] },
 
   { id: 's2', giver: 'elev', title: 'Den stjålne sykkelen', sub: 'Gravane', reward: 1000,
     pitch: 'Sykkelen hennes ble stjålet ved Gravane. Hun sier det sitter noe rart loddet fast på den.',
@@ -180,7 +180,7 @@ function sideAvail(I){ const L = lo(), Q = SQ.find(q => q.giver === I.id); if (!
 function sideMark(id){ const L = lo(); if (!L.marks.includes(id) && !L.act.includes(id)){ L.act.push(id); const m = LORE.marks.find(m => m.id === id); setTimeout(() => UI.toast('Nytt lysmerke på kartet: ' + (m ? m.place : id) + '.'), 1800); } }
 function sqStart(Q){
   if (STORY.side){ UI.toast('Gjør ferdig sideoppdraget du har.'); return; }
-  const MS = curM() && curM().steps[STORY.step]; if (MS && ['tail', 'chase', 'escort', 'stealth', 'photo', 'poker', 'casino'].includes(MS.type)){ UI.toast('Ikke nå. Gjør ferdig det du holder på med.'); return; }   // søk kan stå på vent
+  const MS = curM() && curM().steps[STORY.step]; if (MS && ['tail', 'chase', 'escort', 'stealth', 'photo', 'casino'].includes(MS.type)){ UI.toast('Ikke nå. Gjør ferdig det du holder på med.'); return; }   // søk kan stå på vent
   const ot = document.getElementById('obj-t');
   STORY.side = { id: Q.id, M: { title: Q.title, sub: Q.sub, reward: Q.reward, steps: Q.steps, spawn: Q.spawn }, Q, f: {},
     main: { step: STORY.step, st: STORY.st, target: STORY.target, obj: ot ? ot.textContent : '', photo: document.body.classList.contains('photo') }, c0: (STORY.cones || []).length };
@@ -222,7 +222,7 @@ function sideInit(S){
   }
 }
 { const _su = storyUpdate; storyUpdate = function(dt){
-  _su(dt); const sd = STORY.side; if (!sd || STORY.failing || UI.dlg || POKER.on || HL.open) return; const S = sd.M.steps[STORY.step]; if (!S) return; const st = STORY.st;
+  _su(dt); const sd = STORY.side; if (!sd || STORY.failing || UI.dlg || HL.open) return; const S = sd.M.steps[STORY.step]; if (!S) return; const st = STORY.st;
   const hint = t => { const h = document.getElementById('hint'); if (!h.textContent || h.hidden) UI.hint(t); };
   switch (S.type){
     case 'when': { const h = G.hour, ok = S.from > S.to ? (h >= S.from || h < S.to) : (h >= S.from && h < S.to); if (ok) return nextStep();

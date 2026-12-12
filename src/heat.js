@@ -1,7 +1,7 @@
 'use strict';
 /* ====================== VARME (LORE_OG_OPPDRAG del 3.5) ======================
-   Ordenen legger merke til deg når du roter i hemmelighetene. Varme 0–100, lagret i PHONE.extra.heat (nytt felt i lk-save).
-   Stiger av: lysmerker, sideoppdrag (mest de som graver i ordenen), hovedoppdrag, fartsbøter, storgevinst på kasinoet.
+   Ordenen legger merke til deg når du roter i hemmelighetene. Varme 0–100, lagret i PHONE.extra.heat (nytt felt i lk-fri-save).
+   Stiger av: lysmerker, sideoppdrag (mest de som graver i ordenen), hovedoppdrag, fartsbøter.
    Synker av: tid, å ligge lavt hjemme, trygt hus (Tobias i silo 17, hvis du lot ham være), nytt antrekk (én gang per spilldag),
    å riste av seg eller konfrontere en skygge.
    Nivåer og følger:
@@ -22,7 +22,7 @@ function heatAdd(n, why){
 function heatHud(){ const el = document.getElementById('heat'); if (!el) return; const v = PHONE.extra ? ht().v : 0, l = heatLevel(v); el.hidden = l === 0 || lobbyOn; el.className = 'chip heat h' + l; el.textContent = HEAT_LV[l][1]; el.title = 'Varme ' + Math.round(v) + ' av 100'; }
 
 /* ---------- kilder ---------- */
-const HEAT_EV = { merke: 6, fart: 3, kasino: 4, side_s5: 10, side_s7: 8, side_s9: 10, side_s10: 10, side_s12: 12 };
+const HEAT_EV = { merke: 6, fart: 3, side_s5: 10, side_s7: 8, side_s9: 10, side_s10: 10, side_s12: 12 };
 { const _ea = evAdd; evAdd = function(k){ _ea(k); const n = HEAT_EV[k] != null ? HEAT_EV[k] : /^side_/.test(k) ? 5 : 0; if (n) heatAdd(n, k); }; }
 
 /* ---------- nedkjøling: tid, hjemme, trygt hus ---------- */

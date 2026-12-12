@@ -1,0 +1,53 @@
+{
+ "vegetasjon": {
+  "stammer": 1589,
+  "feil": 0
+ },
+ "lykt": {
+  "antall": 538,
+  "feil": 0
+ },
+ "gangfelt": {
+  "linjer": 168,
+  "uten_kjorebane": 0
+ },
+ "ganglinje": {
+  "punkter": 27902,
+  "inne_i_hus": 489
+ },
+ "arkiv": true,
+ "stopp": {
+  "antall": 41,
+  "med_skur": 33,
+  "feil": 0,
+  "navn": []
+ },
+ "fortau_tegnet": {
+  "biter": 28841,
+  "inne_i_hus": 0,
+  "prosent": 0
+ },
+ "fortau": {
+  "punkter": 27882,
+  "inne_i_hus": 593,
+  "prosent": 2.13
+ },
+ "terreng": {
+  "toppen": 91.79,
+  "torvet": 8.42,
+  "bakke_vei": {
+   "trekanter": 244266,
+   "avvik_over_30cm": 0,
+   "prosent": 0,
+   "maks_m": 0.19
+  },
+  "bygg": {
+   "antall": 1828,
+   "svever": 0,
+   "under_bakken": 0,
+   "eksempler": []
+  }
+ }
+}
+STOPP OK
+TERRENG OK

@@ -1,7 +1,7 @@
 'use strict';
 /* ====================== REGIONER: BYEN OG FLEKKERØYA ======================
    Hver region er en egen bydatafil med samme origo (Torvet): data/city.json (byen) og data/flekk.json (Flekkerøya, akt 2).
-   REGION velges i build.py fra localStorage «lk-region». Bytte skjer med sjøtaxi: lagre, sett lk-region og last siden på nytt.
+   REGION velges i build.py fra localStorage «lk-fri-region». Bytte skjer med sjøtaxi: lagre, sett lk-fri-region og last siden på nytt.
    Oppdragene i akt 1 foregår i byen og står på pause mens du er på Flekkerøya. */
 const RG = { dock: null, price: 180, name: { by: 'byen', flekk: 'Flekkerøya' } };
 function rgOther(){ return REGION === 'flekk' ? 'by' : 'flekk'; }
@@ -37,19 +37,19 @@ function rgMenu(){
 }
 function rgGo(to){
   STORY.money -= RG.price; G.hour = (G.hour + 0.45) % 24; storySave();
-  try { localStorage.setItem('lk-region', to); sessionStorage.setItem('lk-arrive', '1'); sessionStorage.setItem('lk-hour', String(G.hour)); } catch (e) {}
+  try { localStorage.setItem('lk-fri-region', to); sessionStorage.setItem('lk-fri-arrive', '1'); sessionStorage.setItem('lk-fri-hour', String(G.hour)); } catch (e) {}
   const o = document.createElement('div'); o.id = 'rg-travel'; o.innerHTML = `<p>Sjøtaxien går til ${RG.name[to]} …</p>`; document.body.appendChild(o);
   setTimeout(() => location.reload(), 900);
 }
 /* nytt spill starter alltid i byen; ankomst med sjøtaxi setter deg på kaia */
 { const _sg = startGame; startGame = function(cont){
-  if (REGION !== 'by' && !cont){ try { localStorage.setItem('lk-region', 'by'); sessionStorage.setItem('lk-new', '1'); } catch (e) {} location.reload(); return; }
-  let arrive = false, h = 0; try { arrive = cont && sessionStorage.getItem('lk-arrive') === '1'; sessionStorage.removeItem('lk-arrive'); h = +sessionStorage.getItem('lk-hour'); sessionStorage.removeItem('lk-hour'); } catch (e) {}
+  if (REGION !== 'by' && !cont){ try { localStorage.setItem('lk-fri-region', 'by'); sessionStorage.setItem('lk-fri-new', '1'); } catch (e) {} location.reload(); return; }
+  let arrive = false, h = 0; try { arrive = cont && sessionStorage.getItem('lk-fri-arrive') === '1'; sessionStorage.removeItem('lk-fri-arrive'); h = +sessionStorage.getItem('lk-fri-hour'); sessionStorage.removeItem('lk-fri-hour'); } catch (e) {}
   RG.arriving = arrive; _sg(cont); RG.arriving = false; if (!RG.dock) rgDock(); if (arrive && h){ G.hour = h; setTime(h); }
   if (arrive){ if (G.inside) HOMEexit(); PL.x = RG.dock.x; PL.z = RG.dock.z; PL.a = PL.yaw = Math.atan2(PL.x - RG.dock.px, PL.z - RG.dock.pz); }
   if (REGION === 'flekk'){ rgPause(); UI.toast(arrive ? 'Velkommen til Flekkerøya. Sjøtaxien tilbake går fra brygga.' : 'Du er på Flekkerøya.'); }
 }; }
-{ const _lb = lobby; lobby = function(on){ _lb(on); let n = false; try { n = sessionStorage.getItem('lk-new') === '1'; sessionStorage.removeItem('lk-new'); } catch (e) {} if (on && n) setTimeout(() => startGame(false), 60); }; }
+{ const _lb = lobby; lobby = function(on){ _lb(on); let n = false; try { n = sessionStorage.getItem('lk-fri-new') === '1'; sessionStorage.removeItem('lk-fri-new'); } catch (e) {} if (on && n) setTimeout(() => startGame(false), 60); }; }
 /* oppdragene i byen står stille på Flekkerøya */
 function rgPause(){ UI.objective('Oppdraget fortsetter i byen. Ta sjøtaxien fra brygga.', RG.dock ? { x: RG.dock.x, z: RG.dock.z } : null); const d = document.getElementById('obj-d'); if (d) d.textContent = 'Flekkerøya'; }
 { const _su = storyUpdate; storyUpdate = function(dt){ if (REGION === 'by') return _su(dt); UI.hint(''); }; }   // hint tømmes hver ramme slik storyUpdate gjør i byen

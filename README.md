@@ -1,28 +1,26 @@
-# Operasjon Lumière – Kristiansand 1:1
+# Operasjon Lumière – lokal etterforskningsutgave
 
-Agentspill i nettleseren, satt i Kristiansand sentrum bygget fra OpenStreetMap.
+Åpne [index.html](index.html) i nettleseren. Spillet har egen lokal lagring med prefikset `lk-fri-`. Innlogging og skytilkobling er slått av. Originalens lagringer blir ikke importert. Det er ingen publiseringsjobb i denne mappen.
 
-**Spill:** https://mikkelstrandbergolsen-cmyk.github.io/Operasjon-Lumi-re/
+[Sammenlign sju kameravinkler](docs/sammenlign.html) • [Les gjennomgangen](docs/RAPPORT.md) • [Se kilder og verktøy](docs/KILDER.md)
 
-## Bygge spillet
-Krever Python 3 (følger med macOS).
+WASD eller piltastene styrer figuren. Bruk E ved dokumentene i Salong Lumière. Telefonen åpnes med Tab eller M.
 
+Bygg fra denne mappen med `python3 tools/build.py index.html --local`. Flagget inkluderer Three.js i filen. De interne navnene CAS, casino og casino.js er beholdt for å unngå å bryte koblinger mellom kart, dører, interiør, lyd og oppdrag. I spillet er stedet en salong med arkiv.
+
+## Gjenta kontrollen
+
+Krever Python 3, Playwright og Chromium. Test av overlapp krever i tillegg Shapely 2. Blender-kontrollen kjøres i en egen bakgrunnsprosess.
+
+```sh
+python3 tools/build.py test.html --local
+python3 tests/csp_check.py
+python3 tests/playthrough.py
+python3 tests/geo_check.py
+python3 tests/overlapp.py
+python3 tests/audit.py docs/ny-kontroll
+python3 tests/vinkler.py docs/utgangspunkt.html docs/kamera-for
+python3 tests/vinkler.py index.html docs/kamera-etter
+python3 tests/bildetid.py
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/kontroll_fri.py
 ```
-python3 tools/build.py index.html
-```
-
-Den nye `index.html` er hele spillet i én fil.
-
-## Mapper
-| Mappe | Innhold |
-|---|---|
-| `src/` | Spillkoden (JavaScript) og HTML/CSS |
-| `data/` | Bydata (`city.json`) og rå kartfiler fra OpenStreetMap |
-| `assets/` | 3D-figurer og animasjoner |
-| `vendor/three/` | three.js r128 |
-| `tools/` | Byggeskript og kartkonvertering |
-| `tests/` | Automatiske tester |
-
-Se `CLAUDE.md` for detaljer.
-
-Kartdata © OpenStreetMap-bidragsytere (ODbL).

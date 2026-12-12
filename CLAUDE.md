@@ -2,6 +2,13 @@
 
 Nettleserspill (three.js r128) i James Bond / Casino Royale-stil, satt i Kristiansand sentrum i skala 1:1 fra OpenStreetMap. Tema: «Kristiansand og mørke hemmeligheter». Eier: Mikkel.
 
+## Hovedversjon (fra 12.12.2026)
+- Dette repoet er hovedrepoet og publiseres på https://mikkelstrandbergolsen-cmyk.github.io/Operasjon-Lumi-re/.
+- Innholdet er den **gamblingfrie utgaven** (tidligere det private repoet Lumiere-Fri). Det finnes ingen bordspill, og kasinoet er **Salong Lumière** med et arkiv i oppdrag 7. Lagringen bruker prefikset `lk-fri-`. Ikke legg pengespill tilbake.
+- Den gamle utgaven med kasino ligger urørt i grenen `kasino-utgave`, bare som arkiv. Lumiere-Fri er en privat sikkerhetskopi, så ikke jobb der.
+- `VISUAL_PROGRESS.md` er overleveringsnotatet mellom Claude Code og Codex. Les det først, og oppdater det fortløpende.
+- Det som står om kasino, blackjack, rulett og poker lenger ned, gjelder bare `kasino-utgave`.
+
 ## Arbeidsregler
 - Svar og all tekst i spillet på **norsk bokmål**. Kort og konkret, ingen emojis.
 - **Parodinavn** i stedet for ekte merkevarer og firmaer (f.eks. «Sør Kollektiv», «Sør-Taxi», «Casino Lumière»). Historien foregår på offentlige landemerker, ikke i ekte bedrifter.
@@ -25,7 +32,7 @@ Spillet er én selvstendig HTML-fil: build.py limer inn three.js, GLTFLoader (pa
 - `src/life.js` – biler, busser, grupper som prater, snakk med folk (rykter). Overstyrer enkelte funksjoner fra actors.js.
 - `src/story.js` – A*-stifinner, steder, 7 oppdrag, oppdragsmotor, poker, UI (kart, dialog, mål, pauselogg).
 - `src/home.js` – startleiligheten + generelt interiørsystem (`G.inside = 'home' | 'casino'`, `enterInterior`, `exitInterior`).
-- `src/casino.js` – Casino Lumière: fasade, interiør, blackjack, rulett, pokerrommet (finalen i oppdrag 7).
+- `src/casino.js` – Salong Lumière: fasade, interiør og havnearkivet (finalen i oppdrag 7). Ingen spillbord.
 - `src/season.js` – årstid (`lk-season`): vinter med skøytebane på Torvet, snø og julelys. Sommer er standard.
 - `src/street.js` – gatemøbler, trafikkskilt, gatenavnskilt, holdeplassdetaljer og markeringer i veibanen, slått sammen per rute på 200 m.
 - `src/post.js` – lys og bildebehandling: miljøkart (speiling), renderkjede på høy grafikk (bloom, gradering), kontaktskygger. Dynamisk oppløsning (`dynRes`) senker pikselforholdet under ca. 45 fps. Tegn med `renderFrame(scene)`, ikke `renderer.render`.

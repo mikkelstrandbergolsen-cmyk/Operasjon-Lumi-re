@@ -75,14 +75,13 @@ const MISSIONS = [
   { title: 'Hjemme igjen', sum: 'Fyrlykta kalte deg hjem. Ingrid Vik fra Seksjon S ba deg finne Lacroix\' folk i byen.', sub: 'Kapittel 1 · Lumière', hour: 18.6, start: () => HOME.door ? { x: HOME.door.x, z: HOME.door.z } : spotNear(P.torvet.x - 140, P.torvet.z + 95), reward: 500, home: true,
     spawn: [{ id: 'ing', ...ING, at: () => P.dom }],
     steps: [
-      { type: 'cut', lines: [['', 'Kristiansand, sommeren 2027. Seks år siden du sist var hjemme.'], ['', 'Leiligheten i Posebyen står som du forlot den. Bortsett fra tavla. Noen har hengt opp bilder av en mann du aldri har møtt.'], ['', 'En kryptert melding ba deg møte opp ved Domkirken klokken sju. Signert: «Fyrlykta».'], ['', 'MÅLET DITT: Finn ut hvem som jobber for bankieren Lucien Lacroix i Kristiansand – og slå ham i pokerspillet som avgjør alt.']] },
+      { type: 'cut', lines: [['', 'Kristiansand, sommeren 2027. Seks år siden du sist var hjemme.'], ['', 'Leiligheten i Posebyen står som du forlot den. Bortsett fra tavla. Noen har hengt opp bilder av en mann du aldri har møtt.'], ['', 'En kryptert melding ba deg møte opp ved Domkirken klokken sju. Signert: «Fyrlykta».'], ['', 'MÅLET DITT: Finn ut hvem som jobber for bankieren Lucien Lacroix i Kristiansand – og avslør forfalskningen.']] },
       { type: 'leave', text: 'Gå ut av leiligheten' },
       { type: 'goto', at: () => P.torvet, r: 14, text: 'Gå til Torvet' },
       { type: 'talk', who: 'ing', text: 'Snakk med kvinnen ved Domkirken', lines: [
         ['Ingrid Vik', 'Du kom. Bra. Jeg er Ingrid Vik, Seksjon S. Fyrlykta sendte meg.'],
         ['Ingrid Vik', 'Om tre dager legger yachten «Lumière» til i gjestehavna. Eieren, Lucien Lacroix, er bankier for halve Europas smuglernettverk.'],
-        ['Ingrid Vik', 'Han har tapt penger som ikke var hans. Nå skal han vinne dem tilbake i et lukket pokerspill om bord.'],
-        ['Ingrid Vik', 'Vi vil ha deg ved det bordet. Men først må vi vite hvem som jobber for ham her i byen.'],
+        ['Ingrid Vik', 'Lacroix har forfalsket havnejournalen. Finn originalen før den blir borte.'],
         ['Ingrid Vik', 'En informant la igjen en konvolutt i Wergelandsparken i går. Hent den. Ikke la noen se deg.']] }
     ] },
   { title: 'Den døde postkassen', sum: 'Konvolutten i Wergelandsparken pekte mot Arne på Fiskebrygga – og en kurer.', sub: 'Wergelandsparken', hour: 19.2, reward: 600,
@@ -108,7 +107,7 @@ const MISSIONS = [
       { type: 'photo', who: ['lac', 'kur'], maxD: 45, minD: 10, text: 'Ta bilde av møtet (F / kamera-knappen) – hold deg minst 10 m unna' },
       { type: 'cut', lines: [['Ingrid Vik (telefon)', 'Bildet er sendt. Det er ham. Og kureren… vent. Han har sett deg. Han løper!']] },
       { type: 'chase', who: 'kur', to: () => P.fyr, time: 95, text: 'Ta igjen kureren før han når Odderøya fyr' },
-      { type: 'cut', lines: [['Kureren', 'Greit, greit! Jeg er bare budbringer!'], ['Kureren', 'Pengene til spillet ligger ikke på yachten. De er gjemt i Christiansholm festning. Han henter dem i natt.']] }
+      { type: 'cut', lines: [['Kureren', 'Greit, greit! Jeg er bare budbringer!'], ['Kureren', 'Pengene ligger ikke på yachten. De er gjemt i Christiansholm festning. Han henter dem i natt.']] }
     ] },
   { title: 'Festningen', sum: 'Du stjal kofferten med regnskapet fra Christiansholm festning.', sub: 'Christiansholm', hour: 23.4, reward: 1500,
     spawn: [{ id: 'g1', ...GUARD, at: () => spotNear(P.fort.x - 14, P.fort.z - 18) }, { id: 'g2', ...GUARD, at: () => spotNear(P.fort.x + 16, P.fort.z - 10) }, { id: 'g3', ...GUARD, at: () => spotNear(P.fort.x - 6, P.fort.z + 20) }],
@@ -130,23 +129,21 @@ const MISSIONS = [
         ['Vera Solberg', 'Lacroix vet at noen jakter på ham. Følg meg trygt til gjestehavna, så går vi om bord sammen.']] },
       { type: 'escort', who: 'vera', to: () => P.gjest, text: 'Følg Vera trygt til gjestehavna – ikke mist henne' }
     ] },
-  { title: 'Royale', sub: 'Casino Lumière', hour: 21.8, reward: 5000, sum: 'Du slo Lacroix i pokerrommet på Casino Lumière. Men Vera forsvant mot Flekkerøya.',
+  { title: 'Royale', sub: 'Salong Lumière', hour: 21.8, reward: 5000, sum: 'Du avslørte Lacroix i Salong Lumière. Men Vera forsvant mot Flekkerøya.',
     spawn: [],
     start: () => P.casino ? spotNear(P.casino.x - 25, P.casino.z - 15) : spotNear(P.gjest.x - 30, P.gjest.z - 20),
     steps: [
-      { type: 'cut', lines: [['Ingrid Vik (telefon)', 'Lacroix har flyttet spillet fra yachten. Han eier Casino Lumière på kaia – det er der pengene vaskes.'], ['Ingrid Vik (telefon)', 'I kveld spiller han i det private rommet. Vera har skaffet deg plass ved bordet. Ikke tap.']] },
-      { type: 'goto', at: () => P.casino || P.gjest, r: 5, text: 'Gå til Casino Lumière ved havna' },
-      { type: 'enter', k: 'casino', text: 'Gå inn på kasinoet' },
-      { type: 'casino', text: 'Finn Lacroix ved det private pokerbordet (innerst til høyre)', lines: [
-        ['Lucien Lacroix', 'Ah. Agenten fra Kristiansand. Jeg har hørt så mye. Ingenting av det var imponerende.'],
-        ['Lucien Lacroix', 'Velkommen til mitt kasino. Ti millioner hver. Den som reiser seg tom, går hjem til fots.'],
-        ['Vera Solberg', 'Pass på ham. Han blunker med venstre øye når han bløffer.']] },
-      { type: 'poker' },
-      { type: 'cut', lines: [['Lucien Lacroix', '…Imponerende. Nyt seieren. Den blir kort.'], ['', 'Lysene i kasinoet går ut. Når de kommer tilbake, er Vera borte.'], ['Ingrid Vik (telefon)', 'Vi så en båt forlate havna mot Flekkerøya. Du vet hva du må gjøre.'], ['', 'KAPITTEL 2 KOMMER: «Flekkerøya»']] }
+      { type: 'cut', lines: [['Ingrid Vik', 'Vera har åpnet arkivet i Salong Lumière. Sammenlign havnejournalen med avgangslisten.']] },
+      { type: 'goto', at: () => P.casino || P.gjest, r: 5, text: 'Gå til Salong Lumière ved havna' },
+      { type: 'enter', k: 'casino', text: 'Gå inn på arkivet' },
+      {type:'casino', desk:0, text:'Les havnejournalen ved det venstre skrivebordet', lines:[['Havnejournalen','Lumière lå ved kai fra 21.00 til midnatt. Signert L. Lacroix.']]},
+      {type:'casino', desk:1, text:'Undersøk avgangslisten ved det høyre skrivebordet', lines:[['Avgangslisten','Klokken 22.14 gikk Lumière til Flekkerøya. Én passasjer.'],['Vera','Jeg tok dette bildet fra brygga. Der ser du Lacroix ved roret.']]},
+      {type:'casino', desk:2, text:'Konfronter Lacroix innerst til høyre', lines:[['Lacroix','Båten lå ved kai hele kvelden.'],['Du','Da må du forklare både avgangslisten og bildet Vera tok klokken 22.14.']]},
+      { type: 'cut', lines: [['Lucien Lacroix', '…Imponerende. Nyt seieren. Den blir kort.'], ['', 'Lysene i arkivet går ut. Når de kommer tilbake, er Vera borte.'], ['Ingrid Vik (telefon)', 'Vi så en båt forlate havna mot Flekkerøya. Du vet hva du må gjøre.'], ['', 'KAPITTEL 2 KOMMER: «Flekkerøya»']] }
     ] }
 ];
-function storySave(){ try { localStorage.setItem('lk-save', JSON.stringify({ idx: STORY.idx, money: STORY.money, x: PL.x, z: PL.z, done: STORY.done || false })); localStorage.setItem(CLOUD_T, String(Date.now())); } catch (e) {} cloudSoon(); }
-function storyLoad(){ try { return JSON.parse(localStorage.getItem('lk-save') || 'null'); } catch (e) { return null; } }
+function storySave(){ try { localStorage.setItem('lk-fri-save', JSON.stringify({ idx: STORY.idx, money: STORY.money, x: PL.x, z: PL.z, done: STORY.done || false })); localStorage.setItem(CLOUD_T, String(Date.now())); } catch (e) {} cloudSoon(); }
+function storyLoad(){ try { return JSON.parse(localStorage.getItem('lk-fri-save') || 'null'); } catch (e) { return null; } }
 function clearActors(){ for (const k in STORY.actors) STORY.actors[k].remove(); STORY.actors = {}; for (const c of STORY.cones || []) scene.remove(c); STORY.cones = []; }
 function spawnList(list){ for (const s of list || []){ const at = typeof s.at === 'function' ? s.at() : s.at; STORY.actors[s.id] = new Actor({ ...s, at }); STORY.actors[s.id].mode = s.mode || 'face'; } }
 function startMission(i, teleport = true){
@@ -177,7 +174,6 @@ function nextStep(){
     case 'stealth': { STORY.st.goal = S.goal(); STORY.target = STORY.st.goal; UI.objective(S.text, STORY.st.goal); STORY.st.mesh = itemMesh(STORY.st.goal, 0x6a4a2a);
       S.guards.forEach((id, n) => { const g = A(id); g.patrol = [[g.x, g.z], [g.x + Math.cos(n * 2.1) * 16, g.z + Math.sin(n * 2.1) * 16]]; g.pk = 1; g.walkTo(...g.patrol[1], 1.2); g.cone = coneMesh(); }); break; }
     case 'escort': { const v = A(S.who); v.mode = 'follow'; STORY.st.to = S.to(); STORY.target = STORY.st.to; STORY.st.far = 0; UI.objective(S.text, STORY.st.to); break; }
-    case 'poker': UI.objective('Vinn pokerspillet', null); POKER.start(() => nextStep(), () => { UI.toast('Du tapte alt. Prøv igjen.'); STORY.step--; nextStep(); }); break;
   }
 }
 function failStep(msg){ UI.toast(msg); const M = curM(); setTimeout(() => startMission(STORY.idx, true), 1400); STORY.failing = true; setTimeout(() => STORY.failing = false, 1500); }
@@ -185,7 +181,7 @@ function itemMesh(p, col = 0xf4e9c8){ const m = new THREE.Mesh(new THREE.BoxGeom
 function coneMesh(){ const g = new THREE.CircleGeometry(15, 24, -0.55, 1.1).rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xff3030, transparent: true, opacity: 0.22, depthWrite: false })); scene.add(m); (STORY.cones = STORY.cones || []).push(m); return m; }
 function storyUpdate(dt){
   for (const k in STORY.actors){ const a = STORY.actors[k]; a.update(dt); }
-  const M = curM(); if (!M){ UI.hint(''); return; } if (STORY.failing || UI.dlg || POKER.on) return;
+  const M = curM(); if (!M){ UI.hint(''); return; } if (STORY.failing || UI.dlg) return;
   const S = M.steps[STORY.step]; if (!S) return; const A = id => STORY.actors[id], dist = (o) => o ? Math.hypot(o.x - PL.x, o.z - PL.z) : 1e9;
   if ((S.type === 'goto' || S.type === 'talk') && !STORY.target) return;
   UI.hint('');
@@ -215,55 +211,6 @@ function storyUpdate(dt){
 }
 function cineFor(a){ const mx = (a.x + PL.x) / 2, mz = (a.z + PL.z) / 2, dx = a.x - PL.x, dz = a.z - PL.z, L = Math.hypot(dx, dz) || 1; return { x: mx - dz / L * 3.6, y: GROUND + 1.8, z: mz + dx / L * 3.6, lx: mx, ly: GROUND + 1.55, lz: mz }; }
 
-/* ====================== POKER (Texas hold'em, én mot én) ====================== */
-const POKER = { on: false };
-(() => {
-  const SUITS = ['♠', '♥', '♦', '♣'], RANKS = '23456789TJQKA';
-  const name = c => (RANKS[c >> 2] === 'T' ? '10' : RANKS[c >> 2]) + SUITS[c & 3];
-  function rank5(cs){ const r = cs.map(c => c >> 2).sort((a, b) => b - a), s = cs.map(c => c & 3), fl = s.every(x => x === s[0]);
-    const cnt = {}; for (const x of r) cnt[x] = (cnt[x] || 0) + 1; const g = Object.entries(cnt).map(([k, v]) => [v, +k]).sort((a, b) => b[0] - a[0] || b[1] - a[1]);
-    const u = [...new Set(r)]; let st = -1; if (u.length === 5 && u[0] - u[4] === 4) st = u[0]; if (u.join() === '12,3,2,1,0') st = 3;
-    const k = g.map(x => x[1]); if (st >= 0 && fl) return [8, st]; if (g[0][0] === 4) return [7, ...k]; if (g[0][0] === 3 && g[1][0] === 2) return [6, ...k]; if (fl) return [5, ...r]; if (st >= 0) return [4, st]; if (g[0][0] === 3) return [3, ...k]; if (g[0][0] === 2 && g[1][0] === 2) return [2, ...k]; if (g[0][0] === 2) return [1, ...k]; return [0, ...r]; }
-  const cmp = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++){ const d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; };
-  function best(cs){ if (cs.length <= 5) return rank5(cs); let b = null; // beste 5 av 6 eller 7 kort (på flopen er det bare 5)
-    const n = cs.length, out = n - 5; for (let i = 0; i < n; i++) for (let j = out === 2 ? i + 1 : n; j <= n; j++){ if (out === 2 && j === n) continue; const h = cs.filter((_, k) => k !== i && k !== j); const r = rank5(h); if (!b || cmp(r, b) > 0) b = r; } return b; }
-  const HN = ['Høyeste kort', 'Ett par', 'To par', 'Tress', 'Straight', 'Flush', 'Hus', 'Fire like', 'Straight flush'];
-  let me, op, pot, deck, hole, ohole, board, stage, onWin, onLose, hand, bet;
-  const el = id => document.getElementById(id);
-  function card(c, hidden){ return `<div class="card ${hidden ? 'back' : ((c & 3) === 1 || (c & 3) === 2 ? 'red' : '')}">${hidden ? '' : name(c)}</div>`; }
-  function draw(show){ el('pk-op').innerHTML = ohole.map(c => card(c, !show)).join(''); el('pk-me').innerHTML = hole.map(c => card(c)).join('');
-    el('pk-board').innerHTML = board.slice(0, stage === 0 ? 0 : stage === 1 ? 3 : 5).map(c => card(c)).join('');
-    el('pk-chips').innerHTML = `Du: <b>${(me / 1e6).toFixed(1)} mill</b> · Pott: <b>${(pot / 1e6).toFixed(1)} mill</b> · Lacroix: <b>${(op / 1e6).toFixed(1)} mill</b> · Hånd ${hand}/8`; }
-  function strength(h, b){ const all = h.concat(b); if (all.length < 5){ const [a, c] = h.map(x => x >> 2); return (a === c ? 0.5 + a / 26 : (a + c) / 26) + ((h[0] & 3) === (h[1] & 3) ? 0.06 : 0); } return best(all)[0] / 8 + 0.1; }
-  function newHand(){
-    hand++; deck = [...Array(52).keys()].sort(() => Math.random() - 0.5);
-    if (hand === 8 && me < op){ // siste hånd: Vera har «lånt» deg en god hånd (essene tas ut av stokken først, så ingen kort finnes to ganger)
-      const want = [48, 49]; deck = deck.filter(c => !want.includes(c)); hole = want.slice(); } else hole = [deck.pop(), deck.pop()];
-    ohole = [deck.pop(), deck.pop()]; board = [deck.pop(), deck.pop(), deck.pop(), deck.pop(), deck.pop()];
-    pot = 0; const blind = 200000; me -= blind; op -= blind; pot += 2 * blind; stage = 0; bet = 0;
-    el('pk-msg').textContent = 'Ny hånd. Lacroix ser på deg.' + (Math.random() < 0.5 ? ' Venstre øye rykker…' : ''); POKER.bluff = /rykker/.test(el('pk-msg').textContent); draw(false); buttons(true);
-  }
-  function buttons(on){ for (const b of document.querySelectorAll('#poker .pk-b')) b.disabled = !on; }
-  function opAct(raise){ const s = strength(ohole, board.slice(0, stage === 0 ? 0 : 3)) + (POKER.bluff ? 0.25 : 0) + (Math.random() - 0.5) * 0.2;
-    if (raise && s < 0.42) return 'fold'; return s > 0.78 && !raise ? 'raise' : 'call'; }
-  function act(a){
-    buttons(false); const amt = 400000;
-    if (a === 'fold'){ op += pot; el('pk-msg').textContent = 'Du kastet. Lacroix tar potten.'; return later(); }
-    let put = a === 'raise' ? amt * 2 : amt; put = Math.min(put, me); me -= put; pot += put;
-    const o = opAct(a === 'raise');
-    if (o === 'fold'){ me += pot; el('pk-msg').textContent = 'Lacroix kaster kortene. Potten er din.'; return later(); }
-    const oput = Math.min(o === 'raise' ? put * 2 : put, op); op -= oput; pot += oput; if (o === 'raise'){ const extra = Math.min(oput - put, me); me -= extra; pot += extra; el('pk-msg').textContent = 'Lacroix høyner. Du syner.'; } else el('pk-msg').textContent = 'Lacroix syner.';
-    stage++; if (stage < 2){ draw(false); setTimeout(() => { buttons(true); }, 500); return; }
-    showdown();
-  }
-  function showdown(){ stage = 2; draw(true); const a = best(hole.concat(board)), b = best(ohole.concat(board)), c = cmp(a, b);
-    if (c > 0){ me += pot; el('pk-msg').textContent = `Du vinner med ${HN[a[0]]} mot ${HN[b[0]]}.`; } else if (c < 0){ op += pot; el('pk-msg').textContent = `Lacroix vinner med ${HN[b[0]]} mot ${HN[a[0]]}.`; } else { me += pot / 2; op += pot / 2; el('pk-msg').textContent = 'Uavgjort. Potten deles.'; }
-    later(); }
-  function later(){ draw(stage === 2); setTimeout(() => { if (op <= 0 || (hand >= 8 && me > op)){ end(true); } else if (me <= 0 || hand >= 8){ end(false); } else newHand(); }, 2200); }
-  function end(win){ POKER.on = false; el('poker').hidden = true; (win ? onWin : onLose)(); }
-  POKER.start = (w, l) => { onWin = w; onLose = l; me = op = 10000000; hand = 0; POKER.on = true; el('poker').hidden = false; newHand(); };
-  addEventListener('DOMContentLoaded', () => { for (const b of document.querySelectorAll('#poker .pk-b')) b.addEventListener('click', () => act(b.dataset.a)); });
-})();
 
 /* ====================== GRENSESNITT ====================== */
 const UI = { dlg: null };
@@ -343,7 +290,7 @@ const UI = { dlg: null };
   UI.timer = (t) => { const m = el('timer'); m.hidden = t < 0; if (t >= 0) m.textContent = Math.ceil(t) + ' s'; };
   UI.flash = () => { const f = el('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); };
   UI.togglePause = (force) => { if (!el('lobby').hidden) return; const p = el('pause'), on = force !== undefined ? force : p.hidden; p.hidden = !on; G.paused = on; if (on) UI.log(); };
-  UI.log = () => { const el2 = el('plog'); if (!el2) return; let h = ''; for (let i = 0; i < MISSIONS.length; i++){ const M = MISSIONS[i]; if (i < STORY.idx) h += `<p class="done"><b>${M.title}</b> ${M.sum || ''}</p>`; else if (i === STORY.idx){ const t = document.getElementById('obj-t'); h += `<p class="now"><b>Nå: ${M.title}</b> ${t ? t.textContent : ''}</p>`; } } el2.innerHTML = h + '<p class="goal">Mål: Avslør nettverket til Lucien Lacroix og slå ham ved pokerbordet på Casino Lumière.</p>'; };
+  UI.log = () => { const el2 = el('plog'); if (!el2) return; let h = ''; for (let i = 0; i < MISSIONS.length; i++){ const M = MISSIONS[i]; if (i < STORY.idx) h += `<p class="done"><b>${M.title}</b> ${M.sum || ''}</p>`; else if (i === STORY.idx){ const t = document.getElementById('obj-t'); h += `<p class="now"><b>Nå: ${M.title}</b> ${t ? t.textContent : ''}</p>`; } } el2.innerHTML = h + '<p class="goal">Mål: Avslør nettverket til Lucien Lacroix og slå ham ved arkivbordet på Salong Lumière.</p>'; };
   UI.hud = () => { el('money').textContent = STORY.money.toLocaleString('nb-NO') + ' kr'; el('stam-f').style.width = (PL.stam * 100) + '%'; el('stam').classList.toggle('low', PL.stam < 0.25);
     const h = Math.floor(G.hour), m = Math.floor((G.hour - h) * 60); el('clock').textContent = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
     const t = STORY.target; if (t){ const d = Math.hypot(t.x - PL.x, t.z - PL.z); el('obj-d').textContent = d > 1000 ? (d / 1000).toFixed(1) + ' km' : Math.round(d) + ' m'; } else el('obj-d').textContent = '';

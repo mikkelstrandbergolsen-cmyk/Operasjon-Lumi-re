@@ -150,7 +150,7 @@ const _npcTalkCheck = npcTalkCheck;
 npcTalkCheck = function (){
   if (DRIVE.on){ const h = document.getElementById('hint'); if (Math.abs(DRIVE.v) < 1 && (h.hidden || !h.textContent)) UI.hint('Gå ut av bilen [E]'); return; }
   _npcTalkCheck();
-  if (UI.dlg || STORY.cine || G.inside || POKER.on || !DRIVE.spots) return;
+  if (UI.dlg || STORY.cine || G.inside || !DRIVE.spots) return;
   const h = document.getElementById('hint'); if (!h.hidden && h.textContent) return;
   for (const p of DRIVE.spots){ if (p.m && Math.hypot(p.x - PL.x, p.z - PL.z) < 3.4){ UI.hint('Kjør bilen [E]'); if (IN.act){ IN.act = false; driveEnter(p); } return; } }
 };

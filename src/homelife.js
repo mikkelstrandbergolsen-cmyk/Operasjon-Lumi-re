@@ -48,11 +48,11 @@ const NEWS = [
   ['Sommerstille i byen: rekordmange turister på Fiskebrygga.', 'Mystisk yacht observert i Vestergapet.'],
   ['Naboer så en ukjent mann i Wergelandsparken sent i går.', 'Været: lett bris og 22 grader.'],
   ['Politiet ber om tips etter innbrudd i en lagerhall ved Silokaia.', 'Kunstsiloen melder om rekordbesøk.'],
-  ['Fransk finansmann skal ha kjøpt seg inn i Casino Lumière.', 'Fiskerne klager over båttrafikk om natta.'],
+  ['Fransk finansmann skal ha kjøpt seg inn i Salong Lumière.', 'Fiskerne klager over båttrafikk om natta.'],
   ['Alarmen gikk på Christiansholm festning i natt. Ingen er pågrepet.', 'Byantikvaren: «Festningen er trygg.»'],
   ['Regnskapsfører meldt savnet etter båttur, ifølge politiet.', 'Ferjetrafikken går som normalt.'],
-  ['I kveld: storspill på Casino Lumière, «det største bordet Sørlandet har sett».', 'Politiet øker patruljeringen i Kvadraturen.'],
-  ['Yachten «Lumière» forlot havna i natt med kurs mot Flekkerøya.', 'Casino Lumière holder stengt inntil videre.'],
+  ['I kveld: lukket mottakelse i Salong Lumière.', 'Politiet øker patruljeringen i Kvadraturen.'],
+  ['Yachten «Lumière» forlot havna i natt med kurs mot Flekkerøya.', 'Salong Lumière holder stengt inntil videre.'],
 ];
 function newsNow(){ return NEWS[Math.min(NEWS.length - 1, STORY.done ? 7 : STORY.idx)]; }
 function newsDraw(){ const c = HOME.newsC; if (!c) return; const g = c.getContext('2d'), n = newsNow(), t = G.t;
@@ -152,7 +152,7 @@ const LETTERS = [
   ['Ukjent', 'Et fotografi av en yacht i Vestergapet, tatt om natta. Navnet er skrapet bort.'],
   ['Christiansholm venneforening', 'Invitasjon til omvisning i festningen. «Se kruttkammeret!»'],
   ['Ukjent', 'Bare et telefonnummer og ordet «Vera».'],
-  ['Casino Lumière', 'Du er invitert til kveldens storspill. Antrekk: mørk dress.'],
+  ['Salong Lumière', 'Du er invitert til kveldens mottakelse. Antrekk: mørk dress.'],
 ];
 function mailboxCheck(){ const d = HOME.door; if (!d || !d.nx || STORY.cine) return false; const mx = d.wx + d.nx * 0.3 - d.nz * 1.1, mz = d.wz + d.nz * 0.3 + d.nx * 1.1;
   if (Math.hypot(PL.x - mx, PL.z - mz) > 0.95) return false; const i = Math.min(LETTERS.length - 1, STORY.idx), n = i + 1 > hx().mail;

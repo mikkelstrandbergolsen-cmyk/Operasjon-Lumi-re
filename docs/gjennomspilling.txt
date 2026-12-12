@@ -1,0 +1,3 @@
+dlg cut | 0:1 leave | 0:2 goto | 0:3 talk | dlg talk | mellom | 1:0 goto | 1:1 search | dlg cut | 1:3 goto | 1:4 talk | dlg talk | mellom | 2:0 tail | dlg cut | mellom | 3:1 photo | dlg cut | 3:2 chase | dlg cut | mellom | dlg cut | 4:1 stealth | 4:2 goto | dlg cut | mellom | 5:0 goto | 5:1 talk | dlg talk | 5:2 escort | mellom | dlg cut | 6:1 goto | 6:2 enter | 6:3 casino | dlg casino | 6:4 casino | dlg casino | 6:5 casino | dlg casino | dlg cut | FERDIG
+tid 30 s
+

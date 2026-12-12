@@ -268,7 +268,14 @@ function buildFiskebrygga(){
     const D = 2.4, y = GROUND - 0.08, A = [p[0], y, p[1]], B = [q[0], y, q[1]], Cc = [q[0] + nx * D, y, q[1] + nz * D], Dd = [p[0] + nx * D, y, p[1] + nz * D];
     quad(deck, A, B, Cc, Dd, [0, 1, 0], [[0, 0], [L / 2, 0], [L / 2, D / 2], [0, D / 2]], WHITE);
     quad(deck, Dd, Cc, [Cc[0], y - 0.25, Cc[2]], [Dd[0], y - 0.25, Dd[2]], [nx, 0, nz], [[0, 0], [L / 2, 0], [L / 2, 0.12], [0, 0.12]], WHITE);
-    for (let s = 0; s <= L; s += 3){ const x = p[0] + (q[0] - p[0]) * s / L + nx * (D - 0.2), z = p[1] + (q[1] - p[1]) * s / L + nz * (D - 0.2); boxG(furn, -0.12, 0.12, -1.5, y, -0.12, 0.12, lin('#3a2c22'), [1, 0], [0, 1], [x, z]); } }
+    for (let s = 0; s <= L; s += 3){ const x = p[0] + (q[0] - p[0]) * s / L + nx * (D - 0.2), z = p[1] + (q[1] - p[1]) * s / L + nz * (D - 0.2); boxG(furn, -0.12, 0.12, -1.5, y, -0.12, 0.12, lin('#3a2c22'), [1, 0], [0, 1], [x, z]);
+      if(s>0 && s<L-.6 && s%6===0){
+        const u=[nz,-nx], v=[nx,nz], at=[x,z];
+        boxG(furn,-.13,.13,y,y+.24,-.13,.13,lin('#394047'),u,v,at);
+        boxG(furn,-.23,.23,y+.24,y+.31,-.16,.16,lin('#737976'),u,v,at);
+        boxG(furn,-.18,.18,y-.74,y-.09,.22,.42,lin('#252a2c'),u,v,at);
+      }
+    } }
   for (const r of C.roads){ if (!r.b || !/footway|path|cycleway|pedestrian/.test(r.k)) continue; if (!r.p.some(p => Math.hypot(p[0] - FISK.at[0], p[1] - FISK.at[1]) < 160)) continue;
     for (let i = 0; i < r.p.length - 1; i++){ const p = r.p[i], q = r.p[i + 1], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 0.5) continue; const nx = (q[1] - p[1]) / L, nz = -(q[0] - p[0]) / L, hw = r.w / 2 + 0.3, y = GROUND + 0.06;
       quad(deck, [p[0] + nx * hw, y, p[1] + nz * hw], [p[0] - nx * hw, y, p[1] - nz * hw], [q[0] - nx * hw, y, q[1] - nz * hw], [q[0] + nx * hw, y, q[1] + nz * hw], [0, 1, 0], [[0, 0], [2 * hw / 2, 0], [2 * hw / 2, L / 2], [0, L / 2]], WHITE);

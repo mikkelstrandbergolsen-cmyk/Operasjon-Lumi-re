@@ -1,0 +1,25 @@
+ro {'fps': 60, 'ms': [16.7, 16.8, 17.1], 'meter': 0, 'ratio': 1, 'calls': 1057, 'tri': 953390, 'tex': 247}
+gange {'fps': 60, 'ms': [16.7, 16.8, 17.1], 'meter': 10.88, 'ratio': 1, 'calls': 974, 'tri': 924145, 'tex': 291}
+løp {'fps': 60, 'ms': [16.7, 16.8, 17.6], 'meter': 27.96, 'ratio': 1, 'calls': 918, 'tri': 891904, 'tex': 291}
+bil {'fps': 60, 'ms': [16.7, 16.8, 17.1], 'meter': 9.19, 'ratio': 1, 'calls': 871, 'tri': 768119, 'tex': 309}
+topp {'fps': 60, 'ms': [16.7, 16.8, 17], 'meter': 0, 'ratio': 1, 'calls': 202, 'tri': 513394, 'tex': 295}
+Markens
+Torvet
+Domkirken
+Posebyen
+Fiskebrygga
+Kilden
+Kunstsilo
+Bystranda
+Odderøya
+Christiansholm
+Strandpromenaden
+Tangen
+Havna
+Boliggate
+Kryss
+Park
+Skog
+Butikker
+Bakke
+Hjem

@@ -2,7 +2,7 @@
 /* ====================== telefonen (OPPDRAG_RUNDE3 del 3) ======================
    Hovedmenyen i spillet: skyves opp med Tab eller M (knapp øverst til høyre på mobil). Spillet står stille mens den er oppe.
    Apper: Kart, Meldinger, Oppdrag, Kontakter, Lommebok, Inventar, Kamera, Innstillinger.
-   Lagres som feltet ph i lk-save (gamle lagringer uten feltet virker som før). Innstillinger ligger i egne lk-nøkler. */
+   Lagres som feltet ph i lk-fri-save (gamle lagringer uten feltet virker som før). Innstillinger ligger i egne lk-fri-nøkler. */
 const PHONE = { open: false, app: null, thread: null, msgs: {}, unread: 0, sent: [], tx: [], inv: [], photos: [], lastMoney: null, label: null, snap: false, free: false };
 const CONTACTS = [
   { id: 'ingrid', n: 'Ingrid Vik', d: 'Seksjon S. Kontakten din.' },
@@ -16,11 +16,11 @@ const PH_BRIEF = [
   'Vi trenger bilde av Lacroix sammen med kontakten sin. Kunstsiloen, i kveld.',
   'Regnskapet ligger på Christiansholm. Vaktene er få etter elleve.',
   'Vera Solberg vil snakke. Få henne trygt til gjestehavna.',
-  'Pokerrommet på Casino Lumière. Dette er sjansen vår. Ikke gå all in for tidlig.',
+  'Finn havnejournalen i Salong Lumière. Vera venter på deg.',
 ];
 const SET = {
-  sens: +(lsGet('lk-sens') || 1), inv: lsGet('lk-inv') === '1', fov: +(lsGet('lk-fov') || 62), sub: lsGet('lk-sub') !== '0', fps: lsGet('lk-fps') === '1',
-  sfx: lsGet('lk-vsfx') === null ? 1 : +lsGet('lk-vsfx'), mus: lsGet('lk-vmus') === null ? 1 : +lsGet('lk-vmus'),
+  sens: +(lsGet('lk-fri-sens') || 1), inv: lsGet('lk-fri-inv') === '1', fov: +(lsGet('lk-fri-fov') || 62), sub: lsGet('lk-fri-sub') !== '0', fps: lsGet('lk-fri-fps') === '1',
+  sfx: lsGet('lk-fri-vsfx') === null ? 1 : +lsGet('lk-fri-vsfx'), mus: lsGet('lk-fri-vmus') === null ? 1 : +lsGet('lk-fri-vmus'),
 };
 function lsGet(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
 function lsSet(k, v){ try { localStorage.setItem(k, String(v)); } catch (e) {} }
@@ -45,7 +45,7 @@ function phoneLoad(d, idx){
   for (let i = 0; i <= (idx || 0); i++) phoneMission(i, true);
   PHONE.lastMoney = STORY.money; phoneBadge();
 }
-{ const _ss = storySave; storySave = function(){ _ss(); try { const s = JSON.parse(localStorage.getItem('lk-save') || 'null'); if (s){ s.ph = phoneDump(); localStorage.setItem('lk-save', JSON.stringify(s)); } } catch (e) {} }; }
+{ const _ss = storySave; storySave = function(){ _ss(); try { const s = JSON.parse(localStorage.getItem('lk-fri-save') || 'null'); if (s){ s.ph = phoneDump(); localStorage.setItem('lk-fri-save', JSON.stringify(s)); } } catch (e) {} }; }
 { const _sm = startMission; startMission = function(i, tp){ _sm(i, tp); phoneMission(i, false); }; }
 { const _sg = startGame; startGame = function(cont){ const s = cont ? storyLoad() : null; PHONE.sent = [0, 1, 2, 3, 4, 5, 6, 7];   /* hindre varsel mens spillet starter */
     _sg(cont); phoneLoad(s && s.ph, s ? s.idx : 0); if (!s) { PHONE.msgs = {}; PHONE.sent = []; phoneMission(0, false); } }; }
@@ -95,7 +95,8 @@ function seg(key, opts, cur){ return `<div class="ph-seg">${opts.map(([v, n]) =>
 function slider(key, min, max, step, v){ return `<input type="range" data-set="${key}" min="${min}" max="${max}" step="${step}" value="${v}">`; }
 function setHTML(){
   return `<div class="ph-set">
-    <div class="ph-k">Grafikk (laster siden på nytt)</div>${seg('gfx', [['low', 'Lav'], ['mid', 'Middels'], ['high', 'Høy']], G.gfx)}
+    <div class="ph-k">Grafikk (laster siden på nytt)</div>${seg('gfx', [['low', 'Lav'], ['mid', 'Middels'], ['high', 'Høy'],['ultra','Ultra']], ULTRA?'ultra':G.gfx)}
+    <div class="ph-k">Vær</div>${seg('weather',[['sun','Lettskyet'],['cloud','Skyet'],['rain','Nedbør']],weather.mode)}
     <div class="ph-k">Lydeffekter</div>${slider('sfx', 0, 1, 0.05, SET.sfx)}
     <div class="ph-k">Musikk</div>${slider('mus', 0, 1, 0.05, SET.mus)}
     <div class="ph-k">Kamera</div>${seg('cam', [['chase', 'Bak spilleren'], ['fp', 'Førsteperson']], G.mode)}
@@ -114,15 +115,16 @@ function setApply(){
   document.body.classList.toggle('nosub', !SET.sub); const f = document.getElementById('fpsm'); if (f) f.hidden = !SET.fps;
 }
 function phoneSet(key, v, el){
-  if (key === 'gfx'){ lsSet('lk-gfx', v); location.reload(); return; }
-  if (key === 'season'){ lsSet('lk-season', v); location.reload(); return; }
-  if (key === 'cam'){ G.mode = v; lsSet('lk-cam', v); }
-  if (key === 'sfx' || key === 'mus'){ SET[key] = +v; lsSet(key === 'sfx' ? 'lk-vsfx' : 'lk-vmus', v); if (+v > 0 && !SND.on) sndSet(true); }
-  if (key === 'sens'){ SET.sens = +v; lsSet('lk-sens', v); }
-  if (key === 'fov'){ SET.fov = +v; lsSet('lk-fov', v); const b = document.getElementById('ph-fovv'); if (b) b.textContent = v + '°'; }
-  if (key === 'inv'){ SET.inv = v === '1'; lsSet('lk-inv', SET.inv ? 1 : 0); }
-  if (key === 'sub'){ SET.sub = v === '1'; lsSet('lk-sub', SET.sub ? 1 : 0); }
-  if (key === 'fps'){ SET.fps = v === '1'; lsSet('lk-fps', SET.fps ? 1 : 0); }
+  if(key==='weather'){weather.mode=v;lsSet('lk-fri-weather',v);POST.envKey=null;setTime(G.hour);}
+  if (key === 'gfx'){ lsSet('lk-fri-gfx', v); location.reload(); return; }
+  if (key === 'season'){ lsSet('lk-fri-season', v); location.reload(); return; }
+  if (key === 'cam'){ G.mode = v; lsSet('lk-fri-cam', v); }
+  if (key === 'sfx' || key === 'mus'){ SET[key] = +v; lsSet(key === 'sfx' ? 'lk-fri-vsfx' : 'lk-fri-vmus', v); if (+v > 0 && !SND.on) sndSet(true); }
+  if (key === 'sens'){ SET.sens = +v; lsSet('lk-fri-sens', v); }
+  if (key === 'fov'){ SET.fov = +v; lsSet('lk-fri-fov', v); const b = document.getElementById('ph-fovv'); if (b) b.textContent = v + '°'; }
+  if (key === 'inv'){ SET.inv = v === '1'; lsSet('lk-fri-inv', SET.inv ? 1 : 0); }
+  if (key === 'sub'){ SET.sub = v === '1'; lsSet('lk-fri-sub', SET.sub ? 1 : 0); }
+  if (key === 'fps'){ SET.fps = v === '1'; lsSet('lk-fri-fps', SET.fps ? 1 : 0); }
   setApply(); if (el && el.tagName === 'BUTTON') phoneRender();
 }
 function phoneToggle(force){
@@ -170,7 +172,7 @@ addEventListener('DOMContentLoaded', () => { try { phoneInit(); } catch (e) { co
 
 /* undertekster: biter av samtalene når du går forbi en gruppe som prater (fiksjon; noen hint om historien) */
 const SUBT = { t: 4, h: null, lines: [
-  ['', 'Har du sett den store båten ute ved Odderøya? Den har ligget der i tre netter.'], ['', 'Kaffen på Fiskebrygga er blitt dyr, altså.'], ['', 'Han sa at kasinoet aldri stenger før sola står opp.'],
+  ['', 'Har du sett den store båten ute ved Odderøya? Den har ligget der i tre netter.'], ['', 'Kaffen på Fiskebrygga er blitt dyr, altså.'], ['', 'Han sa at arkivet aldri stenger før sola står opp.'],
   ['', 'Min fetter jobber på havna. Han sier de losser om natta nå.'], ['', 'Skal du på Torvet i morgen? Det er marked.'], ['', 'Jeg hørte noen snakke fransk ved Kunstsiloen i går.'],
   ['', 'Bussen var forsinket igjen. Typisk.'], ['', 'Ikke gå ut på Odderøya alene etter mørkets frembrudd, sier bestemor.'], ['', 'Hvem kjøper egentlig de leilighetene i Kanalbyen?'],
   ['', 'Lyset i fyret blinket rart i natt. Tre korte, én lang.'], ['', 'Det er bare turister i Markens om sommeren.'], ['', 'Noen har malt et lite lysmerke på muren ved festningen.'] ] };

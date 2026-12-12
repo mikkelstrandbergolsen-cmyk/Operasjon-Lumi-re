@@ -105,8 +105,8 @@ const RUMORS = [
   'Har du sett den hvite yachten ute ved Odderøya? Den kom i natt, uten lys.',
   'Folk sier det brenner lys i kruttårnet på Odderøya om natta. Ingen skal ha nøkkel dit.',
   'Fiskebrygga er ikke som før. Noen kjøper opp sjøhusene, kontant.',
-  'Kasinoet på kaia åpnet i vår. Ingen vet hvem som eier det, men alle vet hvem som vinner.',
-  'Det sies at Lacroix aldri taper i kort. Han lar deg bare tro at du vinner, til siste hånd.',
+  'Salongen ved kaia har fått ny eier.',
+  'Lacroix sier båten lå ved kai. Hvorfor har han da fått en regning for drivstoff fra Flekkerøya?',
   'En mann i grå frakk har stått ved Domkirken hver kveld denne uka. Han ser på klokka, ikke på kirken.',
   'Min fetter jobber i havna. Han sier containerne fra «Lumière» aldri blir tollet.',
   'Christiansholm festning er stengt for publikum om kvelden nå. Rart, midt i sommerferien.',
@@ -114,7 +114,7 @@ const RUMORS = [
   'Kunstsiloen har fått nye kunstverk. Store kasser, og de kom med lastebil midt på natta.',
   'Jeg så en kvinne med rødt skjerf hoppe på båten til Flekkerøya. Hun så redd ut.',
   'Det er noe under Kvadraturen. Gamle tunneler fra krigen. Noen bruker dem igjen.',
-  'Pokerturneringen på kasinoet er bare for inviterte. Innsatsen er visstnok sekssifret.',
+  'Noen har byttet ut en side i havnejournalen.',
   'Bystranda er full av turister om dagen. Om natta er det bare én båt som legger til der.',
 ];
 const SMALLTALK = ['Fin kveld å være ute, hva?', 'Markens er stappfull i dag.', 'Du er ikke herfra, du? Eller … jo, kanskje du var det en gang.', 'Har du vært på Fiskebrygga? Rekene er ferske i dag.', 'Bussen var forsinket igjen.', 'Jeg skal på Kilden i kveld. Musikal!', 'Sommer i Kristiansand slår alt.', 'Ikke spør meg om veien, jeg er fra Mandal.'];
@@ -155,7 +155,7 @@ function groupsUpdate(dt){
 }
 /* snakk med folk: nærmeste person innen 2,2 m */
 function npcTalkCheck(){
-  if (UI.dlg || STORY.cine || G.inside || POKER.on) return;
+  if (UI.dlg || STORY.cine || G.inside) return;
   const hint = document.getElementById('hint'); if (hint && !hint.hidden && hint.textContent) return;   // historien har forrang
   let best = null, bd = 2.2; for (const n of NPC.list){ if (n.dead || n.x === undefined) continue; const d = Math.hypot(n.x - PL.x, n.z - PL.z); if (d < bd){ bd = d; best = n; } }
   if (!best) return;

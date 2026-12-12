@@ -1,0 +1,22 @@
+{
+  "domkirken": {
+    "objekter": 7,
+    "trekanter": 1729,
+    "hoyde": 71.0
+  },
+  "kilden": {
+    "objekter": 4,
+    "trekanter": 2576,
+    "hoyde": 27.7
+  },
+  "kunstsilo": {
+    "objekter": 3,
+    "trekanter": 3388,
+    "hoyde": 38.3
+  },
+  "christiansholm": {
+    "objekter": 7,
+    "trekanter": 2238,
+    "hoyde": 21.4
+  }
+}

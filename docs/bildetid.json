@@ -1,0 +1,22 @@
+{
+  "Torvet": {
+    "x": -37,
+    "z": 9,
+    "profil": "high",
+    "pikselforhold": 0.75,
+    "bilder": 29,
+    "fps": 5.178756384156578,
+    "median_ms": 183.29999999999927,
+    "p95_ms": 200
+  },
+  "Odder\u00f8ya": {
+    "x": 436,
+    "z": 1498,
+    "profil": "high",
+    "pikselforhold": 0.75,
+    "bilder": 29,
+    "fps": 5.2098304110376565,
+    "median_ms": 199.89999999999782,
+    "p95_ms": 200
+  }
+}

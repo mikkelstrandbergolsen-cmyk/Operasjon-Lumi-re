@@ -2,7 +2,7 @@
 /* ====================== HOVEDMENY: innlogging, skylagring og karakterredigering ====================== */
 
 /* ---------- karakter ---------- */
-const LOOK_KEY = 'lk-look';
+const LOOK_KEY = 'lk-fri-look';
 const SW_TOP = ['#1d1f24', '#4a4f5a', '#6b4a2f', '#2f3d55', '#5a2a2a', '#3d4a3a', '#c9c2b4', '#8a6a3a'];
 const SW_BOT = ['#1a1b1f', '#2e3138', '#3a3226', '#25304a', '#4a4a4a', '#6a6255'];
 const SW_HAIR = ['#1a1410', '#2a1e16', '#3b2a1e', '#5a4330', '#8a6a44', '#b89a6a', '#6a3a22', '#8a8a86'];
@@ -52,7 +52,7 @@ function editFrame(dt){
 }
 
 /* ---------- skylagring (Firebase; virker bare på GitHub Pages-adressen) ---------- */
-const CLOUD = { on: /github\.io$/.test(location.hostname) || /[?&]cloud=1/.test(location.search), ready: false, user: null, db: null, timer: 0, busy: false, pending: null };
+const CLOUD = { on: false, ready: false, user: null, db: null, timer: 0, busy: false, pending: null };
 const CLOUD_CFG = {
   apiKey: 'AIzaSyAbMAZWU5msXLQXc49gR6IDahgR8nV4Ccs',
   authDomain: 'operasjon-lumiere.firebaseapp.com',
@@ -61,7 +61,7 @@ const CLOUD_CFG = {
   messagingSenderId: '465038762994',
   appId: '1:465038762994:web:8d3aed2b0d3da20080c16b'
 };
-const CLOUD_T = 'lk-local-t';
+const CLOUD_T = 'lk-fri-local-t';
 function cloudLocalT(){ try { return +localStorage.getItem(CLOUD_T) || 0; } catch (e) { return 0; } }
 function cloudStatus(txt){
   const name = CLOUD.user ? (CLOUD.user.displayName || CLOUD.user.email || 'kontoen din') : '';
@@ -91,7 +91,7 @@ function cloudEmailBox(){
   setMode(false); box.hidden = false; setTimeout(() => $('ab-mail').focus(), 30);
 }
 function cloudLoadScript(src){ return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
-function cloudSnapshot(){ try { return { data: localStorage.getItem('lk-save') || '', av: localStorage.getItem(LOOK_KEY) || '', t: cloudLocalT() || Date.now() }; } catch (e) { return null; } }
+function cloudSnapshot(){ try { return { data: localStorage.getItem('lk-fri-save') || '', av: localStorage.getItem(LOOK_KEY) || '', t: cloudLocalT() || Date.now() }; } catch (e) { return null; } }
 function cloudPush(){
   if (!CLOUD.user || !CLOUD.db || CLOUD.busy) return;
   const snap = cloudSnapshot(); if (!snap || (!snap.data && !snap.av)) return;
@@ -107,7 +107,7 @@ function cloudSync(){
   CLOUD.db.collection('saves').doc(CLOUD.user.uid).get().then(snap => {
     const doc = snap.exists ? snap.data() : null;
     if (doc && (doc.data || doc.av) && (+doc.t || 0) > cloudLocalT()){
-      try { if (doc.data) localStorage.setItem('lk-save', doc.data); if (doc.av) localStorage.setItem(LOOK_KEY, doc.av); localStorage.setItem(CLOUD_T, String(doc.t || Date.now())); } catch (e) { return; }
+      try { if (doc.data) localStorage.setItem('lk-fri-save', doc.data); if (doc.av) localStorage.setItem(LOOK_KEY, doc.av); localStorage.setItem(CLOUD_T, String(doc.t || Date.now())); } catch (e) { return; }
       if (lobbyOn){ lookLoad(); rebuildPlayer(); lobby(true); cloudStatus('Hentet lagringen din fra skyen.'); }
       else cloudStatus('Skyen hadde en nyere lagring. Den brukes neste gang du går til hovedmenyen.');
       return;

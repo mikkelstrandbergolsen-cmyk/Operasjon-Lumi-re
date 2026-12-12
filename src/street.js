@@ -32,7 +32,7 @@ function streetAtlas(){
   const ad = (i, bg, a, b, fg) => cell(i, () => { const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, bg[0]); gr.addColorStop(1, bg[1]); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); txt(a, 64, 46, 17, fg); txt(b, 64, 72, 11, fg, 'normal'); g.fillStyle = fg; g.fillRect(34, 94, 60, 3); });
   ad(9, ['#14365c', '#0a1626'], 'SØR-TAXI', 'Vi kjører deg hjem', '#ffd34d');          /* parodireklame */
   ad(10, ['#f2c14e', '#e0742c'], 'BRUSLAND', 'Smaken av Sørlandet', '#3a1606');
-  ad(11, ['#1d1d1f', '#3c0d12'], 'CASINO LUMIÈRE', 'Lykken er en Kristiansander', '#e8c66a');
+  ad(11, ['#1d1d1f', '#3c0d12'], 'SALONG LUMIÈRE', 'Lykken er en Kristiansander', '#e8c66a');
   cell(12, () => { g.fillStyle = '#c8102e'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#ffffff'; g.fillRect(14, 50, 100, 12); txt('POST', 64, 90, 22, '#fff'); });   /* postkasse */
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; STREET.canvas = c; STREET.g = g; return t;
 }

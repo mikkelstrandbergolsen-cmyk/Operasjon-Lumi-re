@@ -1,0 +1,9 @@
+ro {'fps': 52, 'ms': [16.7, 33.4, 50], 'meter': 0, 'ratio': 0.75, 'calls': 950, 'tri': 865750, 'tex': 243}
+gange {'fps': 51.8, 'ms': [16.7, 33.3, 33.4], 'meter': 10.89, 'ratio': 0.75, 'calls': 949, 'tri': 857984, 'tex': 271}
+løp {'fps': 46.3, 'ms': [16.7, 33.4, 33.8], 'meter': 28.16, 'ratio': 0.75, 'calls': 879, 'tri': 824326, 'tex': 283}
+bil {'fps': 48.8, 'ms': [16.7, 33.4, 33.9], 'meter': 9.19, 'ratio': 0.75, 'calls': 878, 'tri': 712451, 'tex': 291}
+topp {'fps': 60, 'ms': [16.7, 17.3, 17.6], 'meter': 0, 'ratio': 0.75, 'calls': 188, 'tri': 426707, 'tex': 270}
+Markens
+Torvet
+Domkirken
+Park

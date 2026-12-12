@@ -3,8 +3,8 @@
    Vinter viser kunstisbanen «Kompis» på Torvet (44 × 22,5 m), med vant, fire lysmaster som lyser til kl. 22,
    skøyteutleie og folk på skøyter. I tillegg julelys i Markens, snø på tak og bakke, snøfall og pust som damp.
    Kilde for isbanen: visitnorway.no («Isbane på Torvet i Kristiansand»). Plasseringen på Torvet MÅ VERIFISERES.
-   Innstillingen lagres i lk-season, ikke i lagringen. Historien foregår om sommeren, så sommer er standard. */
-const SEASON = { mode: (() => { try { return localStorage.getItem('lk-season'); } catch (e) { return null; } })() || 'summer',
+   Innstillingen lagres i lk-fri-season, ikke i lagringen. Historien foregår om sommeren, så sommer er standard. */
+const SEASON = { mode: (() => { try { return localStorage.getItem('lk-fri-season'); } catch (e) { return null; } })() || 'summer',
   rink: { x: -42, z: -14, ax: [-0.687, 0.727], bx: [-0.727, -0.687], hl: 22, hw: 11.25 }, skaters: [], skates: false, vel: [0, 0], last: null, hinted: false, puffs: [], puffT: 0 };
 const isWinter = () => SEASON.mode === 'winter';
 function rinkLocal(x, z){ const K = SEASON.rink, dx = x - K.x, dz = z - K.z; return [dx * K.ax[0] + dz * K.ax[1], dx * K.bx[0] + dz * K.bx[1]]; }

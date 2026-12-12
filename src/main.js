@@ -3,11 +3,11 @@
 const $ = id => document.getElementById(id);
 function loading(t, p){ $('ld-t').textContent = t; $('ld-f').style.width = (p * 100) + '%'; return new Promise(r => setTimeout(r, 30)); }
 async function boot(){
-  try { G.mode = localStorage.getItem('lk-cam') || 'chase'; } catch (e) {}
+  try { G.mode = localStorage.getItem('lk-fri-cam') || 'chase'; } catch (e) {}
   await loading('Starter grafikk…', 0.05); initRenderer(); await terrainLoad();
   await loading('Bygger kysten, kaiene og gatene…', 0.15); makeTextures(); buildSky(); buildGround(); buildRoads();
-  await loading('Reiser ' + C.bld.length + ' bygg i ekte størrelse…', 0.35); buildBuildings(); buildLandmarks(); landmarksOnTerrain(); buildMarkings();
-  await loading('Planter trær og legger kart…', 0.55); buildMasks(); try { buildFiskebrygga(); } catch (e){ console.warn('[fiskebrygga]', e); } try { buildFountains(); } catch (e){ console.warn('[fontener]', e); } buildTrees(); try { buildSeason(); } catch (e){ console.warn('[årstid]', e); } try { buildStreet(); } catch (e){ console.warn('[gata]', e); } terrTiles(); try { postInit(); } catch (e){ console.warn('[post]', e); } setTime(G.hour);
+  await loading('Reiser ' + C.bld.length + ' bygg i ekte størrelse…', 0.35); buildBuildings(); buildLandmarks(); landmarksOnTerrain(); buildMasks(); buildMarkings();
+  await loading('Planter trær og legger kart…', 0.55); try { buildFiskebrygga(); } catch (e){ console.warn('[fiskebrygga]', e); } try { buildFountains(); } catch (e){ console.warn('[fontener]', e); } buildTrees(); try { buildSeason(); } catch (e){ console.warn('[årstid]', e); } try { buildStreet(); } catch (e){ console.warn('[gata]', e); } moor(); coastWater(); cloudSky(); terrTiles(); try { postInit(); } catch (e){ console.warn('[post]', e); } setTime(G.hour);
   await loading('Lager kart og ruter…', 0.65); prepLanes(); buildPathGrid(); UI.buildMap(); UI.mapInit && UI.mapInit(); places(); pickHome(); pickCasino();
   await loading('Vekker innbyggerne (motion capture)…', 0.8); try { await avLoad(); } catch (e) { console.warn('[avatar]', e); }
   lookLoad(); PL.av = new Avatar(PL.k, PL.look); if (!AV.ready) console.warn('[avatar] bruker enkle figurer');
@@ -42,7 +42,7 @@ let last = 0, frames = 0, fpsT = 0;
 function loop(t){
   requestAnimationFrame(loop);
   const dt = Math.min(0.1, (t - last) / 1000 || 0.016); last = t; G.t += dt;
-  if (W.water) TX.waterN.offset.set(G.t * 0.006, G.t * 0.004);
+  if (W.water){ coastTick(dt); W.tide.value=G.t*.032; TX.waterN.offset.set(G.t*.009,G.t*.005); }
   if (EDIT.on){ editFrame(dt); renderer.render(scene, camera); return; }
   if (lobbyOn){
     const a = G.t * 0.045, R0 = 520, LC = REGION === 'flekk' ? [150, 7250] : [-40, 260]; camera.position.set(LC[0] + Math.cos(a) * R0, 210, LC[1] + Math.sin(a) * R0); camera.lookAt(LC[0], 0, LC[1]);
@@ -66,21 +66,21 @@ function loop(t){
   cameraUpdate(dt);
   sun.position.set(PL.x + G.sunDir.x * 300, G.sunDir.y * 300, PL.z + G.sunDir.z * 300); sun.target.position.set(PL.x, GROUND, PL.z); { const ty = terrD(PL.x, PL.z); sun.position.y += ty; sun.target.position.y += ty; } const hv = homeView(); TERR.u.s.value.z = G.inside && !hv ? 0 : 1;
   renderFrame(G.inside && !hv ? curInt().scene : scene);
-  if (PHONE.snap) phoneSnap(); fpsTick(dt); dynRes(dt); if (!G.inside) cullTick(dt); document.body.classList.toggle('cine', !!(UI.dlg || STORY.cine));
+  if (PHONE.snap) phoneSnap(); fpsTick(dt); dynRes(dt); if (!G.inside){ cullTick(dt); if(W.treeDetail) W.treeDetail(); } document.body.classList.toggle('cine', !!(UI.dlg || STORY.cine));
   UI.hud(); if ((frames & 3) === 0) UI.mini(); frames++;
   if ((frames & 255) === 0 && !G.paused && !lobbyOn){ PL._sx = PL.x; storySave(); }
 }
 addEventListener('DOMContentLoaded', () => {
-  $('b-new').onclick = () => { if (storyLoad() && !confirmNew()) return; try { localStorage.removeItem('lk-save'); } catch (e) {} startGame(false); };
+  $('b-new').onclick = () => { if (storyLoad() && !confirmNew()) return; try { localStorage.removeItem('lk-fri-save'); } catch (e) {} startGame(false); };
   $('b-cont').onclick = () => startGame(true);
   $('b-menu').onclick = () => UI.togglePause(true); $('b-resume').onclick = () => UI.togglePause(false);
   $('b-pphone').onclick = () => { UI.togglePause(false); phoneToggle(true); }; $('b-mapclose').onclick = () => UI.toggleMap(false); $('b-taxi').onclick = () => UI.taxi();
   $('b-pmap').onclick = () => { UI.togglePause(false); UI.toggleMap(true); };
   $('b-restart').onclick = () => { UI.togglePause(false); startMission(STORY.idx, true); };
   $('b-lobby').onclick = () => { UI.togglePause(false); storySave(); lobby(true); };
-  for (const b of document.querySelectorAll('[data-cam]')) b.onclick = () => { G.mode = b.dataset.cam; try { localStorage.setItem('lk-cam', G.mode); } catch (e) {} UI.sync(); };
-  for (const b of document.querySelectorAll('[data-season]')) b.onclick = () => { try { localStorage.setItem('lk-season', b.dataset.season); } catch (e) {} location.reload(); };
-  for (const b of document.querySelectorAll('[data-gfx]')) b.onclick = () => { try { localStorage.setItem('lk-gfx', b.dataset.gfx); } catch (e) {} location.reload(); };
+  for (const b of document.querySelectorAll('[data-cam]')) b.onclick = () => { G.mode = b.dataset.cam; try { localStorage.setItem('lk-fri-cam', G.mode); } catch (e) {} UI.sync(); };
+  for (const b of document.querySelectorAll('[data-season]')) b.onclick = () => { try { localStorage.setItem('lk-fri-season', b.dataset.season); } catch (e) {} location.reload(); };
+  for (const b of document.querySelectorAll('[data-gfx]')) b.onclick = () => { try { localStorage.setItem('lk-fri-gfx', b.dataset.gfx); } catch (e) {} location.reload(); };
   boot();
 });
 function confirmNew(){ return window.__noConfirm || confirm('Starte på nytt? Fremdriften din blir slettet.'); }

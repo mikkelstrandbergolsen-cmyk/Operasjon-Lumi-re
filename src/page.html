@@ -48,15 +48,6 @@ body.editing #lobby{display:none}
 #vig::after{content:'';position:absolute;inset:0;opacity:.07;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 body.inside #minw{display:none}
 #plog{max-height:28vh;overflow:auto;font-size:13px;line-height:1.45;color:#c9d1d9;text-align:left}#plog p{margin:0 0 6px}#plog b{color:#fff;margin-right:4px}#plog .now b{color:var(--acc)}#plog .goal{color:#ffd77a;margin-top:8px}
-#cg{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(4,3,6,.55);padding:16px}#cg[hidden]{display:none}
-.cg-card{width:min(520px,100%);background:linear-gradient(#123d2a,#0b2a1d);border:2px solid #c9a227;border-radius:var(--r);padding:16px 18px;color:#f4f1ea;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-.cg-top{display:flex;justify-content:space-between;align-items:center}.cg-top h3{margin:0;font:700 24px Georgia,serif;color:#ffd77a;letter-spacing:.04em}.cg-x{background:none;border:0;color:#fff;font-size:30px;cursor:pointer;min-width:44px;min-height:44px}
-.cg-row{display:flex;align-items:center;gap:6px;min-height:78px;margin:6px 0}.cg-row b{width:60px;color:#cfe3d6;font-size:13px;text-transform:uppercase;letter-spacing:.1em}.cg-row em{margin-left:8px;font-style:normal;font-weight:700;color:#ffd77a}
-.cd{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:46px;height:66px;background:#fbfaf6;color:#111;border-radius:var(--r);font:700 18px Georgia,serif;box-shadow:0 2px 6px rgba(0,0,0,.4)}.cd i{font-style:normal;font-size:20px}.cd.red{color:#b3141f}.cd.back{background:repeating-linear-gradient(45deg,#7a1020 0 6px,#5a0c18 6px 12px);border:2px solid #fbfaf6}
-.cg-msg{min-height:1.3em;font-weight:700;margin:8px 0 2px}.cg-bank{color:#cfe3d6;font-size:13px;margin:0 0 10px}.cg-rule{color:#9fbfae;font-size:12px;margin:8px 0 0}
-.cg-btns,.cg-opts{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.cg-btns button,.cg-opts button{min-height:42px;padding:8px 14px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:#fff;font-weight:700;border-radius:var(--r);cursor:pointer}
-.cg-btns button.pri,.cg-opts button.on{background:#c9a227;border-color:#c9a227;color:#111}.cg-btns button:disabled{opacity:.5}
-.cg-res{display:flex;justify-content:center;margin:10px 0}.ball{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;font:800 26px Georgia,serif;border:3px solid #ffd77a}.ball.r{background:#b3141f}.ball.b{background:#111}.ball.g{background:#1e8a3c}
 
 .authbox{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(4,5,8,.6);padding:16px}
 .authbox[hidden]{display:none}
@@ -110,7 +101,7 @@ body.photo::after{content:"";position:fixed;inset:12vh 14vw;border:2px solid rgb
 @media (hover:hover) and (pointer:fine){#joy,#b-run,#b-act{display:none} #mini{width:180px;height:180px} #stam{width:180px}}
 @media not all and (hover:hover) and (pointer:fine){#hint{bottom:calc(330px + env(safe-area-inset-bottom))}}
 @media (max-width:540px){#clock{display:none} #obj{max-width:calc(100vw - 222px - env(safe-area-inset-left) - env(safe-area-inset-right));padding:7px 10px} #obj-t{font-size:14px}}
-/* meny, kart, poker */
+/* meny, kart */
 .ov{position:fixed;inset:0;z-index:35;background:rgba(6,8,12,.72);display:grid;place-items:center;backdrop-filter:blur(4px)}
 .panel{width:min(440px,92vw);background:#12151a;border-radius:var(--r);padding:20px;border:1px solid rgba(255,255,255,.1)}
 .panel h3{margin:0 0 14px;font-size:13px;letter-spacing:.24em;color:var(--acc2)}
@@ -119,10 +110,6 @@ body.photo::after{content:"";position:fixed;inset:12vh 14vw;border:2px solid rgb
 #bigmap{position:fixed;inset:0;z-index:35;background:#16384c} #bigc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #bigmap .mz{position:absolute;right:calc(14px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px} #bigmap .mz button{width:46px;height:46px;border-radius:var(--r);border:0;background:rgba(12,14,18,.85);font-size:22px;font-weight:700}
 #bigmap .mb{position:absolute;right:calc(12px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));display:flex;gap:8px} #bigmap .mb button{padding:10px 14px;border-radius:var(--r);border:0;background:rgba(12,14,18,.85);font-weight:700} #b-taxi{background:#f5c518!important;color:#111}
-#poker .panel{width:min(620px,94vw);text-align:center;background:radial-gradient(ellipse at 50% 40%,#1f5a3a,#0e2a1c);border-color:#3a7a52}
-.cards{display:flex;gap:8px;justify-content:center;min-height:86px;margin:10px 0} .card{width:56px;height:80px;border-radius:var(--r);background:#fbfaf6;color:#151515;display:grid;place-items:center;font-size:22px;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.4)} .card.red{color:#c62a2a} .card.back{background:repeating-linear-gradient(45deg,#7a1c22 0 6px,#5a1218 6px 12px);border:3px solid #fbfaf6}
-#pk-msg{min-height:22px;margin:10px 0;font-weight:700} #pk-chips{font-size:13px;color:#d4e6da}
-.pk-row{display:flex;gap:10px;justify-content:center;margin-top:12px} .pk-b{padding:12px 18px;border-radius:var(--r);border:0;font-weight:700;background:#f4f1ea;color:#111} .pk-b[data-a=raise]{background:var(--acc);color:#fff} .pk-b:disabled{opacity:.4}
 /* skjul HUD under dialog og mellomsekvenser */
 .hud,#ctl{transition:opacity var(--t)} body.cine .hud:not(#toasts):not(#banner),body.cine #ctl{opacity:0;pointer-events:none!important}
 #topr .ib{position:relative} #ph-badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--danger);color:#fff;font:700 11px/18px var(--f);text-align:center}
@@ -205,7 +192,7 @@ body.tired #vig{background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 40%,
 <section id="lobby" hidden>
   <div class="kick">Kapittel 1 · Lumière</div>
   <h1>Operasjon<br>Lumière</h1>
-  <h2>Kristiansand, sommeren 2027. En bankier med blodpenger, et pokerspill på havna – og en by du kjenner bedre enn noen.</h2>
+  <h2>Kristiansand, sommeren 2027. En bankier med blodpenger, et falskt alibi på havna – og en by du kjenner bedre enn noen.</h2>
   <div class="lb">
     <button id="b-cont" class="pri" hidden>Fortsett</button>
     <button id="b-new">Start</button>
@@ -268,11 +255,6 @@ body.tired #vig{background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 40%,
 </div></div>
 <div class="ov" id="info" hidden><div class="panel pnl"><h3 id="info-h"></h3><div id="info-b"></div><div class="row" id="info-btn"></div></div></div>
 <div id="bigmap" hidden><canvas id="bigc"></canvas><div class="mb"><button id="b-taxi">Taxi til målet · 150 kr</button><button id="b-mapclose">Lukk</button></div><div class="mz"><button id="b-zin">+</button><button id="b-zout">−</button><button id="b-zme">◎</button></div></div>
-<div class="ov" id="poker" hidden><div class="panel"><h3>LUMIÈRE · HIGH STAKES</h3>
-  <div class="lbl">Lucien Lacroix</div><div class="cards" id="pk-op"></div><div class="cards" id="pk-board"></div><div class="cards" id="pk-me"></div><div class="lbl">Deg</div>
-  <div id="pk-msg"></div><div id="pk-chips"></div>
-  <div class="pk-row"><button class="pk-b" data-a="fold">Kast</button><button class="pk-b" data-a="call">Syn</button><button class="pk-b" data-a="raise">Høyn</button></div>
-</div></div>
 <!--SCRIPTS-->
 </body>
 </html>
