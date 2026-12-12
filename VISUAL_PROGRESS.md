@@ -9,13 +9,13 @@ Sist oppdatert 2026-12-12 av Claude etter at Codex stoppet midt i arbeidet.
 | Fase | Status |
 |---|---|
 | Gjenopprettingspunkt | Ferdig. Hovedrepo `Operasjon-Lumi-re`, sikkerhetskopi i det private `Lumiere-Fri`. Første commit er Codex sin tilstand uendret. `startpunkt.tgz` ligger lokalt (ikke i git), kontrollsum i `startpunkt.sha256`. |
-| 1 Geometri | Delvis. Ganglinjer: 0 av 27 107 punkter i hus. Tegnede fortausbiter: 0 av 28 841. Bygg: 0 svever, 0 under bakken av 1 828. Gangfelt: testen krever fortsatt bare ett punkt i kjørebanen, ikke begge ender mot fortau. Overlappende grunnflater: 23 kandidater i byen, ikke rettet. |
+| 1 Geometri | Delvis (gangfelt ferdig i del 2.1). Ganglinjer: 0 av 27 107 punkter i hus. Tegnede fortausbiter: 0 av 28 841. Bygg: 0 svever, 0 under bakken av 1 828. Gangfelt: 0 feil av 194 i den fulle testen. Overlappende grunnflater: 23 kandidater i byen, ikke rettet. |
 | 2 Vegetasjon | Delvis. 16 tremodeller (8 arter x 2) og 3 busker fra `tools/blender/kyst.py`, med løvkort i nærheten (80-140 m). Bjørkebarken er mørknet, og løvteksturen holder seg innenfor kortet. Gress, blomster, lyng, mose: ikke gjort. |
 | 3 Fjell og terreng | Ikke gjort. Odderøya mangler svaberg og skog (se «Skog» og «Bakke» i `docs/visuell/etter`). |
 | 4 Modulbygg | Påbegynt. Vinduskarmer (4 typer), dører (4 typer) og balkong fra Blender, plassert av `fronts()` i `src/kyst.js`. Tak, renner, piper, butikkfasader: ikke gjort. |
 | 5 Bydeler | Ikke gjort ut over fargejusteringer. |
 | 6 Landemerker | Domkirken og Kilden uendret fra originalen (Poly Haven-teksturer). Ingen nye landemerker. |
-| 7 Veier | Ikke gjort. |
+| 7 Veier | Del 2.1 ferdig (se under). |
 | 8 Vann | Delvis. To bølgeskalaer, mørkere sjø, pullerter og fendere ved Fiskebrygga. Ingen båter eller skum. |
 | 9 Lys | Delvis. Lavere sol, lysfelt under gatelykter. Kveldsbildene i parken er fortsatt svært mørke. |
 | 10-16 | Ikke gjort, bortsett fra lyd i `src/audio.js` som fantes fra før. |
@@ -24,9 +24,22 @@ Sist oppdatert 2026-12-12 av Claude etter at Codex stoppet midt i arbeidet.
 | 19 Referansekvartal | Påbegynt (Torvet, Markens, Domkirken, Park). |
 | 20 Dokumentasjon | Denne fila, `VISUAL_PLAN.md`, `VISUAL_AUDIT.md`, `PERFORMANCE.md`, `ASSET_LICENSES.md`, `KNOWN_ISSUES.md`, `CHANGELOG.md`, `docs/RAPPORT.md`, `docs/sammenlign.html`. |
 
+## Del 2 (oppdrag fra Mikkel 2026-12-12)
+
+Rekkefølge: 1 veier, 2 kveldslys, 3 overlappende bygg, 4 tak og butikkfasader, 5 Odderøya og Baneheia, 6 landemerker (Christiansholm, rådhuset, stasjonen), 7 bydeler (Posebyen, Tangen, Bystranda), 8 vann, 9 butikkinteriør, biler og folk, 10 vær, lyd, kamera, fotomodus og grafikkprofiler. Commit og push etter hvert punkt. Bilder i `docs/del2/<punkt>/for|etter`, tatt med `tests/punkt_bilder.py`, ytelse med `tests/ytelse.py`.
+
+### 2.1 Veier – ferdig
+- Asfalt: Poly Haven Asphalt 02 (CC0) i verdenskoordinater, 3 x 3 m, normalkart på middels og høy (`asphaltMat` i engine.js). Slitasje (hjulspor, skitne kanter, lapper, sprekker, midtfuge) i egen tekstur langs veien, 24 m per gjentak, multiplisert i shaderen. Teksturene bakes inn som data-URL-er (`TEXJ` i build.py).
+- Kantstein: granitt med høyde 13 cm og bredde 22 cm (`buildCurbs`). Senket ved gangfelt, åpen i kryss, innkjørsler og ved hus. Ruter på 200 m, skjules etter 500 m.
+- Gangfelt: kuttes nå ved asfaltkanten (`crossEdges` i geometry.js) og forlenges der de stoppet i veien. Punkt-gangfelt ved kryss prøver alle veier gjennom punktet (før lå mange av dem på langs i veien). Midt- og kantlinjer stopper 1 m før gangfeltet.
+- Ny test `gangfelt_hele` i `tests/geo_check.py`: hver halve meter langs stripen, og begge ender mot fortau. Før: 89 feil av 200. Etter: 0 feil av 194 (6 tegnes ikke fordi de ikke krysser en bilvei, ender i en annen vei, i sjøen eller i et hus).
+- Ytelse: uendret (60 fps i alle moduser, `docs/del2/vei/ytelse_*.json`).
+- Funnet underveis i sideoppdragstesten:
+  - S10: testen ga opp skyggingen (444 m, ca. 5 min) før gjesten kom fram. Samme i kasino-utgaven. Testen venter nå lenger.
+  - S7 (Codex-feil): vakt 2 fikk et patruljepunkt inne i et bygg og sto fast og snudde seg. Patruljepunkter i snikesteg velges nå med `spotNear` (story.js). Testen går nå inn først når ingen vakt ser målet, slik en spiller ville gjort. Før gikk den inn i samme øyeblikk som vaktene startet og ble sett hver gang.
+
 ## Neste steg (forslag i prioritert rekkefølge)
 
-1. Gangfelttesten: krev kontakt med fortau i begge ender, rett feilene.
 2. Odderøya: svaberg (helningsbasert materiale i terrengshaderen), furuskog med `furu0/1` fra kyst.json.
 3. Løvkort som står på skrå mot kameraet gir fortsatt striper. Vurder kryssede kort eller å vri kortene mot kameraet.
 4. Tak og takrenner i `kyst.py`, deretter butikkfasader i Markens.

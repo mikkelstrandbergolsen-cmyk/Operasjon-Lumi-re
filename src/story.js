@@ -172,7 +172,8 @@ function nextStep(){
     case 'photo': STORY.target = A(S.who[0]); UI.objective(S.text, STORY.target); document.body.classList.add('photo'); break;
     case 'chase': { const k = A(S.who), t = S.to(); k.walkTo(t.x, t.z, 5.0); STORY.target = k; STORY.st.t = S.time; UI.objective(S.text, k); break; }
     case 'stealth': { STORY.st.goal = S.goal(); STORY.target = STORY.st.goal; UI.objective(S.text, STORY.st.goal); STORY.st.mesh = itemMesh(STORY.st.goal, 0x6a4a2a);
-      S.guards.forEach((id, n) => { const g = A(id); g.patrol = [[g.x, g.z], [g.x + Math.cos(n * 2.1) * 16, g.z + Math.sin(n * 2.1) * 16]]; g.pk = 1; g.walkTo(...g.patrol[1], 1.2); g.cone = coneMesh(); }); break; }
+      S.guards.forEach((id, n) => { const g = A(id), q = spotNear(g.x + Math.cos(n * 2.1) * 16, g.z + Math.sin(n * 2.1) * 16); g.patrol = [[g.x, g.z], [q.x, q.z]];   // patruljepunktet må være gangbart, ellers står vakta fast og snur seg hele tiden
+      g.pk = 1; g.walkTo(...g.patrol[1], 1.2); g.cone = coneMesh(); }); break; }
     case 'escort': { const v = A(S.who); v.mode = 'follow'; STORY.st.to = S.to(); STORY.target = STORY.st.to; STORY.st.far = 0; UI.objective(S.text, STORY.st.to); break; }
   }
 }

@@ -27,6 +27,18 @@ JS = r"""(() => {
   out.gangfelt={linjer:cross.length,uten_kjorebane:cross.filter(c=>!c.p.some(([x,z],i)=>{
     const a=c.p[i-1]||[x,z];return onCarriage(x,z)||onCarriage((a[0]+x)/2,(a[1]+z)/2);
   })).length};
+  // hele gangfeltet: hver halve meter langs stripen, og begge ender mot fortau
+  { const g={tegnet:W.crossDrawn.length,ende_i_veien:0,ende_langt_inn_paa_fortau:0,ende_i_hus:0,ende_ikke_gangbar:0,for_lite_vei:0,stripe_i_hus:0,feil:0,eksempler:[]};
+    for(const pts of W.crossDrawn){
+      const a=pts[0],b=pts[pts.length-1],L=Math.hypot(b[0]-a[0],b[1]-a[1]); if(L<.5) continue;
+      const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L; let on=0,n=0,inB=0,bad=[];
+      for(let s=.6;s<=L-.6;s+=.5){const x=a[0]+ux*s,z=a[1]+uz*s;n++;if(onCarriage(x,z))on++;if(insideBld(x,z))inB++;}
+      for(const [e,d] of [[a,1],[b,-1]]){ if(inAsphalt(e[0],e[1])) bad.push('ende_i_veien'); if(!inAsphalt(e[0]+ux*d*1.0,e[1]+uz*d*1.0)) bad.push('ende_langt_inn_paa_fortau'); if(insideBld(e[0],e[1])) bad.push('ende_i_hus'); else if(!walkable(e[0],e[1],.12)) bad.push('ende_ikke_gangbar'); }
+      if(n&&on/n<.8) bad.push('for_lite_vei'); if(inB) bad.push('stripe_i_hus');
+      for(const k of new Set(bad)) g[k]++;
+      if(bad.length){g.feil++; if(g.eksempler.length<12) g.eksempler.push([Math.round((a[0]+b[0])/2),Math.round((a[1]+b[1])/2),[...new Set(bad)].join('+')]);}
+    }
+    out.gangfelt_hele=g; }
   let samples=0,bad=0;
   for(const lane of W.lanes){
     if(!lane.off) continue;

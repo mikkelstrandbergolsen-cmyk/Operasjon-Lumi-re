@@ -1,5 +1,11 @@
 # Endringslogg
 
+## 2026-12-12 (Claude, del 2.1 veier)
+- Asfalt med Poly Haven-tekstur og normalkart, slitasje langs veien, kantstein med høyde, gangfelt fra kant til kant, linjer som stopper før gangfelt.
+- Full gangfelttest (`gangfelt_hele`) i geo_check. Sideoppdragstesten venter lenger på S10 og venter på et ledig øyeblikk i snikesteg.
+- Rettet: vaktene i snikesteg kunne få patruljepunkt inne i bygg og stå fast (S7).
+- Engangskopi av lagringer fra kasino-utgaven. Publisert på den gamle lenken.
+
 ## 2026-12-12 (Claude, etter Codex)
 - Git-repo opprettet, Codex sin tilstand lagret uendret som første commit.
 - Løvtekstur: bladene tegnes innenfor kortet (radius maks cirka 115 av 128 px), så kronene får færre rette kanter.

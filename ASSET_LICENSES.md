@@ -2,7 +2,7 @@
 
 | Ressurs | Kilde | Lisens |
 |---|---|---|
-| Teksturer i `assets/textures/` | Poly Haven, se `docs/CREDITS.md` | CC0 |
+| Teksturer i `assets/textures/` (landemerker og asfalt) | Poly Haven, se `docs/CREDITS.md` | CC0 |
 | Figurer `ubc_m.glb`, `ubc_f.glb` | Quaternius, Universal Base Characters | CC0 |
 | Animasjoner `anims.glb` | Three.js-eksemplene (Xbot) | MIT |
 | Three.js r128 | three.js | MIT |

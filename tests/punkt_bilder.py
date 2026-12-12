@@ -1,0 +1,29 @@
+"""Før/etter-bilder med låste kameravinkler for ett punkt i del 2.
+python3 tests/punkt_bilder.py <html> <utmappe> <sett> [timer]   sett: vei | lys | ..."""
+from pathlib import Path
+import sys, json
+from playwright.sync_api import sync_playwright
+SETT = {
+ 'vei': dict(Kryss=[-222,6,272,-190,0,300], Boliggate=[-92,3,-204,-40,0,-250], Gangfelt1=[-186.2,2.2,-72.7,-197,0,-84], Gangfelt2=[-49.5,2.2,56,-38,0,67], Gangfelt3=[-118.3,2.2,156.8,-129,0,169], Bredt=[24.4,2.6,-79.2,11,0,-88], Gangfelt4=[-251.5,2.2,-135.4,-263,0,-147]),
+ 'lys': dict(Wergeland=[-62,3,-14,-84,2,-37], Wergeland2=[-105,2.5,-58,-84,2,-37], Torvet=[-50,4,25,-72,4,12], Kryss=[-222,6,272,-190,0,300], Festning=[326,8,196,383,5,229]),
+}
+html, out, sett = sys.argv[1], Path(sys.argv[2]), sys.argv[3]
+timer = [float(t) for t in sys.argv[4].split(',')] if len(sys.argv) > 4 else [12, 21]
+out.mkdir(parents=True, exist_ok=True); errors = []
+with sync_playwright() as p:
+  b = p.chromium.launch(channel='chrome', headless=False)
+  pg = b.new_page(viewport={'width': 1100, 'height': 750}, device_scale_factor=1)
+  pg.on('pageerror', lambda e: errors.append(str(e)))
+  pg.add_init_script("localStorage.setItem('lk-fri-gfx','high');localStorage.setItem('lk-fri-migr','1')")
+  pg.goto(Path(html).resolve().as_uri())
+  pg.wait_for_function('typeof lobbyOn!=="undefined" && lobbyOn', timeout=90000)
+  pg.evaluate("""window.__noConfirm=true;startGame(false);UI.dlg=null;document.getElementById('dlg').hidden=true;HOMEexit();STORY.cine=null;clearActors();0""")
+  pg.add_style_tag(content="body > :not(#gl){display:none!important} body::after{display:none!important}")
+  pg.evaluate("""PL.av.g.visible=false;dynRes=()=>{};renderer.setPixelRatio(1);dispatchEvent(new Event('resize'));window.fix=([x,y,z,a,h,c,t])=>{PL.x=x;PL.z=z;setTime(t);cameraUpdate=()=>{camera.position.set(x,y+terrD(x,z),z);camera.lookAt(a,h+terrD(a,c),c);};};0""")
+  for name, v in SETT[sett].items():
+    for t in timer:
+      pg.evaluate('v=>fix(v)', v + [t]); pg.wait_for_timeout(900)
+      pg.screenshot(path=str(out / f'{name}-{t:g}.jpg'), quality=85)
+  info = pg.evaluate("({calls:renderer.info.render.calls,tri:renderer.info.render.triangles,tex:renderer.info.memory.textures})")
+  b.close()
+print(json.dumps(info)); assert not errors, errors[:2]

@@ -204,6 +204,19 @@ function makeTextures(){
       for (const [u0, u1] of [[0, 0.07], [1, 0.93]]){ const gr = gw.createLinearGradient(u0 * 128, 0, u1 * 128, 0); gr.addColorStop(0, 'rgba(18,18,20,0.35)'); gr.addColorStop(1, 'rgba(18,18,20,0)'); gw.fillStyle = gr; gw.fillRect(0, 0, 128, 256); }
       TX.roadW = tex(w); }
     const c2 = cnv(128, 256), g2 = c2.getContext('2d'); g2.drawImage(c, 0, 0); g2.fillStyle = 'rgba(236,190,52,.92)'; g2.fillRect(62, 0, 4, 120); TX.road2 = tex(c2);
+    // slitasje for asfalten (multipliseres i shaderen): u på tvers (0..1), v langs (1 = 24 m). Hjulspor, skitne kanter, lapper, sprekker og fuger.
+    { const w = cnv(128, 1024), g = w.getContext('2d'), rr = (() => { let s = 1279; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+      g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 1024);
+      for (const u of [0.22, 0.36, 0.64, 0.78]){ const gr = g.createLinearGradient((u - 0.08) * 128, 0, (u + 0.08) * 128, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.5, 'rgba(0,0,0,0.13)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 1024); }
+      for (const [u0, u1] of [[0, 0.09], [1, 0.91]]){ const gr = g.createLinearGradient(u0 * 128, 0, u1 * 128, 0); gr.addColorStop(0, 'rgba(30,26,20,0.42)'); gr.addColorStop(1, 'rgba(30,26,20,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 1024); }
+      for (let i = 0; i < 7; i++){ const y = rr() * 1000, h = 30 + rr() * 90, x = rr() < 0.5 ? 8 + rr() * 40 : 64 + rr() * 30, wd = 20 + rr() * 34, v = rr() < 0.65 ? 0.78 + rr() * 0.1 : 1.06; g.fillStyle = v < 1 ? `rgba(0,0,0,${1 - v})` : 'rgba(255,255,255,0.05)'; g.fillRect(x, y, wd, h); g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 1; g.strokeRect(x, y, wd, h); }
+      g.strokeStyle = 'rgba(0,0,0,0.38)'; g.lineWidth = 1;
+      for (let i = 0; i < 26; i++){ let x = 10 + rr() * 108, y = rr() * 1024; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 6; k++){ x += (rr() - 0.5) * 9; y += 4 + rr() * 9; g.lineTo(x, y); } g.stroke(); }
+      g.strokeStyle = 'rgba(0,0,0,0.18)'; g.beginPath(); g.moveTo(64, 0); g.lineTo(64, 1024); g.stroke();
+      TX.roadWear = tex(w, 0, false); }
+    // asfalt fra Poly Haven (asphalt_02, CC0), 3 x 3 m per gjentak
+    { const L = new THREE.TextureLoader(), ld = (u, srgb) => { const t = L.load(u); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = MAXANI; if (srgb) t.encoding = THREE.sRGBEncoding; return t; };
+      TX.asph = ld(TEXJ.asfalt_farge, true); TX.asphN = ld(TEXJ.asfalt_normal, false); }
     const z = cnv(64, 64), gz = z.getContext('2d'); gz.fillStyle = 'rgba(245,245,240,.92)'; gz.fillRect(0, 0, 64, 32); TX.zebra = tex(z, 0, true); }
   // fortau: betongheller (1 tekstur = 2 m)
   { const c = cnv(256, 256), g = c.getContext('2d'); g.fillStyle = '#b9b4ab'; g.fillRect(0, 0, 256, 256); noise(g, 256, 256, 4000, 150, 210, 0.25);
@@ -319,6 +332,16 @@ function mergeGeos(geos){
 }
 function mat(map, opt = {}){ const o = Object.assign({ map }, opt); delete o.off; delete o.layer; const m = new THREE.MeshLambertMaterial(o); if (opt.off){ m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4 * opt.off; m.depthWrite = false; } return m; }
 /* bakkelag: tegnes etter bakken uten å skrive dybde, så de aldri flimrer mot hverandre */
+/* asfalt: Poly Haven-tekstur i verdenskoordinater (uv = xz / 3 m), slitasje langs veien fra geometriens uv. Phong med normalkart, Lambert på lav. */
+function asphaltMat(){
+  const lo = G.gfx === 'low', o = { map: TX.asph, color: new THREE.Color(0.7, 0.7, 0.7) }; if (!lo) Object.assign(o, { normalMap: TX.asphN, normalScale: new THREE.Vector2(0.7, -0.7), shininess: 6, specular: new THREE.Color(0x141414) });
+  const m = lo ? new THREE.MeshLambertMaterial(o) : new THREE.MeshPhongMaterial(o);
+  m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -36; m.depthWrite = false; m.userData.road = true;
+  m.onBeforeCompile = function(s, r){ THREE.Material.prototype.onBeforeCompile.call(this, s, r); s.uniforms.wearMap = { value: TX.roadWear };
+    s.vertexShader = 'varying vec2 vWuv;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vWuv = vUv; vUv = position.xz / 3.0;');
+    s.fragmentShader = 'uniform sampler2D wearMap;\nvarying vec2 vWuv;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= texture2D(wearMap, vWuv).rgb;'); };
+  return m;
+}
 function groundLayer(mesh, layer){ mesh.userData.L = layer; if (TERR.H && mesh.geometry) mesh.geometry = terrNormalsGeo(tinClip(mesh.geometry, 0.15)); (W.terrMeshes || (W.terrMeshes = [])).push(mesh); mesh.renderOrder = 10 + layer; mesh.receiveShadow = true; return mesh; }
 /* bånd langs en linje (gater, fortau, brygger); off = sideforskyvning */
 /* fortau: bånd i biter på 2 m, og biter som havner inne i et hus tegnes ikke */
@@ -415,10 +438,9 @@ function buildRoads(){
   for (const r of C.roads){
     const car = CARK.has(r.k); TERR.comp = r.b ? bridgeComp(r) : null;
     if (car){
-      ribbon(asph, r.p, r.w, GROUND + 0.03, 0, 1, 6, WHITE);
+      ribbon(asph, r.p, r.w, GROUND + 0.03, 0, 1, 24, WHITE);
       if (r.k !== 'service' && !r.b){ const sl = r.sl || (r.w >= 9 ? 3.4 : 2.6), sr = r.sr || sl;
         walkStrip(walk, r.p, sl + 0.4, GROUND + 0.03, r.w / 2 + sl / 2 - 0.2); walkStrip(walk, r.p, sr + 0.4, GROUND + 0.03, -(r.w / 2 + sr / 2 - 0.2));
-        ribbon(curb, r.p, 0.28, GROUND + 0.03, r.w / 2, 1, 1, WHITE); ribbon(curb, r.p, 0.28, GROUND + 0.03, -r.w / 2, 1, 1, WHITE);
         W.lanes.push({ p: r.p, off: r.w / 2 + sl / 2, w: Math.max(1, sl - 0.6) }, { p: r.p, off: -(r.w / 2 + sr / 2), w: Math.max(1, sr - 0.6) }); }
       for (const e of [r.p[0], r.p[r.p.length - 1]]){ const key = Math.round(e[0]) + ',' + Math.round(e[1]); const j = JN.get(key) || { x: e[0], z: e[1], n: 0, w: 0, s: 0 }; j.n++; j.w = Math.max(j.w, r.w); if (r.k !== 'service' && !r.b) j.s = Math.max(j.s, Math.max(r.sl || 2.6, r.sr || 2.6)); JN.set(key, j); }
       if (r.k !== 'service' || r.w >= 5) W.carLanes.push({ p: r.p, w: r.w, o: r.o, n: r.n });
@@ -427,11 +449,11 @@ function buildRoads(){
   }
   TERR.comp = null;
   // kryss: runde plater fyller hullene der veistykkene møtes
-  const disc = (gb, x, z, rad, y) => { const N = 20, c = gb.vert(x, y, z, 0, 1, 0, x / 6, z / 6, WHITE), vs = []; for (let i = 0; i <= N; i++){ const a = i / N * Math.PI * 2, px = x + Math.cos(a) * rad, pz = z + Math.sin(a) * rad; vs.push(gb.vert(px, y, pz, 0, 1, 0, px / 6, pz / 6, WHITE)); } for (let i = 0; i < N; i++) gb.tri(c, vs[i + 1], vs[i]); };
-  for (const j of JN.values()){ if (j.n < 2) continue; disc(asph, j.x, j.z, j.w / 2, GROUND + 0.03); if (j.s) disc(walk, j.x, j.z, j.w / 2 + j.s, GROUND + 0.03); }
+  const disc = (gb, x, z, rad, y, flat) => { const N = 20, c = gb.vert(x, y, z, 0, 1, 0, flat ? 0.5 : x / 6, z / 6, WHITE), vs = []; for (let i = 0; i <= N; i++){ const a = i / N * Math.PI * 2, px = x + Math.cos(a) * rad, pz = z + Math.sin(a) * rad; vs.push(gb.vert(px, y, pz, 0, 1, 0, flat ? 0.5 : px / 6, flat ? pz / 24 : pz / 6, WHITE)); } for (let i = 0; i < N; i++) gb.tri(c, vs[i + 1], vs[i]); };
+  for (const j of JN.values()){ if (j.n < 2) continue; disc(asph, j.x, j.z, j.w / 2, GROUND + 0.03, true); if (j.s) disc(walk, j.x, j.z, j.w / 2 + j.s, GROUND + 0.03); }
   const add = (gb, m, L) => { const me = groundLayer(new THREE.Mesh(gb.build(), m), L); scene.add(me); return me; };
   add(foot, (() => { const fm = mat(TX.walk.clone(), { off: 6, color: lin('#e0d8c8') }); fm.map.repeat.set(0.5, 0.5); fm.map.needsUpdate = true; return fm; })(), 6);
-  add(cutWalk(walk), mat(TX.walk, { off: 7 }), 7); add(cob, mat(TX.cobble, { off: 8 }), 8); add(asph, mat(TX.roadW, { off: 9 }), 9); add(curb, mat(TX.flat, { off: 10, color: lin('#9c9a94') }), 10);
+  add(cutWalk(walk), mat(TX.walk, { off: 7 }), 7); add(cob, mat(TX.cobble, { off: 8 }), 8); add(asph, asphaltMat(), 9);
   for (const t of [TX.walk, TX.cobble]) t.repeat.set(1, 1);
   { const w = Math.ceil(BB[2] - BB[0]), h = Math.ceil(BB[3] - BB[1]), c = cnv(w, h), g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineJoin = 'round';
     for (const r of C.roads){ if (!CARK.has(r.k) && r.k !== 'pedestrian') continue; g.lineWidth = r.w + 6; g.beginPath(); r.p.forEach((q, i) => { const x = q[0] - BB[0], z = q[1] - BB[1]; i ? g.lineTo(x, z) : g.moveTo(x, z); }); g.stroke(); }
@@ -480,7 +502,9 @@ function buildLaneLines(){
   const H = new Map(), CS = 20, ri = new Map(); C.roads.forEach((r, k) => { if (!CARK.has(r.k)) return; ri.set(r, k); for (let i = 1; i < r.p.length; i++){ const a = r.p[i - 1], b = r.p[i]; const x0 = Math.floor(Math.min(a[0], b[0]) / CS), x1 = Math.floor(Math.max(a[0], b[0]) / CS), z0 = Math.floor(Math.min(a[1], b[1]) / CS), z1 = Math.floor(Math.max(a[1], b[1]) / CS);
     for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++){ const key = x + ',' + z; if (!H.has(key)) H.set(key, []); H.get(key).push([r, a, b]); } } });
   const inOther = (r, x, z) => { const l = H.get(Math.floor(x / CS) + ',' + Math.floor(z / CS)); if (!l) return false; for (const [o, a, b] of l){ if (o === r) continue; const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1; let t = ((x - a[0]) * dx + (z - a[1]) * dz) / L2; t = Math.max(0, Math.min(1, t)); if (Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) < o.w / 2 + 2.5) return true; } return false; };
-  const pieces = (r, s0, s1, dash, gap) => { const out = []; for (let s = s0; s < s1; s += dash + gap){ const e = Math.min(s + dash, s1), seg = subLine(r.p, s, e); if (seg.length < 2) continue; const m = seg[Math.floor(seg.length / 2)]; if (!inOther(r, seg[0][0], seg[0][1]) && !inOther(r, seg[seg.length - 1][0], seg[seg.length - 1][1])) out.push(seg); } return out; };
+  const pieces = (r, s0, s1, dash, gap) => { const out = []; for (let s = s0; s < s1; s += dash + gap){ const e = Math.min(s + dash, s1), seg = subLine(r.p, s, e); if (seg.length < 2) continue; const m = seg[Math.floor(seg.length / 2)]; if (!inOther(r, seg[0][0], seg[0][1]) && !inOther(r, seg[seg.length - 1][0], seg[seg.length - 1][1]) && !nearZebra([seg[0], m, seg[seg.length - 1]])) out.push(seg); } return out; };
+  // stopp linjene 1 m før gangfeltene (stripen er 3 m bred)
+  const zebra = (W.crossDrawn || []).map(p => [p[0], p[p.length - 1]]), nearZebra = seg => seg.some(([x, z]) => zebra.some(([a, b]) => { const dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1; let t = ((x - a[0]) * dx + (z - a[1]) * dz) / L2; t = Math.max(0, Math.min(1, t)); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) < 2.5; }));
   const jn = (q) => { const j = W.junctions.get(Math.round(q[0]) + ',' + Math.round(q[1])); return j && j.n >= 2 ? j.w / 2 + 3 : 0.5; };
   for (const r of C.roads){
     if (!CARK.has(r.k) || r.k === 'service' || r.k === 'living_street' || r.w < 5.5) continue;
@@ -496,12 +520,46 @@ function buildLaneLines(){
   TERR.comp = null;
   scene.add(groundLayer(new THREE.Mesh(wh.build(), mat(null, { color: lin('#f0f0ea'), off: 11 })), 11), groundLayer(new THREE.Mesh(ye.build(), mat(null, { color: lin('#e9b030'), off: 11 })), 11));
 }
+/* kantstein av granitt med høyde (13 cm over veien, 22 cm bred). Senket ved gangfelt, åpen i kryss og innkjørsler til andre veier.
+   Delt i biter på høyst 3 m så terrenget løfter dem riktig, og samlet i ruter på 200 m som skjules etter 500 m. */
+function buildCurbs(){
+  const ends = []; for (const p of W.crossDrawn) ends.push(p[0], p[p.length - 1]);
+  const nearCross = (x, z) => ends.some(e => Math.hypot(e[0] - x, e[1] - z) < 1.9);
+  const cells = new Map(), H = 0.13, Wd = 0.22, y0 = GROUND + 0.03;
+  const gbAt = (x, z) => { const k = Math.floor(x / 200) + ',' + Math.floor(z / 200); if (!cells.has(k)) cells.set(k, new GB()); return cells.get(k); };
+  function piece(ax, az, bx, bz, nx, nz, h){   // n peker ut fra veien
+    const gb = gbAt((ax + bx) / 2, (az + bz) / 2), top = y0 + h, ox = nx * Wd, oz = nz * Wd, L = Math.hypot(bx - ax, bz - az);
+    const a = gb.vert(ax, top, az, 0, 1, 0, 0, 0, WHITE), b = gb.vert(bx, top, bz, 0, 1, 0, L, 0, WHITE), c = gb.vert(bx + ox, top, bz + oz, 0, 1, 0, L, 1, WHITE), d = gb.vert(ax + ox, top, az + oz, 0, 1, 0, 0, 1, WHITE);
+    gb.quad(a, d, c, b);
+    if (h > 0.03){ const e = gb.vert(ax, y0, az, -nx, 0, -nz, 0, 0, WHITE), f = gb.vert(bx, y0, bz, -nx, 0, -nz, L, 0, WHITE), g2 = gb.vert(bx, top, bz, -nx, 0, -nz, L, 1, WHITE), k = gb.vert(ax, top, az, -nx, 0, -nz, 0, 1, WHITE); gb.quad(e, f, g2, k); }
+  }
+  for (const r of C.roads){
+    if (!CARK.has(r.k) || r.k === 'service' || r.b) continue;
+    for (const side of [1, -1]){
+      for (let i = 1; i < r.p.length; i++){
+        const a = r.p[i - 1], b = r.p[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 0.3) continue;
+        const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, nx = -uz * side, nz = ux * side, off = r.w / 2;
+        const n = Math.max(1, Math.ceil(L / 3)); let run = null;
+        const flush = () => { if (run && run.t1 > run.t0){ piece(a[0] + ux * run.t0 + nx * off, a[1] + uz * run.t0 + nz * off, a[0] + ux * run.t1 + nx * off, a[1] + uz * run.t1 + nz * off, nx, nz, run.h); } run = null; };
+        for (let k = 0; k < n; k++){
+          const t0 = L * k / n, t1 = L * (k + 1) / n, tm = (t0 + t1) / 2, x = a[0] + ux * tm + nx * (off + 0.35), z = a[1] + uz * tm + nz * (off + 0.35);
+          const h = inAsphalt(x, z) || insideBld(x, z) || !onLand(x, z) ? -1 : nearCross(x - nx * 0.35, z - nz * 0.35) ? 0.02 : H;
+          if (run && run.h === h){ run.t1 = t1; if (run.t1 - run.t0 >= 3) flush(); continue; }
+          flush(); if (h >= 0) run = { t0, t1, h };
+        }
+        flush();
+      }
+    }
+  }
+  const m = new THREE.MeshLambertMaterial({ map: TX.flat, color: lin('#a4a29a'), side: THREE.DoubleSide });
+  for (const gb of cells.values()){ const me = new THREE.Mesh(gb.build(), m); me.receiveShadow = true; scene.add(me); cullAdd(me, 500); }
+}
 function buildMarkings(){
-  buildLaneLines();
   const zb = new GB();
   W.crossDrawn=[];
   function stripe(p){
-    const points=crossing(p);
+    const points=crossEdges(p);
+    if(!points)return;
     W.crossDrawn.push(points);
     ribbon(zb,points,3,GROUND+.035,0,1,1,WHITE);
   }
@@ -510,10 +568,12 @@ function buildMarkings(){
     if (!c.m) continue;
     { const q = c.p ? c.p[Math.floor(c.p.length / 2)] : c.n; if (c.p && c.p.length === 2) { if (dup((c.p[0][0] + c.p[1][0]) / 2, (c.p[0][1] + c.p[1][1]) / 2)) continue; } else if (dup(q[0], q[1])) continue; }
     if (c.p){ stripe(c.p); continue; }
-    const nr = nearestRoad(c.n[0], c.n[1]); if (!nr || nr.d > 4) continue; const hw = nr.r.w / 2 + 0.2;
-    stripe([[c.n[0] + nr.uz * hw, c.n[1] - nr.ux * hw], [c.n[0] - nr.uz * hw, c.n[1] + nr.ux * hw]]);
+    // punkt-gangfelt: prøv hver vei som går gjennom punktet (ved kryss er nærmeste vei ofte tverrveien)
+    { const x = c.n[0], z = c.n[1], cand = roadSegs(x, z, 6).map(([a, b, w]) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz) || 1, L2 = L * L; let t = ((x - a[0]) * dx + (z - a[1]) * dz) / L2; t = Math.max(0, Math.min(1, t)); return { d: Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t), ux: dx / L, uz: dz / L, w }; }).filter(r => r.d <= 4).sort((p, q) => p.d - q.d);
+      for (const r of cand){ const hw = r.w / 2 + 0.2, P = [[x + r.uz * hw, z - r.ux * hw], [x - r.uz * hw, z + r.ux * hw]]; if (crossEdges(P)){ stripe(P); break; } } }
   }
   const zm = mat(TX.zebra, { off: 10, transparent: true }); scene.add(groundLayer(new THREE.Mesh(zb.build(), zm), 10));
+  buildLaneLines(); buildCurbs();
   // lyskryss: én stolpe på hver side av veien, med lys som skifter
   W.signals = [];
   const poleG = new THREE.CylinderGeometry(0.06, 0.08, 3.4, 6).translate(0, 1.7, 0), headG = new THREE.BoxGeometry(0.3, 0.9, 0.25).translate(0, 3.2, 0), lampG = new THREE.CircleGeometry(0.09, 10);

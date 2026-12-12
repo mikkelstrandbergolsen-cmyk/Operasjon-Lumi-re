@@ -15,7 +15,9 @@ STEP = r"""(() => { const sd = STORY.side; if (!sd) return 'ferdig';
     case 'chase': tp(A(S.who), 0.6); break;
     case 'tail': { const a = A(S.who); PL.x = a.x + 10; PL.z = a.z + 10; if (a.done) {} break; }
     case 'photo': nextStep(); break;
-    case 'stealth': tp(STORY.st.goal); IN.act = true; break;
+    case 'stealth': { const g0 = STORY.st.goal;   // vent til ingen vakt ser målet, slik en spiller ville gjort
+      const seen = S.guards.some(id => { const g = A(id), dx = g0.x - g.x, dz = g0.z - g.z, d = Math.hypot(dx, dz); let da = Math.atan2(dx, dz) - g.a; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI; return d < 17 && Math.abs(da) < 0.75; });
+      if (seen){ PL.x = g0.x + 30; PL.z = g0.z + 30; return 'venter på vakta'; } tp(g0); IN.act = true; break; }
     case 'escort': { const v = A(S.who); tp(STORY.st.to); v.x = STORY.st.to.x + 1; v.z = STORY.st.to.z; break; }
     case 'when': setTime(S.from + 0.1); break;
     case 'nextday': lo().day++; break;
@@ -50,7 +52,7 @@ async def main():
             r = await pg.evaluate(f"""(() => {{ const Q = SQ.find(q => q.id === '{Q}'), I = inf(Q.giver); lo().trust[I.id] = 2; lo().met[I.id] = lo().day + 1; I.p = I.at(); PL.x = I.p.x + 1; PL.z = I.p.z; infTalk(I); const b = [...document.querySelectorAll('#info-btn button')].find(b => b.textContent.startsWith('Oppdrag')); if (!b) return 'ingen knapp'; b.click(); return 'ok'; }})()""")
             await pg.wait_for_timeout(400)
             log = []; last = None; n = 0
-            for i in range(400):
+            for i in range(700):   # skygging av gjesten i S10 tar ca. 5 min (444 m i gangfart)
                 s = await pg.evaluate(STEP)
                 if s != last: log.append(s); last = s
                 if s == 'ferdig': break

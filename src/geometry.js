@@ -57,6 +57,27 @@ function footRange(b){
     });
   return [low,high];
 }
+// Asfalt: innenfor halve veibredden fra en bilvei, eller i en kryssplate. segs: forhåndsfiltrerte segmenter for fart.
+function inAsphalt(x,z,segs,js){
+  for(const [a,b,w] of segs||roadSegs(x,z,60)){const dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=Math.max(0,Math.min(1,t));if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<=w/2)return true}
+  for(const j of js||juncs(x,z,60))if(Math.hypot(x-j.x,z-j.z)<=j.w/2)return true;
+  return false;
+}
+function roadSegs(x,z,R){const out=[];for(const r of C.roads){if(!CARK.has(r.k))continue;for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i];if(Math.min(a[0],b[0])>x+R||Math.max(a[0],b[0])<x-R||Math.min(a[1],b[1])>z+R||Math.max(a[1],b[1])<z-R)continue;out.push([a,b,r.w])}}return out}
+function juncs(x,z,R){return [...(W.junctions||new Map()).values()].filter(j=>j.n>=2&&Math.hypot(j.x-x,j.z-z)<R+j.w)}
+// Gangfelt fra kant til kant: kutt stripen der den går inn på fortauet, og forleng den der den stopper i kjørebanen.
+function crossEdges(path){
+  const a=path[0],b=path[path.length-1],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5)return null;
+  const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,segs=roadSegs(mx,mz,L/2+30),js=juncs(mx,mz,L/2+30);
+  const step=.1,s0=-16,flags=[];for(let s=s0;s<=L+16;s+=step)flags.push(inAsphalt(a[0]+ux*s,a[1]+uz*s,segs,js));
+  let best=null;for(let i=0;i<flags.length;){if(!flags[i]){i++;continue}let k=i;while(k<flags.length&&flags[k])k++;
+    const lo=s0+i*step,hi=s0+(k-1)*step,mid=L/2,score=(lo<=mid&&hi>=mid?1e3:0)+(hi-lo);if(!best||score>best[2])best=[lo,hi,score];i=k}
+  if(!best||best[1]-best[0]<2.5||best[1]-best[0]>32)return null;
+  if(best[0]<=s0+step||best[1]>=L+16-step)return null;   // veien fortsetter langs stripen: ikke et ekte tverrgående gangfelt
+  const A=[a[0]+ux*(best[0]-.3),a[1]+uz*(best[0]-.3)],B=[a[0]+ux*(best[1]+.3),a[1]+uz*(best[1]+.3)];
+  for(const e of [A,B])if(inAsphalt(e[0],e[1],segs,js)||!walkable(e[0],e[1],.12))return null;   // slutter i en annen vei, i sjøen eller i et hus
+  return [A,B];
+}
 function crossing(path){
   const a=path[0],b=path[path.length-1],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
   if(len<.5)return path;

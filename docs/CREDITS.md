@@ -16,6 +16,7 @@ Lisens: CC0 1.0 (fri bruk, kreditering ikke påkrevd, men gitt her).
 | `skifer_farge.jpg`, `skifer_normal.jpg` | [Roof Slates 03](https://polyhaven.com/a/roof_slates_03) | Rob Tuytel | Farget til skifergrå (#4a4f56) |
 | `stein_farge.jpg`, `stein_normal.jpg` | [Sandstone Blocks 08](https://polyhaven.com/a/sandstone_blocks_08) | Rob Tuytel | Farget til lys grå stein (#b8b4aa) |
 | `kobber_farge.jpg` | [Metal Plate 02](https://polyhaven.com/a/metal_plate_02) | Rob Tuytel | Farget til irret kobber (#5f9c82) |
+| `asfalt_farge.jpg`, `asfalt_normal.jpg` | [Asphalt 02](https://polyhaven.com/a/asphalt_02) | Rob Tuytel | Nesten avfarget til grå (sRGB-snitt 0,33), 512 px. Brukes direkte i motoren for alle bilveier (3 x 3 m per gjentak) |
 
 Prøvd, men ikke brukt i spillet: [Corrugated Iron 02](https://polyhaven.com/a/corrugated_iron_02) (Jenelle van Heerden, Sergej Majboroda).
 

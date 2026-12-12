@@ -204,7 +204,7 @@ function cloudSky(){
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(p,3));
  const mat=new THREE.LineBasicMaterial({color:0xc7dcf3,transparent:true,opacity:.38,depthWrite:false});noTerrain(mat);
  weather.rain=new THREE.LineSegments(geo,mat);weather.rain.frustumCulled=false;weather.rain.visible=false;scene.add(weather.rain);
- weather.road=W.terrMeshes.find(o=>o.material.map===TX.roadW)?.material;
+ weather.road=W.terrMeshes.find(o=>o.material.userData.road)?.material;
 }
 function coastTick(dt){
  weather.time.value=G.t;
