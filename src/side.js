@@ -188,11 +188,12 @@ function sqStart(Q){
 }
 /* rydder bare sideoppdragets egne figurer og gjenstander */
 function sideClear(){ for (const k in STORY.actors) if (/^s\d+_/.test(k)){ STORY.actors[k].remove(); delete STORY.actors[k]; } const c0 = STORY.side ? STORY.side.c0 : 0, cs = STORY.cones || []; for (const c of cs.slice(c0)) scene.remove(c); STORY.cones = cs.slice(0, c0); UI.meter(-1); UI.timer(-1); document.body.classList.remove('photo'); if (SQS.lightM){ scene.remove(SQS.lightM); SQS.lightM = null; } }
+/* valgene huskes i sqx().f (f.eks. trygt hus i S7) */
 function sideEndRun(ok){
   const sd = STORY.side; if (!sd) return; sideClear(); STORY.side = null;
   const m = sd.main; STORY.step = m.step; STORY.st = m.st || {}; STORY.cine = null; UI.objective(m.obj, m.target); if (m.photo) document.body.classList.add('photo');
   if (!ok) return;
-  const Q = sd.Q, L = lo(); sqx().done.push(Q.id); PHONE.label = 'Sideoppdrag: ' + Q.title; STORY.money += Q.reward;
+  const Q = sd.Q, L = lo(); sqx().done.push(Q.id); (sqx().f || (sqx().f = {}))[Q.id] = Object.keys(sd.f); PHONE.label = 'Sideoppdrag: ' + Q.title; STORY.money += Q.reward;
   L.trust[Q.giver] = Math.min(5, (L.trust[Q.giver] || 1) + 1); if (Q.after) Q.after();
   evAdd('side_' + Q.id); UI.toast(`Sideoppdrag fullført: ${Q.title}  +${Q.reward.toLocaleString('nb-NO')} kr`); storySave();
 }

@@ -455,3 +455,42 @@ Steg kan kreve et flagg fra et valg (`if`/`not`).
 - Lysmerket på Bystranda tar [E]-tasten hvis du står rett på det i S12.
 
 Bilder: `docs/screenshots/sideoppdrag/`.
+
+
+## Varme (12.12.2026)
+
+Varmesystemet fra LORE-planen (del 3.5) er laget i `src/heat.js`. Når du roter i hemmelighetene, legger ordenen merke til deg.
+
+**Hva gir varme:**
+
+| Kilde | Varme |
+|---|---|
+| Lysmerke funnet | +6 |
+| Hovedoppdrag fullført | +8 |
+| Sideoppdrag | +5 (S5, S7, S9, S10 og S12 gir 8–12) |
+| Fartsbot | +3 |
+| Storgevinst på kasinoet | +4 |
+
+**Hva senker varmen:**
+- Tid: 3 per spilltime ute, 8 hjemme, men bare 1 hjemme hvis bilen står utenfor.
+- Trygt hus ved Kunstsiloen: 14 per time. Det finnes bare hvis du lot Tobias være i fred i S7.
+- Nytt antrekk i garderoben: −15, én gang per spilldag.
+- Riste av deg skyggen: −8. Konfrontere ham: −12.
+
+**Nivåer:**
+
+| Nivå | Varme | Hva skjer |
+|---|---|---|
+| Lagt merke til | 25 | Varsel i HUD |
+| Skygget | 50 | En mann i grå frakk følger etter deg på 14–22 m. Avisa skriver om grå frakker. |
+| Jaktet | 75 | Meldinger kommer 40–100 s forsinket, og en svart bil med en mann venter utenfor hjemmet |
+
+Skyggen dukker bare opp i byen, ute, til fots og når du ikke er midt i skygging, jakt, sniking eller eskorte. Varmen lagres i `PHONE.extra.heat`. Det er et nytt felt, så gamle lagringer virker som før og starter på 0.
+
+**Test:** `tests/heat_check.py` gikk gjennom alle nivåene, risting og konfrontasjon, forsinket melding, bil ved hjemmet, antrekk (bare én gang per dag), nedkjøling og lagring, uten sidefeil.
+
+**Fikset underveis:** En kommentar i `side.js` slukte resten av linja, så sideoppdragene sluttet å betale ut. Det ble oppdaget av `side_check` og rettet.
+
+**Kjent:** Skyggen går rett mot deg langs fortauet og bruker ikke A*-stien. I trange bakgårder kan han sette seg fast og blir da ristet av.
+
+Bilder: `docs/screenshots/varme/`.

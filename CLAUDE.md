@@ -38,6 +38,7 @@ Spillet er én selvstendig HTML-fil: build.py limer inn three.js, GLTFLoader (pa
 - `data/city.json` – bydata generert av `tools/city.py` fra `data/osm-raw/*.osm` (bare de to første filene brukes nå: Kvadraturen og Odderøya).
 - `data/flekk.json` + `data/terrain_flekk.*` – Flekkerøya (nordre del), laget med `tools/city.py --flekk` og `tools/terrain.py --flekk` fra `data/osm-raw/flekkeroy-overpass.osm`. Fastlandet i utsnittet vises som sjø.
 - `src/side.js` – 12 sideoppdrag (S1–S12), ett per informant når tilliten er minst ★★. Kjører på samme motor via `curM()` i story.js. Hovedoppdraget står på vent og fortsetter der det slapp. Nye stegtyper: `choice`, `when`, `nextday`, `drive`, `cargo`, `need` og `look`, og steg kan ha `if`/`not` (flagg fra valg). Ferdige oppdrag ligger i `PHONE.extra.side.done`.
+- `src/heat.js` – varme (0–100, `PHONE.extra.heat`). Stiger av lysmerker, sideoppdrag, hovedoppdrag, fartsbøter og storgevinst (via `evAdd`). Synker over tid, raskere hjemme og i det trygge huset (S7, valget «quiet»), og med nytt antrekk én gang per spilldag. Nivå 25: varsel i HUD. Nivå 50: skygge i grå frakk som kan ristes av (over 75 m i 12 s) eller konfronteres [E]. Nivå 75: meldinger kommer forsinket (avlytting), og en svart bil står utenfor hjemmet.
 - `src/region.js` – regioner. `REGION` ('by' eller 'flekk') settes i build.py fra `localStorage` `lk-region`, og `CITY`/`TERR_META` velges etter den. Sjøtaxi fra gjestehavna og fra brygga på Flekkerøya lagrer, bytter `lk-region` og laster siden på nytt. Oppdragene i akt 1 står på pause på Flekkerøya (`nextStep`, `spawnList`, `storyUpdate` og banneret gjør ingenting der). Landemerker, Fiskebrygga, kasino og spesialbutikker finnes bare i byen. Nytt spill starter alltid i byen.
 - `assets/ubc_m.glb`, `ubc_f.glb` – figurer fra Quaternius «Universal Base Characters» (CC0), pakket av `tools/chars.py` (kropp, øyne, bryn, frisyrer, glattet kropp og klessoner `_ZONE`). `BodyLo` er en forenklet kropp (2 600 trekanter, laget med `tools/decimate.py`) med samme punkter som `Body`, og den brukes lenger unna enn 10 m. `ubc_skin.json` er mørk hudtekstur. `anims.glb` er Xbot-animasjoner fra three.js-eksemplene, retargetet til UE-skjelettet via `UE2MX`. Se `assets/LISENSER.md`.
 - Figurenes utseende (`look`): `top`, `bot`, `shoe`, `sleeve` (0 = korte ermer), `jacket` (dress med skjorte), `tie`/`tieC`, `skin` (0/1), `hair` (indeks), `hairC`, `beard`, `hat`/`hatC`, `height`, `wide`. Klærne farges i shaderen (`avBodyMat`), hatten er en fedora på hodebeinet.
@@ -57,6 +58,7 @@ python3 tools/build.py test.html --local
 python3 tests/csp_check.py          # figurene laster under artifact-sikkerhetsregler (skal si AV.ready = True)
 python3 tests/playthrough.py        # jukser seg gjennom alle 7 oppdrag til poker – skal ende med FERDIG
 python3 tests/side_check.py         # spiller gjennom sideoppdragene S1–S12 (alle skal få done: true)
+python3 tests/heat_check.py         # varmesystemet: nivåer, skygge, avlytting, bil, antrekk
 python3 tests/screenshots.py "navn=JS-uttrykk" ...   # skjermbilder til tests/shots/
 ```
 

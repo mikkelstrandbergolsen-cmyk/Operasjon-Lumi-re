@@ -90,6 +90,8 @@ Bankieren **Lucien Lacroix** hvitvasker penger gjennom Casino Lumière, Fiskebry
 - Hver rang låser opp utstyr i «Q-verkstedet»: kikkert, dirk, sporingsbrikke, mikrofon, nattkamera, scooter og båt. Utstyret gir **nye måter å løse oppdrag på**, ikke bare større tall.
 
 ### 3.5 «Varme»: ordenen legger merke til deg
+
+> Status 12.12.2026: laget i `src/heat.js`. Nivåene er Lagt merke til (25), Skygget (50) og Jaktet (75). Varmen synker over tid, hjemme, med nytt antrekk (én gang per dag) og i det trygge huset fra S7.
 - Når du roter i hemmelighetene, stiger varmen.
 - Konsekvenser: du blir skygget av folk i grå frakk, telefonen avlyttes (meldinger kommer forsinket), og du kan bli møtt av en bil utenfor leiligheten.
 - Varmen senkes ved å ligge lavt, bytte antrekk (klesbutikken) eller bruke trygge hus.

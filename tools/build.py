@@ -34,6 +34,6 @@ s += '\nconst CITY_FLEKK = ' + open(p('data/flekk.json')).read() + ';'
 s += '\nconst CITY = REGION === "flekk" ? CITY_FLEKK : CITY_BY;</script>'
 tr = lambda suf: ('{ meta: ' + open(p('data/terrain' + suf + '.json')).read() + ', png: "' + base64.b64encode(open(p('data/terrain' + suf + '.png'), 'rb').read()).decode() + '" }')
 s += '\n<script>const TERR_ALL = { by: ' + tr('') + ', flekk: ' + tr('_flekk') + ' }; const TERR_META = TERR_ALL[REGION].meta, TERR_PNG = TERR_ALL[REGION].png;</script>'
-for f in ['engine.js', 'landmarks.js', 'actors.js', 'life.js', 'story.js', 'home.js', 'casino.js', 'drive.js', 'audio.js', 'season.js', 'street.js', 'post.js', 'lobby.js', 'main.js', 'phone.js', 'homelife.js', 'shop.js', 'people.js', 'lore.js', 'side.js', 'region.js']: s += '\n<script>\n' + open(p('src', f)).read() + '\n</script>'
+for f in ['engine.js', 'landmarks.js', 'actors.js', 'life.js', 'story.js', 'home.js', 'casino.js', 'drive.js', 'audio.js', 'season.js', 'street.js', 'post.js', 'lobby.js', 'main.js', 'phone.js', 'homelife.js', 'shop.js', 'people.js', 'lore.js', 'side.js', 'heat.js', 'region.js']: s += '\n<script>\n' + open(p('src', f)).read() + '\n</script>'
 h = open(p('src/page.html')).read().replace('<!--SCRIPTS-->', s)
 open(p(out), 'w').write(h); print(out, len(h))
