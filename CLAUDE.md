@@ -26,6 +26,7 @@ Spillet er én selvstendig HTML-fil: build.py limer inn three.js, GLTFLoader (pa
 - `src/home.js` – startleiligheten + generelt interiørsystem (`G.inside = 'home' | 'casino'`, `enterInterior`, `exitInterior`).
 - `src/casino.js` – Casino Lumière: fasade, interiør, blackjack, rulett, pokerrommet (finalen i oppdrag 7).
 - `src/season.js` – årstid (`lk-season`): vinter med skøytebane på Torvet, snø og julelys. Sommer er standard.
+- `src/street.js` – gatemøbler, trafikkskilt, gatenavnskilt, holdeplassdetaljer og markeringer i veibanen, slått sammen per rute på 200 m.
 - `src/post.js` – lys og bildebehandling: miljøkart (speiling), renderkjede på høy grafikk (bloom, gradering), kontaktskygger. Tegn med `renderFrame(scene)`, ikke `renderer.render`.
 - `src/lobby.js` – hovedmeny, karakterredigering (`lk-look`), Firebase-innlogging og skylagring.
 - `src/main.js` – oppstart og hovedløkke.

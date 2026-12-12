@@ -131,6 +131,7 @@ function playerUpdate(dt){
     if (G.inside){ [nx, nz] = homeCollide(nx, nz); PL.x = nx; PL.z = nz; }
     else {
     [nx, nz] = pushOut(nx, nz, 0.32);
+    if (STREET.props.size) [nx, nz] = propPush(nx, nz, 0.3);
     for (const k in STORY.actors){ const a = STORY.actors[k], ex = nx - a.x, ez = nz - a.z, e = Math.hypot(ex, ez); if (e < 0.75 && e > 0.001){ nx = a.x + ex / e * 0.75; nz = a.z + ez / e * 0.75; } }
     for (const n of NPC.list){ if (n.dead || n.x === undefined) continue; const ex = nx - n.x, ez = nz - n.z, e = Math.hypot(ex, ez); if (e < 0.6 && e > 0.001){ nx = n.x + ex / e * 0.6; nz = n.z + ez / e * 0.6; } }
     if (onLand(nx, nz)){ PL.x = nx; PL.z = nz; } else if (onLand(nx, PL.z)) PL.x = pushOut(nx, PL.z, 0.32)[0]; else if (onLand(PL.x, nz)) PL.z = pushOut(PL.x, nz, 0.32)[1];

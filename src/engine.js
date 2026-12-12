@@ -192,7 +192,12 @@ const TX = {};
 function makeTextures(){
   // asfalt med oppmerking: u på tvers (0..1), v langs (1 = 6 m)
   { const c = cnv(128, 256), g = c.getContext('2d'); g.fillStyle = '#4a4c50'; g.fillRect(0, 0, 128, 256); noise(g, 128, 256, 3500, 40, 110, 0.35);
-    TX.road = tex(c); const c2 = cnv(128, 256), g2 = c2.getContext('2d'); g2.drawImage(c, 0, 0); g2.fillStyle = 'rgba(236,190,52,.92)'; g2.fillRect(62, 0, 4, 120); TX.road2 = tex(c2);
+    TX.road = tex(c);
+    { const w = cnv(128, 256), gw = w.getContext('2d'); gw.drawImage(c, 0, 0);
+      for (const u of [0.22, 0.36, 0.64, 0.78]){ const gr = gw.createLinearGradient((u - 0.09) * 128, 0, (u + 0.09) * 128, 0); gr.addColorStop(0, 'rgba(20,20,22,0)'); gr.addColorStop(0.5, 'rgba(20,20,22,0.09)'); gr.addColorStop(1, 'rgba(20,20,22,0)'); gw.fillStyle = gr; gw.fillRect(0, 0, 128, 256); }
+      for (const [u0, u1] of [[0, 0.07], [1, 0.93]]){ const gr = gw.createLinearGradient(u0 * 128, 0, u1 * 128, 0); gr.addColorStop(0, 'rgba(18,18,20,0.35)'); gr.addColorStop(1, 'rgba(18,18,20,0)'); gw.fillStyle = gr; gw.fillRect(0, 0, 128, 256); }
+      TX.roadW = tex(w); }
+    const c2 = cnv(128, 256), g2 = c2.getContext('2d'); g2.drawImage(c, 0, 0); g2.fillStyle = 'rgba(236,190,52,.92)'; g2.fillRect(62, 0, 4, 120); TX.road2 = tex(c2);
     const z = cnv(64, 64), gz = z.getContext('2d'); gz.fillStyle = 'rgba(245,245,240,.92)'; gz.fillRect(0, 0, 64, 32); TX.zebra = tex(z, 0, true); }
   // fortau: betongheller (1 tekstur = 2 m)
   { const c = cnv(256, 256), g = c.getContext('2d'); g.fillStyle = '#b9b4ab'; g.fillRect(0, 0, 256, 256); noise(g, 256, 256, 4000, 150, 210, 0.25);
@@ -389,7 +394,7 @@ function buildRoads(){
   for (const j of JN.values()){ if (j.n < 2) continue; disc(asph, j.x, j.z, j.w / 2, GROUND + 0.03); if (j.s) disc(walk, j.x, j.z, j.w / 2 + j.s, GROUND + 0.03); }
   const add = (gb, m, L) => { const me = groundLayer(new THREE.Mesh(gb.build(), m), L); scene.add(me); return me; };
   add(foot, (() => { const fm = mat(TX.walk.clone(), { off: 6, color: lin('#e0d8c8') }); fm.map.repeat.set(0.5, 0.5); fm.map.needsUpdate = true; return fm; })(), 6);
-  add(walk, mat(TX.walk, { off: 7 }), 7); add(cob, mat(TX.cobble, { off: 8 }), 8); add(asph, mat(TX.road, { off: 9 }), 9); add(curb, mat(TX.flat, { off: 10, color: lin('#9c9a94') }), 10);
+  add(walk, mat(TX.walk, { off: 7 }), 7); add(cob, mat(TX.cobble, { off: 8 }), 8); add(asph, mat(TX.roadW, { off: 9 }), 9); add(curb, mat(TX.flat, { off: 10, color: lin('#9c9a94') }), 10);
   for (const t of [TX.walk, TX.cobble]) t.repeat.set(1, 1);
   { const w = Math.ceil(BB[2] - BB[0]), h = Math.ceil(BB[3] - BB[1]), c = cnv(w, h), g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineJoin = 'round';
     for (const r of C.roads){ if (!CARK.has(r.k) && r.k !== 'pedestrian') continue; g.lineWidth = r.w + 6; g.beginPath(); r.p.forEach((q, i) => { const x = q[0] - BB[0], z = q[1] - BB[1]; i ? g.lineTo(x, z) : g.moveTo(x, z); }); g.stroke(); }
@@ -501,7 +506,8 @@ function buildMarkings(){
         g.add(new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.06, 0.4).translate(xc, 0.48, z1 - 0.3), shM));
         for (const lx of [x0 + 0.1, x0 + 3.3]) g.add(new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.4, 0.08).translate(lx, 1.2, z0 + 0.05), shM));
         parts = parts.concat([[x0, z0], [x0 + 3.4, z0], [x0, z1], [x0 + 3.4, z1]]); } }
-    W.stopParts.push({ n: st.n, pts: parts.map(([lx, lz]) => L2W(lx, lz)), shelter: parts.length > 1 }); scene.add(g); }
+    const sp = { n: st.n, pts: parts.map(([lx, lz]) => L2W(lx, lz)), shelter: parts.length > 1, f: { x: sx, z: sz, c: oz, s: ox, a: Math.atan2(ox, oz) }, L2W, so, rw, z0, z1, big: nr.r.w >= 9 || ['primary', 'secondary', 'trunk'].includes(nr.r.k) };
+    if (sp.shelter){ const x0 = parts[1][0]; sp.wx = x0 < 0 ? x0 : x0 + 3.4; } W.stopParts.push(sp); scene.add(g); }
 }
 function onCarriage(x, z, r = 0){ if (!W.carr) return false; const W0 = Math.ceil(BB[2] - BB[0]); for (const [dx, dz] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]){ const ix = Math.floor(x + dx - BB[0]), iz = Math.floor(z + dz - BB[1]); if (ix >= 0 && iz >= 0 && ix < W0 && W.carr[iz * W0 + ix]) return true; } return false; }
 function lenOf(p){ let L = 0; for (let i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return L; }

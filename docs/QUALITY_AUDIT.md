@@ -181,3 +181,14 @@ Til slutt i fasen:
 - Synsfelt-sjekken for terrenget hopper over ShaderMaterial (fullskjermflater og himmel løftes ikke).
 - Ikke gjort ennå: SSAO (for dyrt på mobil, vurderes på høy senere), skyggekart som følger spilleren tettere, three.js-oppgradering (spør Mikkel først).
 - Bilder: `docs/screenshots/grafikk-3.1-for/` og `grafikk-3.1-etter/`.
+
+### 3.3 Gata (src/street.js)
+- Gatemøbler: benker, blomsterkasser, søppelkasser og sykkelstativ langs gågatene. Pullerter der gågater møter bilveier. Kafébord med parasoll ved kafeer og restauranter i gågatene og på Fiskebrygga. Langs bilveiene står søppelkasser, sykkelstativ ved butikker, p-automater og postkasser i møbelsonen ved kantsteinen.
+- Plassering: aldri i kjørebanen, inne i hus eller i sjøen, og med avstand til lykter, holdeplasser, lyskryss, trær, fotgjengerfelt, fontener, statuen og skøytebanen. Spilleren kolliderer med møblene (`propPush`).
+- Trafikkskilt (høyrekjøring, skiltet vender mot trafikken): fotgjengerfelt, 30-sone inn i boliggater, envei ved inngangen og innkjøring forbudt ved utgangen av enveiskjørte gater (bare der gata virkelig begynner og slutter, ikke ved skjøter mellom OSM-biter), parkering og busslomme.
+- Gatenavnskilt i kryssene med de ekte gatenavnene. Utforming (blå plate, hvit tekst) MÅ VERIFISERES mot Kristiansands skilt.
+- Holdeplasser: rutetabell og sanntidsskjerm på stolpen, og parodireklame (Sør-Taxi, Brusland, Casino Lumière) på sideveggen i skuret.
+- Asfalt: slitte hjulspor og mørkere kant ved kantsteinen (egen tekstur for veibåndene). Kumlokk, sluk, lappet asfalt og oljeflekker som markeringer. Ikke på lav grafikk.
+- Ytelse: alt slås sammen per rute på 200 m (farger, skilttekstur, markeringer), altså maks tre tegnekall per rute. Rutene skjules etter avstand (230/320/420 m for lav/middels/høy). Omtrent 50k trekanter totalt. Audit på iPhone: +30–50 tegnekall og +20–40k trekanter på de faste stedene.
+- Ikke gjort: våt asfalt (venter på vær), sanntidsskjermen er statisk.
+- Bilder: `docs/screenshots/grafikk-3.3-for/` og `grafikk-3.3-etter/`.
