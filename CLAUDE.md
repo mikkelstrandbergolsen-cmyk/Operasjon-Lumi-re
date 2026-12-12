@@ -5,7 +5,10 @@ Nettleserspill (three.js r128) i James Bond / Casino Royale-stil, satt i Kristia
 ## Hovedversjon (fra 12.12.2026)
 - Dette repoet er hovedrepoet og publiseres på https://mikkelstrandbergolsen-cmyk.github.io/Operasjon-Lumi-re/.
 - Innholdet er den **gamblingfrie utgaven** (tidligere det private repoet Lumiere-Fri). Det finnes ingen bordspill, og kasinoet er **Salong Lumière** med et arkiv i oppdrag 7. Lagringen bruker prefikset `lk-fri-`. Ikke legg pengespill tilbake.
-- Den gamle utgaven med kasino ligger urørt i grenen `kasino-utgave`, bare som arkiv. Lumiere-Fri er en privat sikkerhetskopi, så ikke jobb der.
+- Den gamle utgaven med kasino ligger urørt i grenen `kasino-utgave`, bare som arkiv. Ikke bygg videre på den.
+- Lokal arbeidsmappe er `~/Documents/Lumiere-Fri` med `origin` = dette repoet. GitHub-repoet `Lumiere-Fri` (remote `backup`) er en privat sikkerhetskopi som ikke oppdateres lenger. Mappa `~/Documents/Operasjon-Lumi-re` er en gammel klone.
+- Ved første oppstart kopieres gamle `lk-*`-nøkler til `lk-fri-*` (build.py, merket `lk-fri-migr`), så spillere fra kasino-utgaven beholder fremdriften.
+- Bygg `index.html` uten `--local` (three.js fra cdnjs) før push.
 - `VISUAL_PROGRESS.md` er overleveringsnotatet mellom Claude Code og Codex. Les det først, og oppdater det fortløpende.
 - Det som står om kasino, blackjack, rulett og poker lenger ned, gjelder bare `kasino-utgave`.
 

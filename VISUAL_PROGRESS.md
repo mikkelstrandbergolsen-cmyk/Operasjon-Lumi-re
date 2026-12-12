@@ -1,12 +1,14 @@
 # Fremdrift
 
+Hovedrepo: `mikkelstrandbergolsen-cmyk/Operasjon-Lumi-re` (offentlig, GitHub Pages). Grenen `kasino-utgave` er bare et arkiv av den gamle versjonen. `Lumiere-Fri` på GitHub er en privat sikkerhetskopi.
+
 Sist oppdatert 2026-12-12 av Claude etter at Codex stoppet midt i arbeidet.
 
 ## Status for hver fase
 
 | Fase | Status |
 |---|---|
-| Gjenopprettingspunkt | Ferdig. Git-repo (privat, `mikkelstrandbergolsen-cmyk/Lumiere-Fri`). Første commit er Codex sin tilstand uendret. `startpunkt.tgz` ligger lokalt (ikke i git), kontrollsum i `startpunkt.sha256`. |
+| Gjenopprettingspunkt | Ferdig. Hovedrepo `Operasjon-Lumi-re`, sikkerhetskopi i det private `Lumiere-Fri`. Første commit er Codex sin tilstand uendret. `startpunkt.tgz` ligger lokalt (ikke i git), kontrollsum i `startpunkt.sha256`. |
 | 1 Geometri | Delvis. Ganglinjer: 0 av 27 107 punkter i hus. Tegnede fortausbiter: 0 av 28 841. Bygg: 0 svever, 0 under bakken av 1 828. Gangfelt: testen krever fortsatt bare ett punkt i kjørebanen, ikke begge ender mot fortau. Overlappende grunnflater: 23 kandidater i byen, ikke rettet. |
 | 2 Vegetasjon | Delvis. 16 tremodeller (8 arter x 2) og 3 busker fra `tools/blender/kyst.py`, med løvkort i nærheten (80-140 m). Bjørkebarken er mørknet, og løvteksturen holder seg innenfor kortet. Gress, blomster, lyng, mose: ikke gjort. |
 | 3 Fjell og terreng | Ikke gjort. Odderøya mangler svaberg og skog (se «Skog» og «Bakke» i `docs/visuell/etter`). |
@@ -33,7 +35,8 @@ Sist oppdatert 2026-12-12 av Claude etter at Codex stoppet midt i arbeidet.
 ## Slik fortsetter du
 
 ```
-python3 tools/build.py index.html --local && cp index.html test.html
+python3 tools/build.py test.html --local   # til testene
+python3 tools/build.py index.html           # til GitHub Pages
 python3 tests/csp_check.py            # AV.ready = True
 python3 tests/playthrough.py          # skal ende med FERDIG
 python3 tests/geo_check.py

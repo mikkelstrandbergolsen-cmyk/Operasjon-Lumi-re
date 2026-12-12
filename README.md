@@ -1,12 +1,12 @@
-# Operasjon Lumière – lokal etterforskningsutgave
+# Operasjon Lumière – Kristiansand 1:1
 
-Åpne [index.html](index.html) i nettleseren. Spillet har egen lokal lagring med prefikset `lk-fri-`. Innlogging og skytilkobling er slått av. Originalens lagringer blir ikke importert. Det er ingen publiseringsjobb i denne mappen.
+Gamblingfri etterforskningsutgave. Lagringen bruker prefikset `lk-fri-`, og lagringer fra den gamle kasino-utgaven kopieres over ved første oppstart. Innlogging og skylagring virker bare på GitHub-adressen. Den gamle utgaven ligger i grenen `kasino-utgave`.
 
 [Sammenlign sju kameravinkler](docs/sammenlign.html) • [Les gjennomgangen](docs/RAPPORT.md) • [Se kilder og verktøy](docs/KILDER.md)
 
 WASD eller piltastene styrer figuren. Bruk E ved dokumentene i Salong Lumière. Telefonen åpnes med Tab eller M.
 
-Bygg fra denne mappen med `python3 tools/build.py index.html --local`. Flagget inkluderer Three.js i filen. De interne navnene CAS, casino og casino.js er beholdt for å unngå å bryte koblinger mellom kart, dører, interiør, lyd og oppdrag. I spillet er stedet en salong med arkiv.
+Spill på https://mikkelstrandbergolsen-cmyk.github.io/Operasjon-Lumi-re/. Bygg `index.html` til GitHub Pages med `python3 tools/build.py index.html` (Three.js fra cdnjs), og `test.html` til testene med `--local` (Three.js inkludert). De interne navnene CAS, casino og casino.js er beholdt for å unngå å bryte koblinger mellom kart, dører, interiør, lyd og oppdrag. I spillet er stedet en salong med arkiv.
 
 ## Gjenta kontrollen
 
