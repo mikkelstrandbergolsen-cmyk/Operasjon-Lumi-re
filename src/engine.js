@@ -216,7 +216,8 @@ function makeTextures(){
       TX.roadWear = tex(w, 0, false); }
     // asfalt fra Poly Haven (asphalt_02, CC0), 3 x 3 m per gjentak
     { const L = new THREE.TextureLoader(), ld = (u, srgb) => { const t = L.load(u); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = MAXANI; if (srgb) t.encoding = THREE.sRGBEncoding; return t; };
-      TX.asph = ld(TEXJ.asfalt_farge, true); TX.asphN = ld(TEXJ.asfalt_normal, false); }
+      TX.asph = ld(TEXJ.asfalt_farge, true); TX.asphN = ld(TEXJ.asfalt_normal, false);
+      TX.berg = ld(TEXJ.berg_farge, true); }   // svaberg (rock_01, CC0)
     const z = cnv(64, 64), gz = z.getContext('2d'); gz.fillStyle = 'rgba(245,245,240,.92)'; gz.fillRect(0, 0, 64, 32); TX.zebra = tex(z, 0, true); }
   // fortau: betongheller (1 tekstur = 2 m)
   { const c = cnv(256, 256), g = c.getContext('2d'); g.fillStyle = '#b9b4ab'; g.fillRect(0, 0, 256, 256); noise(g, 256, 256, 4000, 150, 210, 0.25);
@@ -342,6 +343,23 @@ function asphaltMat(){
     s.fragmentShader = 'uniform sampler2D wearMap;\nvarying vec2 vWuv;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb *= texture2D(wearMap, vWuv).rgb;'); };
   return m;
 }
+/* svaberg: gress og skog går over i berg (Poly Haven rock_01) i bratte partier, lavt ved sjøen og i flekker.
+   Bare på Odderøya (z > 880) og på Flekkerøya, ikke i byparkene. */
+function rockify(m, skog = false){
+  if (!TERR.H || !TX.berg) return m;
+  const base = m.onBeforeCompile;
+  m.onBeforeCompile = function(s, r){ base.call(this, s, r); s.uniforms.bergMap = { value: TX.berg }; s.uniforms.bergZ = { value: REGION === 'flekk' ? -1e9 : 880 };
+    s.vertexShader = 'varying vec3 vBp; varying float vBn;\n' + s.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n vBp = (modelMatrix * vec4(transformed, 1.0)).xyz; vBn = objectNormal.y; vBp.y = terrH(vBp.xz);');
+    s.fragmentShader = 'uniform sampler2D bergMap; uniform float bergZ; varying vec3 vBp; varying float vBn;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      float bMask = smoothstep(bergZ - 30.0, bergZ + 30.0, vBp.z);
+      float bN = sin(vBp.x * 0.061 + sin(vBp.z * 0.023) * 2.0) * sin(vBp.z * 0.052 + sin(vBp.x * 0.031) * 1.7);
+      float bF = smoothstep(0.42, 0.62, smoothstep(0.13, 0.30, 1.0 - vBn) + smoothstep(5.0, 1.0, vBp.y) * 0.85 + bN * 0.3 - 0.1);
+      vec3 bT = texture2D(bergMap, vBp.xz / 3.5).rgb, bS = clamp((bT - 0.36) * 1.7 + 0.37, 0.05, 1.0) * vec3(0.98, 0.97, 0.97) * (0.85 + 0.15 * texture2D(bergMap, vBp.zx / 23.0).r / 0.36), bC = bS * bS;   // teksturen leses rå (sRGB), kvadrering gir omtrent lineær farge
+      ${skog ? 'diffuseColor.rgb *= mix(vec3(1.0), vec3(0.58, 0.55, 0.40), bMask * (0.55 + 0.3 * bN));   // skogbunn: mose og barnåler' : ''}
+      diffuseColor.rgb = mix(diffuseColor.rgb, bC, bF * bMask);`); };
+  m.customProgramCacheKey = () => skog ? 'berg-skog' : 'berg';
+  return m;
+}
 function groundLayer(mesh, layer){ mesh.userData.L = layer; if (TERR.H && mesh.geometry) mesh.geometry = terrNormalsGeo(tinClip(mesh.geometry, 0.15)); (W.terrMeshes || (W.terrMeshes = [])).push(mesh); mesh.renderOrder = 10 + layer; mesh.receiveShadow = true; return mesh; }
 /* bånd langs en linje (gater, fortau, brygger); off = sideforskyvning */
 /* fortau: bånd i biter på 2 m, og biter som havner inne i et hus tegnes ikke */
@@ -411,7 +429,7 @@ function buildGround(){
   }
   const water = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2), wm); water.position.set((BB[0] + BB[2]) / 2, 0, (BB[1] + BB[3]) / 2); water.receiveShadow = true; noTerrain(wm); scene.add(water); W.water = wm;
   // land med kaimur ned i vannet
-  const lg = terrFlat(C.land, GROUND, 0.2), lm = groundLayer(new THREE.Mesh(lg, mat(TX.ground)), 0); lm.material.depthWrite = false; lm.userData.big = true;
+  const lg = terrFlat(C.land, GROUND, 0.2), lm = groundLayer(new THREE.Mesh(lg, rockify(mat(TX.ground))), 0); lm.material.depthWrite = false; lm.userData.big = true;
   /* bunn: usynlig, grov kopi 2 m under bakken som bare skriver dybde, så bakketopper skjuler bakkelag som ligger bak */
   if (TERR.H){ const base = new THREE.Mesh(terrFlat(C.land, GROUND - 2, 1.5), new THREE.MeshBasicMaterial({ colorWrite: false })); base.renderOrder = -5; scene.add(base); W.terrBase = base; } lm.receiveShadow = true; scene.add(lm);
   const gb = new GB(), wc = lin('#ffffff');
@@ -426,7 +444,7 @@ function buildGround(){
   const byK = {}; for (const a of C.areas) (byK[a.k] = byK[a.k] || []).push([a.r, a.h]);
   const AM = { grass: [TX.grass, 0.05], wood: [TX.wood, 0.05], plaza: [TX.cobble, 0.09], beach: [TX.sand, 0.04], rock: [TX.rock, 0.04], pitch: [TX.grass, 0.06], parking: [TX.road, 0.07], quay: [TX.quay, 0.03] };
   const ORD = { quay: 1, parking: 2, beach: 2, rock: 2, wood: 3, grass: 3, pitch: 4, plaza: 5 };
-  for (const k in byK){ const [t, y] = AM[k] || [TX.ground, 0.03]; const m = groundLayer(new THREE.Mesh(terrFlat(byK[k], GROUND + 0.02, 0.2), mat(t, { off: ORD[k] || 1 })), ORD[k] || 1); m.userData.big = true; scene.add(m); if (k === 'parking'){ m.material.map = TX.flat.clone(); m.material.map.repeat.set(1 / 4, 1 / 4); m.material.map.needsUpdate = true; } }
+  for (const k in byK){ const [t, y] = AM[k] || [TX.ground, 0.03]; const m = groundLayer(new THREE.Mesh(terrFlat(byK[k], GROUND + 0.02, 0.2), (k === 'grass' || k === 'wood' ? m => rockify(m, k === 'wood') : x => x)(mat(t, { off: ORD[k] || 1 }))), ORD[k] || 1); m.userData.big = true; scene.add(m); if (k === 'parking'){ m.material.map = TX.flat.clone(); m.material.map.repeat.set(1 / 4, 1 / 4); m.material.map.needsUpdate = true; } }
   // brygger
   const pg = new GB(); for (const p of C.piers) ribbon(pg, p.p, Math.max(2.5, p.w), GROUND + 0.02, 0, 0, 2, WHITE);
   { const g = pg.build(); const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * 1.5); const m = new THREE.Mesh(g, mat(TX.deck)); m.receiveShadow = true; scene.add(m); }
@@ -434,7 +452,7 @@ function buildGround(){
 const CARK = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'living_street', 'service', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link']);
 const BIGK = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link']);
 function buildRoads(){
-  const asph = new GB(), asph2 = new GB(), walk = new GB(), cob = new GB(), foot = new GB(), curb = new GB(), JN = new Map(); W.junctions = JN;
+  const asph = new GB(), asph2 = new GB(), walk = new GB(), cob = new GB(), foot = new GB(), grus = new GB(), curb = new GB(), JN = new Map(); W.junctions = JN;
   for (const r of C.roads){
     const car = CARK.has(r.k); TERR.comp = r.b ? bridgeComp(r) : null;
     if (car){
@@ -445,7 +463,8 @@ function buildRoads(){
       for (const e of [r.p[0], r.p[r.p.length - 1]]){ const key = Math.round(e[0]) + ',' + Math.round(e[1]); const j = JN.get(key) || { x: e[0], z: e[1], n: 0, w: 0, s: 0 }; j.n++; j.w = Math.max(j.w, r.w); if (r.k !== 'service' && !r.b) j.s = Math.max(j.s, Math.max(r.sl || 2.6, r.sr || 2.6)); JN.set(key, j); }
       if (r.k !== 'service' || r.w >= 5) W.carLanes.push({ p: r.p, w: r.w, o: r.o, n: r.n });
     } else if (r.k === 'pedestrian' || r.k === 'living_street'){ ribbon(cob, r.p, r.w, GROUND + 0.03, 0, 3, 3, WHITE); W.lanes.push({ p: r.p, off: 0, w: r.w * 0.7 }); }
-    else { ribbon(foot, r.p, r.w, GROUND + 0.03, 0, 2, 2, WHITE); W.lanes.push({ p: r.p, off: 0, w: r.w * 0.5 }); }
+    else { const mz = r.p[r.p.length >> 1][1], gr = r.k === 'path' || r.k === 'track' || (REGION !== 'flekk' && mz > 880) || REGION === 'flekk' && r.k !== 'footway';   // grussti i terrenget, heller i byen
+      ribbon(gr ? grus : foot, r.p, r.w, GROUND + 0.03, 0, 2, 2, WHITE); W.lanes.push({ p: r.p, off: 0, w: r.w * 0.5 }); }
   }
   TERR.comp = null;
   // kryss: runde plater fyller hullene der veistykkene møtes
@@ -453,6 +472,10 @@ function buildRoads(){
   for (const j of JN.values()){ if (j.n < 2) continue; disc(asph, j.x, j.z, j.w / 2, GROUND + 0.03, true); if (j.s) disc(walk, j.x, j.z, j.w / 2 + j.s, GROUND + 0.03); }
   const add = (gb, m, L) => { const me = groundLayer(new THREE.Mesh(gb.build(), m), L); scene.add(me); return me; };
   add(foot, (() => { const fm = mat(TX.walk.clone(), { off: 6, color: lin('#e0d8c8') }); fm.map.repeat.set(0.5, 0.5); fm.map.needsUpdate = true; return fm; })(), 6);
+  { const c = cnv(256, 256), g = c.getContext('2d'), rr = rngSeed(4411); g.fillStyle = '#9a8f7c'; g.fillRect(0, 0, 256, 256);   // grus: småstein og jordflekker
+    for (let i = 0; i < 5200; i++){ const v = rr(); g.fillStyle = `rgba(${110 + v * 90},${100 + v * 82},${84 + v * 70},${0.5 + rr() * 0.5})`; g.beginPath(); g.arc(rr() * 256, rr() * 256, 0.6 + rr() * 1.8, 0, 6.29); g.fill(); }
+    for (let i = 0; i < 26; i++){ g.fillStyle = `rgba(70,58,40,${0.08 + rr() * 0.12})`; g.beginPath(); g.ellipse(rr() * 256, rr() * 256, 8 + rr() * 22, 5 + rr() * 12, rr() * 3, 0, 6.29); g.fill(); }
+    const t = tex(c); t.repeat.set(1, 1); add(grus, mat(t, { off: 6 }), 6); }
   add(cutWalk(walk), mat(TX.walk, { off: 7 }), 7); add(cob, mat(TX.cobble, { off: 8 }), 8); add(asph, asphaltMat(), 9);
   for (const t of [TX.walk, TX.cobble]) t.repeat.set(1, 1);
   { const w = Math.ceil(BB[2] - BB[0]), h = Math.ceil(BB[3] - BB[1]), c = cnv(w, h), g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineJoin = 'round';
@@ -666,17 +689,20 @@ function styleOf(b){
   if (t === 'public' || t === 'civic' || t === 'government' || t === 'townhall' || t === 'school' || n.includes('rådhus')){ kind = r() < 0.5 ? 'stone' : 'brick'; }
   { const cx = b.r[0][0], cz = b.r[0][1];
     if (Math.hypot(cx + 111, cz - 565) < 170 && b.h < 13 && !holyT(t)){ kind = 'wood'; roof = 'gable'; shop = r() < 0.5; fh = 2.9; bay = 2.6; b.__sea = true; }   /* sjøhusene på Fiskebrygga */
-    if (cz < -230 && b.h < 10 && !holyT(t) && kind !== 'plain'){ kind = 'wood'; roof = 'gable'; fh = 2.9; bay = 2.6; }   /* Posebyen */ }
+    if (cz < -230 && b.h < 10 && !holyT(t) && kind !== 'plain'){ kind = 'wood'; roof = 'gable'; fh = 2.9; bay = 2.6; }   /* Posebyen */
+    if (REGION === 'by' && cx > 470 && cx < 900 && cz > -260 && cz < 90 && L >= 3 && !holyT(t) && !b.mat && (t === 'apartments' || t === 'residential' || t === 'yes' || t === 'commercial' || t === 'office')){ kind = 'funk'; roof = 'flat'; b.__tangen = true; }   /* Tangen: moderne blokker (avgrensningen er omtrentlig, MÅ VERIFISERES) */ }
   if (kind === 'plaster' || kind === 'stone'){ const q = r(); if (q < 0.3) kind = 'arch'; else if (q < 0.5 && L >= 3) kind = 'funk'; }
   if (b.mat === 'wood') kind = 'wood'; if (b.mat === 'brick') kind = 'brick'; if (b.mat === 'glass') kind = 'glass';
   if (b.rs === 'gabled' || b.rs === 'hipped' || b.rs === 'half-hipped') roof = 'gable'; if (b.rs === 'flat') roof = 'flat'; if (['pyramidal', 'spire', 'cone', 'dome', 'onion'].includes(b.rs)) roof = 'pyramid';
   const pal = PAL[kind] || PAL.stone; let col = pal[Math.floor(r() * pal.length)]; if (b.c){ const cc = cssCol(b.c); if (cc) col = '#' + cc; }
   if(!b.c && !b.__sea && REGION==='by' && kind==='wood' && b.r[0][1] < -230)
     col=['#f5f2e8','#eceae3','#fff8ea','#e4e4dc','#f4eee0'][Math.abs(Math.round(b.r[0][0]+b.r[0][1]))%5];
+  if (b.__tangen && !b.c) col = ['#ecebe7', '#d9d6cf', '#5f5d5a', '#8c8277', '#ecebe7', '#b9b6ae'][Math.floor(r() * 6)];
+  if (!b.c && !b.rc && roof === 'gable' && kind === 'wood' && REGION === 'by' && b.r[0][1] < -230) b.rc = ['#9a4a33', '#8c3a2c', '#a85a3c', '#7a3326', '#3b3d42'][Math.abs(Math.round(b.r[0][0] * 3 + b.r[0][1])) % 5];   /* Posebyen: mest teglrøde tak (MÅ VERIFISERES) */
   const holy = holyT(t); if (holy) col = '#e4e1da'; if (b.__sea && !b.c) col = ['#9c2f22', '#c9842e', '#f2efe8', '#7a2a20', '#d9a441', '#f2efe8'][Math.floor(r() * 6)];
   const rc = b.rc && cssCol(b.rc) ? '#' + cssCol(b.rc) : (roof === 'gable' ? ['#8c3a2c', '#7a3326', '#3b3d42', '#2f3236', '#5a5d61', '#9a4a33'][Math.floor(r() * 6)] : ['#a7a8aa', '#9c9a94', '#b3b1aa', '#8f9296'][Math.floor(r() * 4)]);
   const rc2 = holy ? (roof === 'pyramid' ? '#5d8f7a' : '#4a4e53') : (roof === 'pyramid' ? '#4f5357' : rc);
-  return { kind, roof, shop, fh, bay, col, rc: rc2, L, holy };
+  return { kind, roof, shop, fh, bay, col, rc: rc2, L, holy, tangen: !!b.__tangen };
 }
 function nearStreet(x, z){ const ix = Math.floor(x - BB[0]), iz = Math.floor(z - BB[1]); if (!W.road || ix < 0 || iz < 0 || ix >= W.rw) return false; return W.road[iz * W.rw + ix] === 1; }
 function signedArea(r){ let a = 0; for (let i = 0; i < r.length; i++){ const p = r[i], q = r[(i + 1) % r.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; }
@@ -690,24 +716,36 @@ function obb(r){
 }
 const SHOPN = ['KAFFEBAREN', 'SØRLANDSBAKST', 'ANTIKVARIAT', 'BLOMSTER', 'FISKEHALLEN', 'APOTEK', 'BOKHANDEL', 'URMAKER', 'PIZZERIA', 'FRISØR', 'IS & VAFLER', 'SKOMAKER', 'KUNST', 'VINBAR', 'SYKKEL', 'BAKERI'];
 const AWN = ['#8a1f22', '#1f3d5a', '#2f5a3a', '#3a3a3a', '#7a5a1f', '#5a2a4a'];
+function boxQ(g, x, z, y0, y1, sx, sz, col, top = true){   /* akse-rettet boks uten bunn, til takdetaljer */
+  const P = [[x - sx, z - sz], [x + sx, z - sz], [x + sx, z + sz], [x - sx, z + sz]], N = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  for (let i = 0; i < 4; i++){ const a = P[i], c = P[(i + 1) % 4], [nx, nz] = N[i]; g.quad(g.vert(a[0], y0, a[1], nx, 0, nz, 0, 0, col), g.vert(a[0], y1, a[1], nx, 0, nz, 0, 0.2, col), g.vert(c[0], y1, c[1], nx, 0, nz, 0.2, 0.2, col), g.vert(c[0], y0, c[1], nx, 0, nz, 0.2, 0, col)); }
+  if (top) g.quad(g.vert(P[0][0], y1, P[0][1], 0, 1, 0, 0, 0, col), g.vert(P[3][0], y1, P[3][1], 0, 1, 0, 0, 0.2, col), g.vert(P[2][0], y1, P[2][1], 0, 1, 0, 0.2, 0.2, col), g.vert(P[1][0], y1, P[1][1], 0, 1, 0, 0.2, 0, col));
+}
 function facadeDetail(gbOf, st, a, c, nx, nz, L, base, eave, col){
   fronts(st,a,c,nx,nz,L,base,eave);
-  const ux = (c[0] - a[0]) / L, uz = (c[1] - a[1]) / L, R2 = rngSeed(Math.abs(Math.round(a[0] * 31 + a[1] * 17)) + 3);
+  const ux = (c[0] - a[0]) / L, uz = (c[1] - a[1]) / L, R2 = rngSeed(Math.abs(Math.round(a[0] * 31 + a[1] * 17)) + 3); R2(); R2();   // de første tallene er for like for nabofasader
+  const awn = R2() < 0.72;
   if (st.shop && eave - base > 6){
     // markise over butikkvinduene
-    const g = gbOf('awn'), ac = lin(AWN[Math.floor(R2() * AWN.length)]), w0 = 0.6, w1 = L - 0.6, y0 = base + 4.15, y1 = base + 3.55, o = 1.25;
+    const g = gbOf('awn'), ac = lin(AWN[Math.floor(R2() * AWN.length)]), w0 = 0.6, w1 = L - 0.6, y0 = base + 4.15, y1 = base + 3.55, o = awn ? 1.25 : 0;
     const P = (t, out, y) => [a[0] + ux * t + nx * out, y, a[1] + uz * t + nz * out];
     const p0 = P(w0, 0.05, y0), p1 = P(w1, 0.05, y0), p2 = P(w1, o, y1), p3 = P(w0, o, y1);
-    const v0 = g.vert(...p0, nx * 0.4, 0.9, nz * 0.4, 0, 0, ac), v1 = g.vert(...p1, nx * 0.4, 0.9, nz * 0.4, (w1 - w0) / 0.6, 0, ac), v2 = g.vert(...p2, nx * 0.4, 0.9, nz * 0.4, (w1 - w0) / 0.6, 1, ac), v3 = g.vert(...p3, nx * 0.4, 0.9, nz * 0.4, 0, 1, ac); g.quad(v0, v1, v2, v3);
-    const q0 = g.vert(...p3, nx, 0, nz, 0, 1, ac), q1 = g.vert(...p2, nx, 0, nz, (w1 - w0) / 0.6, 1, ac), q2 = g.vert(p2[0], y1 - 0.25, p2[2], nx, 0, nz, (w1 - w0) / 0.6, 1.2, ac), q3 = g.vert(p3[0], y1 - 0.25, p3[2], nx, 0, nz, 0, 1.2, ac); g.quad(q0, q1, q2, q3);
+    if (awn){ const v0 = g.vert(...p0, nx * 0.4, 0.9, nz * 0.4, 0, 0, ac), v1 = g.vert(...p1, nx * 0.4, 0.9, nz * 0.4, (w1 - w0) / 0.6, 0, ac), v2 = g.vert(...p2, nx * 0.4, 0.9, nz * 0.4, (w1 - w0) / 0.6, 1, ac), v3 = g.vert(...p3, nx * 0.4, 0.9, nz * 0.4, 0, 1, ac); g.quad(v0, v1, v2, v3);
+    const q0 = g.vert(...p3, nx, 0, nz, 0, 1, ac), q1 = g.vert(...p2, nx, 0, nz, (w1 - w0) / 0.6, 1, ac), q2 = g.vert(p2[0], y1 - 0.25, p2[2], nx, 0, nz, (w1 - w0) / 0.6, 1.2, ac), q3 = g.vert(p3[0], y1 - 0.25, p3[2], nx, 0, nz, 0, 1.2, ac); g.quad(q0, q1, q2, q3); }
     // skilt
     if (L > 5){ const sg = gbOf('sign'), k = Math.floor(R2() * SHOPN.length), sw = Math.min(L * 0.55, 5.5), t0 = (L - sw) / 2, y = base + 4.35, wc = lin('#ffffff');
       const u0 = (k % 4) / 4, v0s = Math.floor(k / 4) / 4; const s0 = P(t0, 0.12, y), s1 = P(t0 + sw, 0.12, y), s2 = P(t0 + sw, 0.12, y + 0.55), s3 = P(t0, 0.12, y + 0.55);
-      const e0 = sg.vert(...s0, nx, 0, nz, u0 + 0.25, 1 - v0s - 0.25, wc), e1 = sg.vert(...s1, nx, 0, nz, u0, 1 - v0s - 0.25, wc), e2 = sg.vert(...s2, nx, 0, nz, u0, 1 - v0s, wc), e3 = sg.vert(...s3, nx, 0, nz, u0 + 0.25, 1 - v0s, wc); sg.quad(e0, e1, e2, e3); }
+      const e0 = sg.vert(...s0, nx, 0, nz, u0 + 0.25, 1 - v0s - 0.25, wc), e1 = sg.vert(...s1, nx, 0, nz, u0, 1 - v0s - 0.25, wc), e2 = sg.vert(...s2, nx, 0, nz, u0, 1 - v0s, wc), e3 = sg.vert(...s3, nx, 0, nz, u0 + 0.25, 1 - v0s, wc); sg.quad(e0, e1, e2, e3);
+      if (L > 7 && R2() < 0.45){ // utstikkerskilt med jernarm, vinkelrett på fasaden
+        const t = R2() < 0.5 ? 0.9 : L - 0.9, yb = base + 4.9, h = 0.6, o0 = 0.25, o1 = 1.25, k2 = Math.floor(R2() * SHOPN.length), uu = (k2 % 4) / 4, vv = Math.floor(k2 / 4) / 4;
+        const b0 = P(t, o0, yb), b1 = P(t, o1, yb), b2 = P(t, o1, yb + h), b3 = P(t, o0, yb + h);
+        sg.quad(sg.vert(...b0, ux, 0, uz, uu, 1 - vv - 0.25, wc), sg.vert(...b1, ux, 0, uz, uu + 0.25, 1 - vv - 0.25, wc), sg.vert(...b2, ux, 0, uz, uu + 0.25, 1 - vv, wc), sg.vert(...b3, ux, 0, uz, uu, 1 - vv, wc));
+        const gi = gbOf('trim'), iron = lin('#2a2a2a'), a0 = P(t, 0, yb + h + 0.1), a1 = P(t, o1 + 0.1, yb + h + 0.1);
+        gi.quad(gi.vert(a0[0], a0[1] - 0.04, a0[2], 0, 1, 0, 0, 0, iron), gi.vert(a1[0], a1[1] - 0.04, a1[2], 0, 1, 0, 0, 0, iron), gi.vert(a1[0], a1[1] + 0.04, a1[2], 0, 1, 0, 0, 0, iron), gi.vert(a0[0], a0[1] + 0.04, a0[2], 0, 1, 0, 0, 0, iron)); } }
   }
   // balkonger på bygårder
-  if (!st.shop && (st.kind === 'plaster' || st.kind === 'brick' || st.kind === 'stone' || st.kind === 'funk' || st.kind === 'arch') && (eave - base) > 9 && R2() < 0.55){
-    const g = gbOf('trim'), bc = col.clone().multiplyScalar(0.95), rail = col.clone().lerp(lin('#ffffff'), 0.35), n = Math.floor(L / (st.bay * 2));
+  if (!st.shop && (st.kind === 'plaster' || st.kind === 'brick' || st.kind === 'stone' || st.kind === 'funk' || st.kind === 'arch') && (eave - base) > 9 && (R2() < 0.55 || st.tangen)){
+    const g = gbOf('trim'), bc = col.clone().multiplyScalar(0.95), rail = st.tangen ? lin('#8fa6b2') : col.clone().lerp(lin('#ffffff'), 0.35), n = Math.floor(L / (st.bay * 2));   // Tangen: glassrekkverk
     for (let f = 1; base + f * st.fh * 2 + 1 < eave; f++) for (let k = 0; k < n; k++){ if ((k + f) % 2) continue; const t = (k + 0.5) * (L / n), y = base + f * st.fh * 2 - 0.1, hw = 0.75, o = 0.95;
       const P = (dt, out, yy) => [a[0] + ux * (t + dt) + nx * out, yy, a[1] + uz * (t + dt) + nz * out];
       const slab = [P(-hw, 0, y), P(hw, 0, y), P(hw, o, y), P(-hw, o, y)]; const s0 = g.vert(...slab[0], 0, 1, 0, 0, 0, bc), s1 = g.vert(...slab[1], 0, 1, 0, 0, 0, bc), s2 = g.vert(...slab[2], 0, 1, 0, 0, 0, bc), s3 = g.vert(...slab[3], 0, 1, 0, 0, 0, bc); g.quad(s0, s1, s2, s3);
@@ -793,13 +831,29 @@ function buildBuildings(){
       const gw = gbOf(st.kind); const tri = (p0, p1, p2) => { const e1 = new THREE.Vector3(p1[0] - p0[0], 0, p1[2] - p0[2]); const n = new THREE.Vector3(-e1.z, 0, e1.x).normalize(); const a = gw.vert(p0[0], eave, p0[2], n.x, 0, n.z, 0, 0, col), b2 = gw.vert(p1[0], eave, p1[2], n.x, 0, n.z, 1, 0, col), c2 = gw.vert(p2[0], top - 0.2, p2[2], n.x, 0, n.z, 0.5, 0.6, col); gw.i.push(a, b2, c2, a, c2, b2); };
       const inset = (p, q) => [p[0] + (q[0] - p[0]) * 0.0, p[1], p[2] + (q[2] - p[2]) * 0.0];
       tri(inset(corners[3], corners[2]), inset(corners[0], corners[1]), ridgeA); tri(inset(corners[1], corners[0]), inset(corners[2], corners[3]), ridgeB);
-      // chimney
-      if (R() < 0.6){ const cx = (ridgeA[0] + ridgeB[0]) / 2 + (R() - 0.5) * 2, cz = (ridgeA[2] + ridgeB[2]) / 2 + (R() - 0.5) * 2, gch = gbOf('plain'), cc = lin('#7a4a3a');
+      { // takrenner langs begge takfotene og nedløp i to hjørner
+        const gt = gbOf('trim'), gc = lin(st.kind === 'wood' ? '#3c3f42' : '#6d7073'), d = 0.13;
+        const run = (p, q) => { const L = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, nx = (q[2] - p[2]) / L, nz = -(q[0] - p[0]) / L, cx = (p[0] + q[0]) / 2, cz = (p[2] + q[2]) / 2;
+          const sg = (cx - (corners[0][0] + corners[2][0]) / 2) * nx + (cz - (corners[0][2] + corners[2][2]) / 2) * nz > 0 ? 1 : -1, ox = nx * sg * d, oz = nz * sg * d, y = p[1] - 0.04;
+          gt.quad(gt.vert(p[0] + ox, y - d, p[2] + oz, ox, 0, oz, 0, 0, gc), gt.vert(q[0] + ox, y - d, q[2] + oz, ox, 0, oz, 0, 0, gc), gt.vert(q[0] + ox, y + 0.02, q[2] + oz, ox, 0, oz, 0, 0, gc), gt.vert(p[0] + ox, y + 0.02, p[2] + oz, ox, 0, oz, 0, 0, gc));
+          gt.quad(gt.vert(p[0], y - d, p[2], 0, -1, 0, 0, 0, gc), gt.vert(q[0], y - d, q[2], 0, -1, 0, 0, 0, gc), gt.vert(q[0] + ox, y - d, q[2] + oz, 0, -1, 0, 0, 0, gc), gt.vert(p[0] + ox, y - d, p[2] + oz, 0, -1, 0, 0, 0, gc));
+          const dp = [p[0] + ox * 0.5 + (q[0] - p[0]) / L * 0.25, p[2] + oz * 0.5 + (q[2] - p[2]) / L * 0.25]; boxQ(gt, dp[0], dp[1], base, y - d, 0.05, 0.05, gc, false); };
+        run(corners[0], corners[1]); run(corners[2], corners[3]); }
+      // pipe
+      if (R() < 0.6){ const cx = (ridgeA[0] + ridgeB[0]) / 2 + (R() - 0.5) * 2, cz = (ridgeA[2] + ridgeB[2]) / 2 + (R() - 0.5) * 2, gch = gbOf('plain'), cc = lin(['#7a4a3a', '#8b8680', '#6a4034', '#9a948c'][Math.abs(Math.round(cx * 7 + cz * 13)) % 4]);   /* farge fra posisjon, så tilfeldighetene for resten av byen ikke forskyves */
+        boxQ(gbOf('trim'), cx, cz, top + 1.4, top + 1.52, 0.45, 0.45, lin('#3a3c3e'));
         const hh = 1.4, s = 0.35; for (const [dx, dz, nx, nz] of [[1, 0, 1, 0], [-1, 0, -1, 0], [0, 1, 0, 1], [0, -1, 0, -1]]){ const ax = cx + dx * s - dz * s, az = cz + dz * s + dx * s, bx = cx + dx * s + dz * s, bz = cz + dz * s - dx * s;
           const v0 = gch.vert(ax, top - 1, az, nx, 0, nz, 0, 0, cc), v1 = gch.vert(bx, top - 1, bz, nx, 0, nz, 0.2, 0, cc), v2 = gch.vert(bx, top + hh, bz, nx, 0, nz, 0.2, 0.3, cc), v3 = gch.vert(ax, top + hh, az, nx, 0, nz, 0, 0.3, cc); gch.i.push(v0, v1, v2, v0, v2, v3, v0, v2, v1, v0, v3, v2); } }
     } else {
       // flatt tak med brystning
       const g = gbOf('flat'), rcol = lin(st.rc);
+      if (b.h > 6 && !b.pt){ // takbokser: trapperom, ventilasjon og vifter, flere jo større taket er
+        const A = Math.abs(signedArea(r)), n = A < 90 ? 0 : Math.min(4, 1 + Math.floor(A / 300)), gt = gbOf('trim'), ob2 = ob, R = rngSeed(Math.abs(Math.round(r[0][0] * 53 + r[0][1] * 29)) + 7); R(); R();   // egen generator, så resten av byen ikke forskyves
+        for (let k = 0, tries = 0; k < n && tries < 30 && ob2; tries++){
+          const u = ob2.mnu + 2 + R() * Math.max(0.1, ob2.mxu - ob2.mnu - 4), v = ob2.mnv + 2 + R() * Math.max(0.1, ob2.mxv - ob2.mnv - 4), x = u * ob2.ux - v * ob2.uz, z = u * ob2.uz + v * ob2.ux;
+          const big = k === 0 && A > 250, sx = big ? 1.6 + R() : 0.4 + R() * 0.7, sz = big ? 1.3 + R() * 0.8 : 0.4 + R() * 0.7, h = big ? 2.3 : 0.5 + R() * 0.8;
+          if (!pip(x - sx - 0.8, z - sz - 0.8, r) || !pip(x + sx + 0.8, z + sz + 0.8, r) || !pip(x - sx - 0.8, z + sz + 0.8, r) || !pip(x + sx + 0.8, z - sz - 0.8, r)) continue;
+          boxQ(gt, x, z, top, top + h, sx, sz, lin(big ? st.col : ['#9a9c9e', '#7f8284', '#b4b2ac'][k % 3]).multiplyScalar(big ? 0.9 : 1)); k++; } }
       try {
         const contour = r.map(p => new THREE.Vector2(p[0], p[1])), holes = (b.i || []).map(h => h.map(p => new THREE.Vector2(p[0], p[1])));
         const tris = THREE.ShapeUtils.triangulateShape(contour, holes), all = contour.concat(...holes);
@@ -807,6 +861,7 @@ function buildBuildings(){
         for (const t of tris) g.i.push(o + t[0], o + t[2], o + t[1]);
       } catch (e) {}
       if (b.h > 4){ const gp = gbOf(st.kind); let acc = 0; for (let i = 0; i < r.length; i++){ const a = r[i], c = r[(i + 1) % r.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < 0.05) continue; const nx = (c[1] - a[1]) / L, nz = -(c[0] - a[0]) / L;
+        { const gt = gbOf('trim'), cc = col.clone().lerp(lin('#d8d6d0'), 0.5), y = top + 0.7; gt.quad(gt.vert(a[0] + nx * 0.06, y, a[1] + nz * 0.06, 0, 1, 0, 0, 0, cc), gt.vert(c[0] + nx * 0.06, y, c[1] + nz * 0.06, 0, 1, 0, 0, 0, cc), gt.vert(c[0] - nx * 0.25, y, c[1] - nz * 0.25, 0, 1, 0, 0, 0, cc), gt.vert(a[0] - nx * 0.25, y, a[1] - nz * 0.25, 0, 1, 0, 0, 0, cc)); }   /* beslag på brystningen */
         const v0 = gp.vert(a[0], top, a[1], nx, 0, nz, acc / st.bay, 0.02, col), v1 = gp.vert(c[0], top, c[1], nx, 0, nz, (acc + L) / st.bay, 0.02, col), v2 = gp.vert(c[0], top + 0.7, c[1], nx, 0, nz, (acc + L) / st.bay, 0.06, col), v3 = gp.vert(a[0], top + 0.7, a[1], nx, 0, nz, acc / st.bay, 0.06, col); gp.quad(v0, v3, v2, v1); acc += L; } }
     }
     TERR.anchor = null;
@@ -874,7 +929,11 @@ function buildTrees(){
     if (a.k !== 'grass' && a.k !== 'wood') continue;
     const r = a.r; let A = Math.abs(signedArea(r)); const dens = a.k === 'wood' ? 1 / 55 : 1 / 260; let n = Math.min(a.k === 'wood' ? 900 : 60, Math.floor(A * dens));
     let mnx = 1e9, mnz = 1e9, mxx = -1e9, mxz = -1e9; for (const p of r){ mnx = Math.min(mnx, p[0]); mxx = Math.max(mxx, p[0]); mnz = Math.min(mnz, p[1]); mxz = Math.max(mxz, p[1]); }
-    for (let k = 0, tries = 0; k < n && tries < n * 6; tries++){ const x = mnx + R() * (mxx - mnx), z = mnz + R() * (mxz - mnz); if (!pip(x, z, r) || insideBld(x, z, 1.5) || !onLand(x, z)) continue; pos.push([x, z, 0.8 + R() * 0.8]); k++; }
+    const odd = a.k === 'wood' && REGION !== 'flekk' && (mnz + mxz) / 2 > 880;   // furuskog på Odderøya: tettere, i flekker med lysninger, ikke i bratte svaberg
+    if (odd) n = G.gfx === 'low' ? 600 : G.gfx === 'mid' ? 1500 : 2400;
+    for (let k = 0, tries = 0; k < n && tries < n * 6; tries++){ const x = mnx + R() * (mxx - mnx), z = mnz + R() * (mxz - mnz); if (!pip(x, z, r) || insideBld(x, z, 1.5) || !onLand(x, z)) continue;
+      if (odd){ const pn = Math.sin(x * 0.045 + Math.sin(z * 0.03) * 2) * Math.sin(z * 0.05 + Math.sin(x * 0.027) * 1.5); if (pn < -0.15 || groundY(x, z) < 3.5 || Math.abs(groundY(x + 2, z) - groundY(x - 2, z)) + Math.abs(groundY(x, z + 2) - groundY(x, z - 2)) > 2.2 || nearStreet(x, z)) continue; }
+      pos.push(odd ? [x, z, 0.85 + R() * 0.55, R() < 0.8 ? 1 : 0] : [x, z, 0.8 + R() * 0.8]); k++; }
   }
   // Kontroller også OSM-trær. Avstand til fasaden testes rundt stammen.
   const clear=([x,z])=>onLand(x,z) && !onCarriage(x,z,.7) && !insideBld(x,z)
@@ -882,7 +941,7 @@ function buildTrees(){
   const valid=pos.filter(clear);
   pos.length=0;
   for(const p of valid) pos.push(p);
-  const lim = G.gfx === 'low' ? 700 : G.gfx === 'mid' ? 1600 : 3200; pos.length = Math.min(pos.length, lim);
+  const lim = G.gfx === 'low' ? 1100 : G.gfx === 'mid' ? 2800 : 4800; pos.length = Math.min(pos.length, lim);
   const trunk = new THREE.CylinderGeometry(0.16, 0.24, 3.6, 6).translate(0, 1.45, 0);
   const lobes=[[0,4.35,0,1.9],[.4,5.9,.2,1.52]];
   if(G.gfx!=='low') lobes.push([-.97,5,.22,1.17],[.9,4.35,-.6,1.24],[.32,4.5,1.08,1.05]);
@@ -898,12 +957,17 @@ function buildTrees(){
     return part.translate(x,y,z);
   }));
   const crown=makeLeaves(lobes.slice(0,3));
-  const tm = new THREE.InstancedMesh(trunk, new THREE.MeshLambertMaterial({ color: lin('#5a4330') }), pos.length), cm = new THREE.InstancedMesh(crown, new THREE.MeshLambertMaterial({ color: 0xffffff }), pos.length);
+  const tm = new THREE.InstancedMesh(trunk, new THREE.MeshLambertMaterial({ color: 0xffffff }), pos.length), cm = new THREE.InstancedMesh(crown, new THREE.MeshLambertMaterial({ color: 0xffffff }), pos.length);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
-  pos.forEach((p, i) => { const s = p[2], narrow=i%4===1; M.compose(new THREE.Vector3(p[0], GROUND, p[1]), Q.setFromAxisAngle(Y, R() * 6.28), new THREE.Vector3(s, s, s)); tm.setMatrixAt(i, M);
+  pos.forEach((p, i) => { const s = p[2], narrow=i%4===1, pine = p[3] === 1, rot = R() * 6.28;
+    if (pine){ // furu: høy, rødbrun stamme og flat krone høyt oppe
+      M.compose(new THREE.Vector3(p[0], GROUND, p[1]), Q.setFromAxisAngle(Y, rot), new THREE.Vector3(s * 0.9, s * 1.75, s * 0.9)); tm.setMatrixAt(i, M);
+      M.compose(new THREE.Vector3(p[0], GROUND + 3.1 * s, p[1]), Q, new THREE.Vector3(s * 0.95, s * 0.62, s * 0.95)); cm.setMatrixAt(i, M);
+      R(); col.copy(lin(['#2f4a30', '#3a5535', '#33502f'][i % 3])); cm.setColorAt(i, col); tm.setColorAt && tm.setColorAt(i, lin('#8a5a3a')); return; }
+    M.compose(new THREE.Vector3(p[0], GROUND, p[1]), Q.setFromAxisAngle(Y, rot), new THREE.Vector3(s, s, s)); tm.setMatrixAt(i, M);
     M.scale(new THREE.Vector3(narrow ? .65:1.06, narrow?1.22:.92+(i%5)*.035, narrow ? .68:1));
     cm.setMatrixAt(i, M);
-    col.copy(lin(['#4c673c','#648045','#385b45','#718848','#47673a'][Math.floor(R() * 5)])); cm.setColorAt(i, col); });
+    col.copy(lin(['#4c673c','#648045','#385b45','#718848','#47673a'][Math.floor(R() * 5)])); cm.setColorAt(i, col); tm.setColorAt && tm.setColorAt(i, lin('#5a4330')); });
   tm.castShadow = cm.castShadow = G.gfx === 'high'; scene.add(tm, cm);
   W.treeMesh = { tm, cm }; grove(pos,tm,cm);
 }

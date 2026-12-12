@@ -221,6 +221,7 @@ function buildStreet(){
   const mk = (arr, n, uv, c, m) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3)); if (n) g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); else { const nn = new Float32Array(arr.length); for (let i = 1; i < nn.length; i += 3) nn[i] = 1; g.setAttribute('normal', new THREE.BufferAttribute(nn, 3)); }
     if (uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); if (c) g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.computeBoundingSphere(); return new THREE.Mesh(g, m); };
   let tris = 0;
+  try { streetDistricts(rnd); } catch (e){ console.warn('[bydeler]', e); }
   for (const t of STREET.map.values()){ const grp = new THREE.Group(); grp.userData.c = [t.cx, t.cz];
     if (t.col.p.length){ const m = mk(t.col.p, t.col.n, null, t.col.c, colM); m.castShadow = G.gfx === 'high'; grp.add(m); tris += t.col.p.length / 9; }
     if (t.atl.p.length){ grp.add(mk(t.atl.p, t.atl.n, t.atl.u, null, atlM)); tris += t.atl.p.length / 9; }
@@ -233,3 +234,49 @@ function streetUpdate(){ if (!STREET.tiles.length || G.inside) return; const cx 
   for (const t of STREET.tiles){ const c = t.userData.c; t.visible = Math.abs(c[0] - cx) < D && Math.abs(c[1] - cz) < D && Math.hypot(c[0] - cx, c[1] - cz) < D; } }
 /* skilt og reklame lyser litt om natta (refleks og bakgrunnslys) */
 { const _st = setTime; setTime = function(h){ _st(h); if (STREET.atlM) STREET.atlM.emissive.setScalar((G.night || 0) * 0.35); }; }
+
+/* ---------- bydelenes særpreg (del 2.7) ----------
+   Posebyen: hvite stakittgjerder der trehusene har forhage mot gata. Bystranda: parasoller, solsenger, livvaktstårn og volleyballnett om sommeren.
+   Alt slås sammen med gatemøblene per rute (200 m). Tangen får moderne blokker i styleOf (engine.js). */
+function streetDistricts(rnd){
+  if (REGION !== 'by') return;
+  const low = G.gfx === 'low';
+  if (!low) for (const b of C.bld){
+    if (b.lm || b.m || b.h >= 10 || b.t === 'garage' || b.t === 'shed') continue; const r0 = b.r[0]; if (r0[1] >= -230) continue;   // samme avgrensning som Posebyen i styleOf
+    const r = b.r.slice(); if (signedArea(r) < 0) r.reverse();
+    for (let i = 0; i < r.length; i++){ const a = r[i], c = r[(i + 1) % r.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < 3) continue;
+      const ux = (c[0] - a[0]) / L, uz = (c[1] - a[1]) / L, nx = uz, nz = -ux, mx = (a[0] + c[0]) / 2, mz = (a[1] + c[1]) / 2;
+      if (!nearStreet(mx + nx * 7, mz + nz * 7) || nearStreet(mx + nx * 4.4, mz + nz * 4.4)) continue;   // bare der det er forhage mellom huset og fortauet (veimasken går 3 m forbi kjørebanen)
+      let free = true; for (const d of [0.6, 1.4, 2.2, 3.0, 3.8]) for (const t of [-0.4, 0, 0.4]){ const px = mx + nx * d + ux * L * t, pz = mz + nz * d + uz * L * t; if (bldAt(px, pz) || insideBld(px, pz, 0.2)) free = false; }
+      if (!free) continue;   // ikke gjennom et annet hus
+      const f = xf(mx + nx * 2.2, mz + nz * 2.2, Math.atan2(ux, uz) - Math.PI / 2);
+      let ok = true; for (let t = -L / 2 + 0.3; t <= L / 2 - 0.3; t += 1) if (!stFree(f.x + ux * t, f.z + uz * t, 0.15) || onCarriage(f.x + ux * t, f.z + uz * t, 0.6)) ok = false;
+      if (!ok) continue;
+      const len = L - 0.6; sbox(f, 0, 0.32, 0, len, 0.05, 0.03, '#f4f1ea'); sbox(f, 0, 0.72, 0, len, 0.05, 0.03, '#f4f1ea');
+      for (let t = -len / 2; t <= len / 2; t += 0.45) sbox(f, t, 0, 0.03, 0.08, 0.95, 0.025, '#f7f5ef');
+      for (let t = -L / 2 + 0.3; t <= L / 2 - 0.3; t += 1) stBlock(f.x + ux * t, f.z + uz * t, 0.3);
+      STREET.fence = (STREET.fence || 0) + len; (STREET.fenceAt = STREET.fenceAt || []).push([f.x, f.z, nx, nz]);
+    }
+  }
+  if (SEASON.mode === 'winter') return;
+  const beach = C.areas.find(a => a.k === 'beach' && a.r.some(q => q[0] > 550 && q[0] < 670 && q[1] > -15 && q[1] < 75));
+  if (!beach) return;
+  const R = rngSeed(5150), r = beach.r, xs = r.map(q => q[0]), zs = r.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+  const inB = (x, z) => pip(x, z, r) && onLand(x, z) && stFree(x, z, 1.2);
+  const COL = ['#c43b2f', '#f2efe6', '#2f6f9a', '#e8b43a', '#3a8a5c', '#f2efe6'];
+  let n = 0;
+  for (let k = 0; k < 400 && n < (low ? 6 : 16); k++){ const x = x0 + R() * (x1 - x0), z = z0 + R() * (z1 - z0); if (!inB(x, z)) continue;
+    const f = xf(x, z, R() * 6.28), c = COL[n % COL.length];
+    sprism(f, 0, 0, 0, 0.03, 2.2, 5, '#d8d6d0'); sprism(f, 0, 1.95, 0, 1.25, 0.45, 8, c, 0.02);   // parasoll
+    for (const s of [-0.75, 0.75]){ sbox(f, s, 0.18, 0.4, 0.6, 0.06, 1.8, '#f0ede4'); sbox(f, s, 0.24, -0.35, 0.6, 0.35, 0.06, '#f0ede4'); sbox(f, s, 0, 0.4, 0.55, 0.18, 1.7, '#9a9a96'); }   // to solsenger
+    stBlock(x, z, 1.9); stProp(x, z, 0.4); n++; }
+  STREET.parasols = n;
+  for (let k = 0; k < 200; k++){ const x = x0 + R() * (x1 - x0), z = z0 + R() * (z1 - z0); if (!inB(x, z) || !stFree(x, z, 3)) continue;   // livvaktstårn
+    const f = xf(x, z, R() * 6.28); for (const [u, v] of [[-0.7, -0.7], [0.7, -0.7], [0.7, 0.7], [-0.7, 0.7]]) sbox(f, u, 0, v, 0.12, 2.2, 0.12, '#f2efe6');
+    sbox(f, 0, 2.2, 0, 1.8, 0.12, 1.8, '#c43b2f'); sbox(f, 0, 2.32, -0.8, 1.8, 0.9, 0.08, '#c43b2f'); sbox(f, 0, 3.4, 0, 2.1, 0.08, 2.1, '#f2efe6'); sprism(f, 0, 2.32, 0, 0.04, 1.1, 4, '#f2efe6');
+    stBlock(x, z, 1.6); stProp(x, z, 1.1); break; }
+  for (let k = 0; k < 200; k++){ const x = x0 + R() * (x1 - x0), z = z0 + R() * (z1 - z0), a = R() * 6.28, f = xf(x, z, a);   // volleyballnett
+    if (!inB(x, z) || !inB(...W2(f, -5, 0)) || !inB(...W2(f, 5, 0))) continue;
+    for (const u of [-4.6, 4.6]) sprism(f, u, 0, 0, 0.05, 2.55, 6, '#e8e6df'); sbox(f, 0, 1.55, 0, 9.2, 0.95, 0.02, '#2c2e30'); sbox(f, 0, 2.45, 0, 9.2, 0.07, 0.04, '#f2efe6');
+    for (const u of [-4.6, 4.6]) stProp(...W2(f, u, 0), 0.15); stBlock(x, z, 5); break; }
+}

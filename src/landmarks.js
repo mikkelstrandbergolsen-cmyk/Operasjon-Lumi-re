@@ -123,6 +123,9 @@ const LM = { list: [
   // Kilden: omrisset (OSM way 273362400) finnes i city.json og brukes til kollisjon.
   // Domkirken: OSM-delene (t === 'cathedral') brukes til kollisjon via isDomPart, og kodemodellen er reserve.
   { id: 'domkirken', dom: true, h: 19, outline: [] },
+  // Rådhuset (Kaurin, 1864) og stasjonen (Paul Due, 1895): omrissene fra OSM i city.json brukes til kollisjon. Se tools/blender/teglbygg.py.
+  { id: 'raadhus', h: 13.3, outline: [[-10.6, -54.2], [9.1, -35.3], [17.6, -44.0], [17.9, -43.8], [19.3, -45.3], [-0.7, -64.4]] },
+  { id: 'stasjon', h: 14.4, outline: [[-506.1, 68.3], [-513.3, 68.6], [-513.3, 69.1], [-521.4, 69.3], [-521.4, 68.8], [-530.9, 69.0], [-530.9, 69.6], [-539.0, 69.8], [-539.0, 69.1], [-546.3, 69.3], [-546.0, 81.1], [-538.7, 80.8], [-538.7, 80.3], [-530.6, 80.1], [-530.6, 80.7], [-521.1, 80.5], [-521.1, 79.8], [-513.1, 79.6], [-513.0, 80.3], [-505.8, 80.1], [-505.8, 79.5], [-504.5, 79.4], [-487.6, 79.1], [-485.3, 76.6], [-485.3, 75.4], [-483.9, 75.0], [-482.7, 73.9], [-481.5, 73.9], [-481.6, 69.4], [-482.9, 69.4], [-485.0, 68.2], [-487.2, 68.6], [-506.1, 69.0]] },
   { id: 'kilden', h: 26.8, outline: [[20.8, 739.41], [-41.86, 752.71], [-44.3, 753.23], [-24.91, 843.79], [44.36, 829.19], [26.44, 745.27]] }
 ], groups: {}, night: [] };
 function lmWallBits(l){ // tynne firkanter langs muren (0,9 m tykke), med 4,4 m åpning ved porten

@@ -90,7 +90,7 @@ function grove(pos,tm,cm){
   });
   near.sort((a,b)=>a[0]-b[0]);
   for(const [r,i] of near.slice(0,ULTRA?110:G.gfx==='high'?66:38)){
-   const [u,v,s]=pos[i],kind=v>1100?[1,3,0,3][i%4]:[0,4,2,6,5,4,7,0][i%8],k=names[kind]+(i%3?0:1),a=i*2.4;
+   const [u,v,s,pine]=pos[i],kind=pine===1?3:v>1100?[1,3,0,3][i%4]:[0,4,2,6,5,4,7,0][i%8],k=names[kind]+(i%3?0:1),a=i*2.4;
    const f=Math.min(1,(range-Math.sqrt(r))/12);
    m.fromArray(orig,i*16).scale(dummy.scale.setScalar(Math.max(.001,1-f*.999)));cm.setMatrixAt(i,m);prev.add(i);
    put(k,u,1,v,a,s,s,s);
@@ -226,3 +226,4 @@ function coastTick(dt){
  if(f)scene.fog.far*=1-.32*f;
  if(weather.road)weather.road.color.setScalar(rain?.63:1);
 };}
+

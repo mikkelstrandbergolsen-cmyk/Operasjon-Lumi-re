@@ -1,5 +1,26 @@
 # Endringslogg
 
+## 2026-12-12 (Claude, del 2.9 interiører, biler og folk)
+- Mer inventar i butikkene, stasjonsvogn, SUV og pickup, og kontorfolk, anleggsarbeidere og servitører.
+
+## 2026-12-12 (Claude, del 2.8 vann)
+- Ekte speiling i vannet på høy grafikk, skum langs kysten og båter som går i ruter med kjølvann.
+
+## 2026-12-12 (Claude, del 2.7 bydeler)
+- Stakittgjerder i Posebyen, moderne blokker på Tangen, parasoller, livvaktstårn og volleyballnett på Bystranda.
+
+## 2026-12-12 (Claude, del 2.6 landemerker)
+- Rådhuset og stasjonen som teglbygg fra Blender (`tools/blender/teglbygg.py`).
+
+## 2026-12-12 (Claude, del 2.5 Odderøya)
+- Svaberg (Poly Haven rock_01) i bratte og lave partier, tettere furuskog i flekker, grusstier.
+
+## 2026-12-12 (Claude, del 2.4 tak og butikkfasader)
+- Takrenner, nedløp, pipebeslag, takbokser, beslag på brystninger, utstikkerskilt og variert markisefarge.
+
+## 2026-12-12 (Claude, del 2.3 overlappende bygg)
+- `tools/overlap_fix.py`: 27 overlappende grunnflater i byen og ett duplikat på Flekkerøya rettet.
+
 ## 2026-12-12 (Claude, del 2.2 kveldslys)
 - 653 parklykter langs gangveier og stier i sentrum, mer himmellys om natta.
 
