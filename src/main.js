@@ -56,6 +56,7 @@ function loop(t){
     else if (casinoDoorCheck()) {}
     else if (mailboxCheck()) {}
     else if (shopDoorCheck()) {}
+    else if (busStopCheck()) {}
     else if (HOME.door && !STORY.cine && Math.hypot(PL.x - HOME.door.x, PL.z - HOME.door.z) < 1.8){ UI.hint('Gå inn hjemme [E]'); if (IN.act) HOMEenter(); }
     if (HOME.glow) HOME.glow.material.opacity = 0.3 + Math.sin(G.t * 3) * 0.2;
     G.hour += dt / 240; if (G.hour >= 24) G.hour -= 24; if ((frames & 63) === 0) setTime(G.hour);

@@ -240,3 +240,20 @@ Bilder: `docs/screenshots/hjem-for/` og `hjem-etter/`.
 - Stengt om natta, unntatt kioskene. Skilt og dører lyser når det er mørkt.
 - Lagring: alt ligger i `ph.inv` og `ph.x` i `lk-save` (bakoverkompatibelt). «Bruk»-knappen i inventaret virker nå.
 - Ikke gjort ennå: folk som går inn og ut av butikkene (det kommer i fase F), fast lønn og kjøp av leilighet (megleren sier «kom tilbake senere»).
+
+## OPPDRAG_RUNDE3 fase E: trafikk
+Målt ved Torvet i 40 sekunder, med farten til alle biler hvert sekund (cirka 800 målinger):
+
+| | Før | Etter |
+|---|---|---|
+| Median | 7,6 m/s (27 km/h) | 4,9 m/s (18 km/h) |
+| 90-persentil | 9,4 m/s | 7,3 m/s |
+| Maks | 9,9 m/s | 7,9 m/s (28 km/h) |
+| Andel som står stille | 8 % | 18 % (rødt lys, gangfelt, kø) |
+
+- Fart etter gate: smale gater 4–6,5 m/s, brede hovedgater (kjørebane minst 9 m) 6,5–8 m/s.
+- Myk kjøring: akselerasjon maks 1,8 m/s², nedbremsing maks 7 m/s². Saktere i svinger (vinkelen 10 m fram) og de siste 12 m inn mot kryss.
+- Vikeplikt: bilene stopper når spilleren eller en fotgjenger står ved eller går over et gangfelt 1,5–13 m foran (366 gangfelt fra OSM). Grupper som står og prater, teller ikke, slik at ingen blir stående fast.
+- De lengste stoppene i målingen (opptil 23 s) var alle ved rødt lys.
+- Buss for spilleren: stå ved en holdeplass og trykk E. Velg mellom 26 holdeplasser, betal 42 kr (spillpris, ikke ekte takst) og spol fram. Tida går, og spillet lagres.
+- Ikke gjort: NPC-er som går av og på bussen (fase F).

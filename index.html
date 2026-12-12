@@ -6329,11 +6329,12 @@ function carNetwork(){
 }
 function carsUpdate(dt){
   if (!W.carEnds) carNetwork();
+  if (!W.crossPts && C.cross) W.crossPts = C.cross.filter(c => c.p && c.p.length).map(c => c.p[Math.floor(c.p.length / 2)]);
   if (CARS.list.filter(c => !c.dead).length < CARS.max && Math.random() < 0.25) for (let t = 0; t < 10; t++){
     const l = W.carLanes[Math.floor(Math.random() * W.carLanes.length)], s = Math.random() * l.len, p = carAt(l, s), d = Math.hypot(p[0] - PL.x, p[1] - PL.z);
     if (d < 55 || d > 200) continue;
     let c = CARS.list.find(c => c.dead); if (!c){ c = { g: carModel(CARCOL[Math.floor(Math.random() * CARCOL.length)]) }; CARS.list.push(c); }
-    c.dead = false; c.g.visible = true; c.l = l; c.s = s; c.dir = l.o ? 1 : (Math.random() < 0.5 ? 1 : -1); c.v = 6.5 + Math.random() * 3.5; c.cur = c.v; break;
+    c.dead = false; c.g.visible = true; c.l = l; c.s = s; c.dir = l.o ? 1 : (Math.random() < 0.5 ? 1 : -1); c.v = l.w >= 9 ? 6.5 + Math.random() * 1.5 : 4 + Math.random() * 2.5; c.cur = c.v * 0.7; break;
   }
   for (const c of CARS.list){
     if (c.dead) continue;
@@ -6343,7 +6344,13 @@ function carsUpdate(dt){
     if (!block) for (const o of CARS.list){ if (o === c || o.dead) continue; const ox = o.g.position.x - c.g.position.x, oz = o.g.position.z - c.g.position.z, oa = ox * hx + oz * hz; if (oa > 0 && oa < 8 && Math.abs(-ox * hz + oz * hx) < 1.8){ block = true; break; } }
     if (!block) for (const b of BUS.list){ if (b.dead) continue; const ox = b.g.position.x - c.g.position.x, oz = b.g.position.z - c.g.position.z, oa = ox * hx + oz * hz; if (oa > 0 && oa < 12 && Math.abs(-ox * hz + oz * hx) < 2.2){ block = true; break; } }
     if (!block) for (const n of NPC.list){ if (n.dead || n.x === undefined) continue; const ox = n.x - c.g.position.x, oz = n.z - c.g.position.z, oa = ox * hx + oz * hz; if (oa > 0 && oa < 6 && Math.abs(-ox * hz + oz * hx) < 1.4){ block = true; break; } }
-    c.cur += ((block ? 0 : c.v) - c.cur) * Math.min(1, dt * (block ? 5 : 1.2));
+    /* vikeplikt i gangfelt: stopp hvis noen står ved eller går over et gangfelt rett foran */
+    if (!block && W.crossPts) for (const cp of W.crossPts){ const ox = cp[0] - p0[0], oz = cp[1] - p0[1], oa = ox * hx + oz * hz; if (oa < 1.5 || oa > 13 || Math.abs(-ox * hz + oz * hx) > 5) continue;
+      if (Math.hypot(PL.x - cp[0], PL.z - cp[1]) < 3.2 && !DRIVE.on){ block = true; break; } for (const n of NPC.list){ if (!n.dead && !n.group && n.x !== undefined && Math.abs(n.x - cp[0]) < 3 && Math.abs(n.z - cp[1]) < 3){ block = true; break; } } if (block) break; }
+    /* saktere i svinger og inn mot kryss */
+    let want = c.v; { const sa = Math.max(0, Math.min(c.l.len, c.s + c.dir * 10)), p1 = carAt(c.l, sa); let da = Math.atan2(p1[2], p1[3]) - Math.atan2(p0[2], p0[3]); while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+      want *= 1 - Math.min(0.55, Math.abs(da) * 0.9); const rem = c.dir > 0 ? c.l.len - c.s : c.s; if (rem < 12) want *= 0.55 + rem * 0.0375; }
+    const tgt = block ? 0 : want, dv = tgt - c.cur; c.cur += Math.max(-7 * dt, Math.min(1.8 * dt, dv)); if (c.cur < 0) c.cur = 0;
     c.s += c.dir * c.cur * dt;
     if (c.s < 0 || c.s > c.l.len){
       const endP = c.s < 0 ? c.l.p[0] : c.l.p[c.l.p.length - 1], nb = (W.carEnds.get(W.carKey(endP)) || []).filter(([i, end]) => W.carLanes[i] !== c.l && !(W.carLanes[i].o && end === 1));
@@ -6424,6 +6431,23 @@ function npcTalkCheck(){
   if (IN.act){ best.talk = 6; best.stop = 6; IN.act = false;
     const lines = [[best.name, best.line]]; if (RUMORS.includes(best.line)) lines.push(['Du', 'Hvor har du hørt det?'], [best.name, ['Det sier alle. Men ikke si at du hørte det fra meg.', 'Spør på Fiskebrygga, hvis du tør.', 'Jeg har allerede sagt for mye.'][Math.floor(Math.random() * 3)]]);
     UI.dialog(lines, () => {}); }
+}
+
+/* ---------- ta bussen: betal og reis til en annen holdeplass ---------- */
+const BUSRIDE = { price: 42 };
+function busStopCheck(){
+  if (G.inside || STORY.cine || DRIVE.on || !C.stops) return false; let st = null;
+  for (const s of C.stops){ if (Math.hypot(PL.x - s.x, PL.z - s.z) < 4.5){ st = s; break; } }
+  if (!st) return false; UI.hint(`Ta bussen fra ${st.n.replace(/ \([A-Z]\)$/, '')} [E]`);
+  if (IN.act){ IN.act = false; busMenu(st); } return true;
+}
+function busMenu(from){
+  if (stepBusy()){ UI.toast('Ikke nå. Oppdraget venter.'); return; }
+  const seen = new Set([from.n.replace(/ \([A-Z]\)$/, '')]), list = [];
+  for (const s of C.stops.slice().sort((a, b) => a.n.localeCompare(b.n, 'nb'))){ const n = s.n.replace(/ \([A-Z]\)$/, ''); if (seen.has(n)) continue; seen.add(n); list.push({ s, n, d: Math.hypot(s.x - from.x, s.z - from.z) }); }
+  HL.pick = i => { const t = list[i]; infoClose(); if (STORY.money < BUSRIDE.price){ UI.toast('Du har ikke nok penger til billett.'); return; } STORY.money -= BUSRIDE.price; PHONE.label = 'Sør Kollektiv: bussbillett';
+    const f = document.getElementById('fade'); f.classList.add('on'); setTimeout(() => { const sp = spotNear(t.s.x, t.s.z); PL.x = sp.x; PL.z = sp.z; PL.speed = 0; G.hour = (G.hour + 0.05 + t.d / 32400) % 24; setTime(G.hour); f.classList.remove('on'); UI.toast('Du gikk av ved ' + t.n + '.'); storySave(); }, 900); };
+  infoPanel('Sør Kollektiv', `<p class="pnl-k">Billett: ${BUSRIDE.price} kr (spillpris). Du har ${STORY.money.toLocaleString('nb-NO')} kr.</p>` + list.map((o, i) => `<button class="pnl-row" data-i="${i}">${esc(o.n)}<em>${o.d < 1000 ? Math.round(o.d / 10) * 10 + ' m' : (o.d / 1000).toFixed(1).replace('.', ',') + ' km'}</em></button>`).join(''));
 }
 
 </script>
@@ -8027,6 +8051,7 @@ function loop(t){
     else if (casinoDoorCheck()) {}
     else if (mailboxCheck()) {}
     else if (shopDoorCheck()) {}
+    else if (busStopCheck()) {}
     else if (HOME.door && !STORY.cine && Math.hypot(PL.x - HOME.door.x, PL.z - HOME.door.z) < 1.8){ UI.hint('Gå inn hjemme [E]'); if (IN.act) HOMEenter(); }
     if (HOME.glow) HOME.glow.material.opacity = 0.3 + Math.sin(G.t * 3) * 0.2;
     G.hour += dt / 240; if (G.hour >= 24) G.hour -= 24; if ((frames & 63) === 0) setTime(G.hour);
