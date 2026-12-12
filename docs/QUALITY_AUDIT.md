@@ -221,3 +221,22 @@ Hjemmet er nå et sted med ting å gjøre (`src/homelife.js`). Gå bort til ting
 
 Lagring: alt lagres i telefonfeltet `ph.x` i `lk-save`. Gamle lagringer uten feltet virker fortsatt.
 Bilder: `docs/screenshots/hjem-for/` og `hjem-etter/`.
+
+## OPPDRAG_RUNDE3 fase D: butikker og handel
+`src/shop.js`. 63 butikker med dør, lysende skilt med parodinavn og åpningstider:
+- Butikkene kommer fra OSM-butikkene (kafé, dagligvare, kiosk, apotek, frisør, bokhandel, klær, blomster, megler, elektronikk) og fra butikkfronter langs Markens gate, Dronningens gate, Rådhusgata, Kirkegata, Gyldenløves gate og Skippergata.
+- Tre er oppdiktet: Q-verkstedet (spionutstyr), Sør-Bil (bilforhandler) og en megler hvis OSM ikke har noen. Alle navnene er parodier, og de ekte bedriftsnavnene fra OSM brukes ikke.
+- Interiør: en mal per butikktype, med variasjon i størrelse, farger og plassering. Det bygges når du går inn og frigis når du går ut. Lekkasjetest med seks besøk: geometrier og teksturer er stabile.
+- Ekspeditør bak disken. E ved disken åpner kjøpsmenyen med ikon, navn, beskrivelse, pris og en Kjøp-knapp. Det du ikke har råd til, eller allerede eier, er grått.
+- Varetyper:
+  - mat og drikke (stamina, kaffe mot trøtthet);
+  - kafémåltid du spiser på stedet;
+  - antrekk til garderoben;
+  - frisør (skjegg og hatt);
+  - ledetråder som havner på tavla;
+  - avisen Sør-Posten (lesbar i telefonen);
+  - utstyr: kikkert (hold Z for zoom, eller Bruk i telefonen), sporingsbrikke (40 % lengre snor når du skygger), telelinse (fotojobber på 220 m i stedet for 120 m), dirk (til senere oppdrag) og blomster;
+  - egen bil, som står utenfor hjemmet ditt.
+- Stengt om natta, unntatt kioskene. Skilt og dører lyser når det er mørkt.
+- Lagring: alt ligger i `ph.inv` og `ph.x` i `lk-save` (bakoverkompatibelt). «Bruk»-knappen i inventaret virker nå.
+- Ikke gjort ennå: folk som går inn og ut av butikkene (det kommer i fase F), fast lønn og kjøp av leilighet (megleren sier «kom tilbake senere»).

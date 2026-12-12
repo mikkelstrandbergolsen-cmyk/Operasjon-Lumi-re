@@ -51,10 +51,11 @@ function loop(t){
   }
   if (!G.paused){
     playerUpdate(dt); npcUpdate(dt); carsUpdate(dt); busUpdate(dt); storyUpdate(dt); signalsUpdate(G.t); fountainsUpdate(dt); streetUpdate(); seasonUpdate(dt);
-    groupsUpdate(dt); npcTalkCheck(); phoneUpdate(); subtitleTick(dt); homeLifeTick(dt);
+    groupsUpdate(dt); npcTalkCheck(); phoneUpdate(); subtitleTick(dt); homeLifeTick(dt); shopTick(dt);
     if (G.inside) homeUpdate(dt);
     else if (casinoDoorCheck()) {}
     else if (mailboxCheck()) {}
+    else if (shopDoorCheck()) {}
     else if (HOME.door && !STORY.cine && Math.hypot(PL.x - HOME.door.x, PL.z - HOME.door.z) < 1.8){ UI.hint('Gå inn hjemme [E]'); if (IN.act) HOMEenter(); }
     if (HOME.glow) HOME.glow.material.opacity = 0.3 + Math.sin(G.t * 3) * 0.2;
     G.hour += dt / 240; if (G.hour >= 24) G.hour -= 24; if ((frames & 63) === 0) setTime(G.hour);

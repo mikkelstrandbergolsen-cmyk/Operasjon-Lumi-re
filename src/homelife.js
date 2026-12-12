@@ -141,7 +141,7 @@ function sideTick(dt){ const j = SIDE.job; if (!j || G.inside) return;
     if (d < 4){ if (SIDE.stage === 0){ SIDE.stage = 1; SIDE.target = j.b(); UI.toast('Pakken er hentet. Lever den før tiden går ut.'); } else { UI.timer(-1); sideEnd(true); } } } }
 /* kameraet: fotojobben godkjennes hvis målet er innenfor 120 m og i bildet */
 function sideSnap(){ const j = SIDE.job; if (!j || j.type !== 'photo') return; const t = SIDE.target, d = Math.hypot(t.x - PL.x, t.z - PL.z);
-  const v = new THREE.Vector3(t.x, groundY(t.x, t.z) + 6, t.z).project(camera); if (d < 120 && v.z < 1 && Math.abs(v.x) < 0.7 && Math.abs(v.y) < 0.8) sideEnd(true); else UI.toast(d >= 120 ? 'For langt unna målet.' : 'Målet er ikke i bildet.'); }
+  const v = new THREE.Vector3(t.x, groundY(t.x, t.z) + 6, t.z).project(camera); const R = PHONE.inv.some(i => i.id === 'telelinse') ? 220 : 120; if (d < R && v.z < 1 && Math.abs(v.x) < 0.7 && Math.abs(v.y) < 0.8) sideEnd(true); else UI.toast(d >= R ? 'For langt unna målet.' : 'Målet er ikke i bildet.'); }
 { const _ps = phoneSnap; phoneSnap = function(){ _ps(); sideSnap(); }; }
 
 /* ---------- postkassen ved døra ---------- */
