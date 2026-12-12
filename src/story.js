@@ -292,6 +292,7 @@ const UI = { dlg: null };
     const toS = (x, z) => { const dx = (x - PL.x) * mapS * sc, dz = (z - PL.z) * mapS * sc, c0 = Math.cos(PL.yaw), s0 = Math.sin(PL.yaw); return [S / 2 + dx * c0 - dz * s0, S / 2 + dx * s0 + dz * c0]; };
     if (STORY.route && STORY.route.length > 1){ g.strokeStyle = 'rgba(80,170,255,.95)'; g.lineWidth = 4; g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath(); g.moveTo(...toS(PL.x, PL.z)); for (const p of STORY.route.slice(1)) g.lineTo(...toS(p[0], p[1])); g.save(); g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 3, 0, 6.283); g.clip(); g.beginPath(); g.moveTo(...toS(PL.x, PL.z)); for (const p of STORY.route.slice(1)) g.lineTo(...toS(p[0], p[1])); g.stroke(); g.restore(); }
     const t = STORY.target; if (t){ let [x, y] = toS(t.x, t.z); const dx = x - S / 2, dy = y - S / 2, d = Math.hypot(dx, dy), m = S / 2 - 12; if (d > m){ x = S / 2 + dx / d * m; y = S / 2 + dy / d * m; } g.fillStyle = '#ffcc33'; g.strokeStyle = '#111'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 6, 0, 6.283); g.fill(); g.stroke(); }
+    if (typeof SIDE !== 'undefined' && SIDE.target){ let [x, y] = toS(SIDE.target.x, SIDE.target.z); const dx = x - S / 2, dy = y - S / 2, d = Math.hypot(dx, dy), m = S / 2 - 12; if (d > m){ x = S / 2 + dx / d * m; y = S / 2 + dy / d * m; } g.fillStyle = '#4fd27a'; g.strokeStyle = '#111'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 5, 0, 6.283); g.fill(); g.stroke(); }
     for (const k in STORY.actors){ const a = STORY.actors[k]; const [x, y] = toS(a.x, a.z); g.fillStyle = k.startsWith('g') ? '#ff4040' : '#5ad1ff'; g.beginPath(); g.arc(x, y, 3.5, 0, 6.283); g.fill(); }
     g.save(); g.translate(S / 2, S / 2); g.rotate(-PL.a + PL.yaw + Math.PI); g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -8); g.lineTo(6, 6); g.lineTo(0, 3); g.lineTo(-6, 6); g.closePath(); g.fill(); g.stroke(); g.restore();
     g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2; g.beginPath(); g.arc(S / 2, S / 2, S / 2 - 2, 0, 6.283); g.stroke();
@@ -308,6 +309,7 @@ const UI = { dlg: null };
     if (STORY.route && STORY.route.length > 1){ g.strokeStyle = 'rgba(80,170,255,.95)'; g.lineWidth = 5 * devicePixelRatio; g.lineJoin = g.lineCap = 'round'; g.beginPath(); g.moveTo(...T(PL.x, PL.z)); for (const p of STORY.route.slice(1)) g.lineTo(...T(p[0], p[1])); g.stroke(); }
     if (HOME.door) dot(HOME.door.x, HOME.door.z, '#7fd1ff', 7, '#fff');
     if (STORY.target) dot(STORY.target.x, STORY.target.z, '#ffcc33', 10);
+    if (typeof SIDE !== 'undefined' && SIDE.target) dot(SIDE.target.x, SIDE.target.z, '#4fd27a', 8);
     dot(PL.x, PL.z, '#ffffff', 8, '#e8473a');
     g.fillStyle = 'rgba(255,255,255,.85)'; g.font = `${12 * devicePixelRatio}px system-ui`; g.fillText('Dra for å flytte · hjul/klyp for å zoome', 16 * devicePixelRatio, c.height - 16 * devicePixelRatio); }
   UI.mapInit = () => { const c = el('bigc'); let drag = null, pinch = null; const pts = new Map();

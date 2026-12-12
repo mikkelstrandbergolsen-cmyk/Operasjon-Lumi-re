@@ -93,7 +93,7 @@ class Avatar {
 
 /* ---------------- input ---------------- */
 const IN = { keys: {}, jx: 0, jy: 0, run: false, camDX: 0, camDY: 0, act: false, photo: false, wheel: 0 };
-addEventListener('keydown', e => { IN.keys[e.code] = true; if (e.code === 'KeyE') IN.act = true; if (e.code === 'KeyF') IN.photo = true; if (e.code === 'KeyV') toggleView(); if (e.code === 'KeyM' || e.code === 'Tab'){ e.preventDefault(); phoneToggle(); } if (e.code === 'Escape'){ if (PHONE.open) phoneToggle(false); else if (!phoneFreeEnd()) UI.togglePause(); } });
+addEventListener('keydown', e => { IN.keys[e.code] = true; if (e.code === 'KeyE') IN.act = true; if (e.code === 'KeyF') IN.photo = true; if (e.code === 'KeyV') toggleView(); if (e.code === 'KeyM' || e.code === 'Tab'){ e.preventDefault(); phoneToggle(); } if (e.code === 'Escape'){ if (HL.open) infoClose(); else if (PHONE.open) phoneToggle(false); else if (!phoneFreeEnd()) UI.togglePause(); } });
 addEventListener('keyup', e => { IN.keys[e.code] = false; });
 function initPointer(){
   const el = renderer.domElement; let drag = null; el.tabIndex = 0; el.style.outline = 'none'; addEventListener('pointerdown', () => { try { window.focus(); el.focus({ preventScroll: true }); } catch (e) {} });
@@ -120,7 +120,7 @@ function playerUpdate(dt){
   let iz = (IN.keys.KeyS || IN.keys.ArrowDown ? 1 : 0) - (IN.keys.KeyW || IN.keys.ArrowUp ? 1 : 0) + IN.jy;
   const m = Math.min(1, Math.hypot(ix, iz)); const lock = STORY.lockMove && STORY.lockMove();
   const wantRun = (IN.keys.ShiftLeft || IN.keys.ShiftRight || IN.runBtn) && PL.stam > 0.05;
-  let target = lock ? 0 : m * (wantRun ? 7.4 : 2.9);
+  let target = lock ? 0 : m * (wantRun ? (G.tired ? 6.2 : 7.4) : 2.9);
   if (wantRun && m > 0.1 && !lock) PL.stam = Math.max(0, PL.stam - dt * 0.09); else PL.stam = Math.min(1, PL.stam + dt * 0.12);
   PL.speed += (target - PL.speed) * Math.min(1, dt * 6);
   if (m > 0.05 && !lock){

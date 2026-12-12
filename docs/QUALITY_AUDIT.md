@@ -204,3 +204,20 @@ Plan: felles designsystem i CSS-variabler, ryddig HUD, telefon som hovedmeny, va
 - Pausemenyen er forenklet. Innstillingene ligger nå i telefonen.
 - Ikke gjort: ny startskjerm. Den eksisterende er beholdt, men har fått de nye fargene.
 - Bilder: `docs/screenshots/ui-for/` og `ui-etter/` (audit i fire størrelser og telefonen).
+
+## OPPDRAG_RUNDE3 fase C: hjemmet
+Hjemmet er nå et sted med ting å gjøre (`src/homelife.js`). Gå bort til tingene og trykk E:
+- **Seng**: sov til morgenen eller i 2 timer. Søvn fyller staminaen, fjerner trøttheten og lagrer spillet. Det går ikke midt i en skygging eller jakt.
+- **Trøtthet**: etter 18 timer i spilltid uten søvn løper du saktere (6,2 i stedet for 7,4 m/s), og kantene på skjermen blir mørkere.
+- **Garderobe**: antrekk du eier (fylles fra klesbutikkene i fase D).
+- **Kjøleskap**: mat og drikke fra inventaret. Nye spill starter med kaffe og et smørbrød.
+- **Speil og dusj**: skjegg, hatt og dusj.
+- **TV**: Sør-TV med nyheter og nyhetsrulle som følger historien.
+- **Etterforskningstavla**: kort for hvert oppdrag du har løst, spor og dine egne bilder fra kameraet.
+- **Laptop**: e-post og fem sidejobber (to leveringer på tid og tre fotojobber). Målet vises grønt på minikartet og storkartet, og betalingen kommer i lommeboka.
+- **Platespiller**: jazz hjemme.
+- **Vindu**: utsikt over gata fra huset. E avbryter.
+- **Postkassen** ved døra ute: et nytt brev for hvert kapittel.
+
+Lagring: alt lagres i telefonfeltet `ph.x` i `lk-save`. Gamle lagringer uten feltet virker fortsatt.
+Bilder: `docs/screenshots/hjem-for/` og `hjem-etter/`.

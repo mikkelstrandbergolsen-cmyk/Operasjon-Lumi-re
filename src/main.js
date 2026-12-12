@@ -51,17 +51,18 @@ function loop(t){
   }
   if (!G.paused){
     playerUpdate(dt); npcUpdate(dt); carsUpdate(dt); busUpdate(dt); storyUpdate(dt); signalsUpdate(G.t); fountainsUpdate(dt); streetUpdate(); seasonUpdate(dt);
-    groupsUpdate(dt); npcTalkCheck(); phoneUpdate(); subtitleTick(dt);
+    groupsUpdate(dt); npcTalkCheck(); phoneUpdate(); subtitleTick(dt); homeLifeTick(dt);
     if (G.inside) homeUpdate(dt);
     else if (casinoDoorCheck()) {}
+    else if (mailboxCheck()) {}
     else if (HOME.door && !STORY.cine && Math.hypot(PL.x - HOME.door.x, PL.z - HOME.door.z) < 1.8){ UI.hint('Gå inn hjemme [E]'); if (IN.act) HOMEenter(); }
     if (HOME.glow) HOME.glow.material.opacity = 0.3 + Math.sin(G.t * 3) * 0.2;
     G.hour += dt / 240; if (G.hour >= 24) G.hour -= 24; if ((frames & 63) === 0) setTime(G.hour);
   }
   IN.act = false; IN.photo = false;
   cameraUpdate(dt);
-  sun.position.set(PL.x + G.sunDir.x * 300, G.sunDir.y * 300, PL.z + G.sunDir.z * 300); sun.target.position.set(PL.x, GROUND, PL.z); { const ty = terrD(PL.x, PL.z); sun.position.y += ty; sun.target.position.y += ty; } TERR.u.s.value.z = G.inside ? 0 : 1;
-  renderFrame(G.inside ? curInt().scene : scene);
+  sun.position.set(PL.x + G.sunDir.x * 300, G.sunDir.y * 300, PL.z + G.sunDir.z * 300); sun.target.position.set(PL.x, GROUND, PL.z); { const ty = terrD(PL.x, PL.z); sun.position.y += ty; sun.target.position.y += ty; } const hv = homeView(); TERR.u.s.value.z = G.inside && !hv ? 0 : 1;
+  renderFrame(G.inside && !hv ? curInt().scene : scene);
   if (PHONE.snap) phoneSnap(); fpsTick(dt); document.body.classList.toggle('cine', !!(UI.dlg || STORY.cine));
   UI.hud(); if ((frames & 3) === 0) UI.mini(); frames++;
   if ((frames & 255) === 0 && !G.paused && !lobbyOn){ PL._sx = PL.x; storySave(); }

@@ -38,10 +38,10 @@ function phoneBadge(){ let n = 0; for (const k in PHONE.msgs) n += PHONE.msgs[k]
 function phoneMission(i, silent){ if (PHONE.sent.includes(i) || !PH_BRIEF[i]) return; PHONE.sent.push(i); phoneMsg('ingrid', PH_BRIEF[i], { silent }); }
 
 /* ---------- lagring ---------- */
-function phoneDump(){ return { m: PHONE.msgs, s: PHONE.sent, tx: PHONE.tx.slice(-40), inv: PHONE.inv, c: CONTACTS.filter(c => c.id !== 'ingrid' && c.id !== 'taxi') }; }
+function phoneDump(){ return { m: PHONE.msgs, s: PHONE.sent, tx: PHONE.tx.slice(-40), inv: PHONE.inv, x: PHONE.extra || null, c: CONTACTS.filter(c => c.id !== 'ingrid' && c.id !== 'taxi') }; }
 function phoneLoad(d, idx){
-  PHONE.msgs = {}; PHONE.sent = []; PHONE.tx = []; PHONE.inv = [];
-  if (d && typeof d === 'object'){ PHONE.msgs = d.m || {}; PHONE.sent = d.s || []; PHONE.tx = d.tx || []; PHONE.inv = d.inv || []; for (const c of d.c || []) if (!CONTACTS.some(k => k.id === c.id)) CONTACTS.push(c); }
+  PHONE.msgs = {}; PHONE.sent = []; PHONE.tx = []; PHONE.inv = []; PHONE.extra = null;
+  if (d && typeof d === 'object'){ PHONE.msgs = d.m || {}; PHONE.sent = d.s || []; PHONE.tx = d.tx || []; PHONE.inv = d.inv || []; PHONE.extra = d.x || null; for (const c of d.c || []) if (!CONTACTS.some(k => k.id === c.id)) CONTACTS.push(c); }
   for (let i = 0; i <= (idx || 0); i++) phoneMission(i, true);
   PHONE.lastMoney = STORY.money; phoneBadge();
 }

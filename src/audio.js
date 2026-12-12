@@ -137,7 +137,7 @@ function sndTick(now){
     const f = 32 + rpm * 70 + gi * 6 + DRIVE.gas * 8; SND.eng1.frequency.setTargetAtTime(f, T, 0.05); SND.eng2.frequency.setTargetAtTime(f / 2, T, 0.05);
     SND.engF.frequency.setTargetAtTime(250 + DRIVE.gas * 900 + rpm * 300, T, 0.08); SND.engG.gain.setTargetAtTime(G.paused ? 0 : 0.07 + DRIVE.gas * 0.07, T, 0.1); }
   // musikk
-  const inCasino = G.inside === 'casino' && playing, M = typeof MISSIONS !== 'undefined' && MISSIONS[STORY.idx], S = M && M.steps[STORY.step];
+  const inCasino = (G.inside === 'casino' || (G.inside === 'home' && typeof HOME !== 'undefined' && HOME.vinyl)) && playing, M = typeof MISSIONS !== 'undefined' && MISSIONS[STORY.idx], S = M && M.steps[STORY.step];
   const tense = playing && !G.inside && S && ['tail', 'chase', 'stealth', 'escort', 'search', 'photo'].includes(S.type);
   SND.jazzG.gain.setTargetAtTime(inCasino ? 1.4 : 0, T, inCasino ? 0.6 : 0.4); SND.tenseG.gain.setTargetAtTime(tense ? 0.7 : 0, T, tense ? 1.2 : 1.5);
   const J = SND.jazz, spb = 60 / 138; if (inCasino){ if (J.next < T) J.next = T + 0.05; while (J.next < T + 0.25){ jazzBeat(J.next, J.beat++, spb); J.next += spb; } }

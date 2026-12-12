@@ -28,6 +28,6 @@ lm = {f[:-4]: base64.b64encode(open(p('assets', 'landmarks', f), 'rb').read()).d
 s += '\n<script>const LM_DATA = ' + json.dumps(lm) + ';</script>'
 s += '\n<script>const CITY = ' + open(p('data/city.json')).read() + ';</script>'
 if os.path.exists(p('data/terrain.png')): s += '\n<script>const TERR_META = ' + open(p('data/terrain.json')).read() + '; const TERR_PNG = "' + base64.b64encode(open(p('data/terrain.png'), 'rb').read()).decode() + '";</script>'
-for f in ['engine.js', 'landmarks.js', 'actors.js', 'life.js', 'story.js', 'home.js', 'casino.js', 'drive.js', 'audio.js', 'season.js', 'street.js', 'post.js', 'lobby.js', 'main.js', 'phone.js']: s += '\n<script>\n' + open(p('src', f)).read() + '\n</script>'
+for f in ['engine.js', 'landmarks.js', 'actors.js', 'life.js', 'story.js', 'home.js', 'casino.js', 'drive.js', 'audio.js', 'season.js', 'street.js', 'post.js', 'lobby.js', 'main.js', 'phone.js', 'homelife.js']: s += '\n<script>\n' + open(p('src', f)).read() + '\n</script>'
 h = open(p('src/page.html')).read().replace('<!--SCRIPTS-->', s)
 open(p(out), 'w').write(h); print(out, len(h))

@@ -170,6 +170,15 @@ body.photo::after{content:"";position:fixed;inset:12vh 14vw;border:2px solid rgb
 .ph-home{display:flex;justify-content:center;padding:6px 0 10px} #ph-homeb{width:120px;height:5px;border-radius:3px;border:0;background:rgba(255,255,255,.4);padding:0;min-height:5px}
 #ph-homeb:hover{background:rgba(255,255,255,.7)}
 .toast{border-left:3px solid var(--acc)}
+/* paneler i hjemmet */
+.pnl{max-height:84vh;overflow:auto} .pnl p{margin:0 0 10px;color:#d6d2c8;line-height:1.45} .pnl .pnl-big{font-size:18px;font-weight:700;color:var(--ink)} .pnl-k{font-size:12px;color:var(--acc2)!important}
+.pnl-row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;margin:4px 0;padding:11px 12px;border-radius:var(--r);border:1px solid var(--line);background:rgba(255,255,255,.04);font-weight:700;color:var(--ink)}
+.pnl-row i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.3)} .pnl-row em{margin-left:auto;font-style:normal;color:var(--acc2);font-weight:400}
+.pnl-note{font-size:13px;color:var(--mut)!important}
+.pnl-board{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px} .pnl-board img{width:100%;border-radius:6px}
+.pnl-note-card{background:#efe8d4;color:#2a2418;border-radius:4px;padding:8px 10px;font-size:12px;line-height:1.35;box-shadow:0 2px 6px rgba(0,0,0,.35)} .pnl-note-card b{display:block;font-size:13px;margin-bottom:3px;color:#111}
+.pnl-note-card.clue{background:#f3d9a0} .pnl-mail .pnl-note-card{background:rgba(255,255,255,.06);color:#d6d2c8;margin:6px 0} .pnl-mail .pnl-note-card b{color:var(--ink)} .pnl-note-card .pnl-row{margin-top:8px}
+body.tired #vig{background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 40%,rgba(0,0,0,.62) 100%)}
 </style>
 </head>
 <body>
@@ -237,6 +246,7 @@ body.photo::after{content:"";position:fixed;inset:12vh 14vw;border:2px solid rgb
   <div class="lbl" style="margin-top:16px">Innstillinger, kontakter og meldinger ligger i telefonen (Tab eller M).</div>
   <div class="lbl">Tastatur: WASD gå · Shift løp · E handling · F foto · V kamera · Tab/M telefon · dra med musa for å se rundt</div>
 </div></div>
+<div class="ov" id="info" hidden><div class="panel pnl"><h3 id="info-h"></h3><div id="info-b"></div><div class="row" id="info-btn"></div></div></div>
 <div id="bigmap" hidden><canvas id="bigc"></canvas><div class="mb"><button id="b-taxi">Taxi til målet · 150 kr</button><button id="b-mapclose">Lukk</button></div><div class="mz"><button id="b-zin">+</button><button id="b-zout">−</button><button id="b-zme">◎</button></div></div>
 <div class="ov" id="poker" hidden><div class="panel"><h3>LUMIÈRE · HIGH STAKES</h3>
   <div class="lbl">Lucien Lacroix</div><div class="cards" id="pk-op"></div><div class="cards" id="pk-board"></div><div class="cards" id="pk-me"></div><div class="lbl">Deg</div>
