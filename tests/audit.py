@@ -1,9 +1,10 @@
 """Kvalitetskontroll: skjermbilder av faste steder i flere skjermstørrelser + konsollfeil og tegnekall.
 Bruk:  python3 tests/audit.py <mappe>        (f.eks. docs/screenshots/before)
 Krever test.html (python3 tools/build.py test.html --local)."""
+from pathlib import Path
 import os, sys, asyncio, json
 from playwright.async_api import async_playwright
-ARGS = [] if sys.platform == "darwin" else ["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"]
+ARGS = [] if sys.platform in ("darwin","win32") else ["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"]
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'docs/siste'
 SIZES = [('mac', 1440, 900, False), ('mac-liten', 1100, 750, False), ('iphone', 393, 852, True), ('iphone-stor', 430, 932, True)]
 # navn, JS-uttrykk som gir [x, z, siktX, siktZ, klokke, avstand, pitch]
@@ -34,7 +35,7 @@ async def main():
             pg = await ctx.new_page(); errs = []
             pg.on('console', lambda m: errs.append(m.type + ': ' + m.text[:220]) if m.type in ('error', 'warning') and 'GL Driver' not in m.text and 'GPU stall' not in m.text else None)
             pg.on('pageerror', lambda e: errs.append('PAGEERR: ' + str(e)[:300]))
-            await pg.goto('file://' + os.path.abspath(sys.argv[2] if len(sys.argv)>2 else 'test.html'))
+            await pg.goto(Path(sys.argv[2] if len(sys.argv)>2 else 'test.html').resolve().as_uri())
             for i in range(120):
                 await pg.wait_for_timeout(1000)
                 if await pg.evaluate("!!document.getElementById('loader').hidden && typeof lobbyOn !== 'undefined' && lobbyOn"): break
@@ -54,5 +55,5 @@ async def main():
             print(name, json.dumps(report[name], ensure_ascii=False)[:1500])
             await ctx.close()
         await b.close()
-    json.dump(report, open(f'{OUT}/rapport.json', 'w'), ensure_ascii=False, indent=1)
+    json.dump(report, open(f'{OUT}/rapport.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 asyncio.run(main())

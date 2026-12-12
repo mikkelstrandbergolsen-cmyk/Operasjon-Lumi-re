@@ -1,3 +1,4 @@
+from pathlib import Path
 import os, asyncio, sys
 # Spiller gjennom sideoppdragene S1–S12 midt i hovedoppdrag 2 og sjekker at hovedoppdraget fortsetter etterpå.
 # Bruk: python3 tests/side_check.py [s1 s2 ...]   (uten argumenter: alle)
@@ -34,7 +35,7 @@ async def main():
         await ctx.add_init_script("try{ localStorage.clear(); localStorage.setItem('lk-fri-save', JSON.stringify({idx:1,money:9000,x:0,z:0,done:false})); }catch(e){}")
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append('PAGEERR ' + str(e) + ' ' + (e.stack or '')[:400])); pg.on('console', lambda m: errs.append(m.type + ': ' + m.text[:200]) if m.type == 'error' else None)
-        await pg.goto('file://' + os.path.abspath('test.html'))
+        await pg.goto(Path('test.html').resolve().as_uri())
         for _ in range(200):
             await pg.wait_for_timeout(500)
             if await pg.evaluate("typeof lobbyOn!=='undefined' && document.getElementById('loader').hidden"): break

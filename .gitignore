@@ -4,3 +4,7 @@ startpunkt.tgz
 __pycache__/
 tests/shots/*.jpg
 .claude/
+
+# Lokale Windows-bygg og målinger
+.renaissance/
+.venv/

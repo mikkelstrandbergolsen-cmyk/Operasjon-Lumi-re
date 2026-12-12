@@ -1,3 +1,4 @@
+from pathlib import Path
 import asyncio,sys,os,json
 from playwright.async_api import async_playwright
 views={
@@ -16,7 +17,7 @@ async def run():
   page=await b.new_page(viewport={'width':1120,'height':700})
   page.on('pageerror',lambda e:print(e))
   page.on('console',lambda m:print(m.text[:300]) if m.type=='error' else None)
-  await page.goto('file://'+os.path.abspath(sys.argv[1]))
+  await page.goto(Path(sys.argv[1]).resolve().as_uri())
   await page.wait_for_function('typeof lobbyOn!=="undefined" && lobbyOn',timeout=150000)
   await page.evaluate("""window.__noConfirm=true; startGame(false); UI.dlg=null; document.getElementById('dlg').hidden=true; HOMEexit(); STORY.cine=null;clearActors(); document.body.classList.remove('photo');
   window.fix=([x,y,z,a,h,c,t])=>{PL.x=x;PL.z=z;setTime(t);cameraUpdate=()=>{camera.position.set(x,y+terrD(x,z),z);camera.lookAt(a,h+terrD(a,c),c);};};0""")

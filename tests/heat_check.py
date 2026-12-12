@@ -1,3 +1,4 @@
+from pathlib import Path
 import os, asyncio
 # Tester varmesystemet: nivåer, skyggen (rist av og konfronter), avlytting, bilen utenfor hjemmet, antrekk og nedkjøling.
 # Bruk: python3 tests/heat_check.py   (bygg test.html --local først)
@@ -10,7 +11,7 @@ async def main():
         await ctx.add_init_script("try{ localStorage.clear(); localStorage.setItem('lk-fri-save', JSON.stringify({idx:1,money:9000,x:0,z:0,done:false})); }catch(e){}")
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append('PAGEERR ' + str(e) + (e.stack or '')[:300]))
-        await pg.goto('file://' + os.path.abspath('test.html'))
+        await pg.goto(Path('test.html').resolve().as_uri())
         for _ in range(200):
             await pg.wait_for_timeout(500)
             if await pg.evaluate("typeof lobbyOn!=='undefined' && document.getElementById('loader').hidden"): break

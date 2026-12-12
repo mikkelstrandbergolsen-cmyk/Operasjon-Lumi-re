@@ -1,11 +1,12 @@
+from pathlib import Path
 import os, sys, asyncio, time
 from playwright.async_api import async_playwright
-ARGS = [] if sys.platform == "darwin" else ["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"]
+ARGS = [] if sys.platform in ("darwin","win32") else ["--use-gl=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"]
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=ARGS); pg = await b.new_page(viewport={'width': 1100, 'height': 700})
         errs = []; pg.on('pageerror', lambda e: errs.append('PAGEERR: ' + str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
-        await pg.goto('file://' + os.path.abspath(sys.argv[1] if len(sys.argv)>1 else 'test.html'))
+        await pg.goto(Path(sys.argv[1] if len(sys.argv)>1 else 'test.html').resolve().as_uri())
         for i in range(60):
             await pg.wait_for_timeout(1000)
             if await pg.evaluate("!!document.getElementById('loader').hidden"): break

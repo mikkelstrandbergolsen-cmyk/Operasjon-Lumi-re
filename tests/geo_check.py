@@ -1,3 +1,4 @@
+from pathlib import Path
 """Geometrisjekk av byen: holdeplasser og fortau.
 
   python3 tests/geo_check.py [test.html]
@@ -84,7 +85,7 @@ JS = r"""(() => {
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); pg = await b.new_page()
-        await pg.goto('file://' + PAGE)
+        await pg.goto(Path(PAGE).resolve().as_uri())
         for _ in range(90):
             await pg.wait_for_timeout(1000)
             if await pg.evaluate("!!(document.getElementById('loader') && document.getElementById('loader').hidden)"): break
