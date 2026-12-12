@@ -190,6 +190,9 @@ body.tired #vig{background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 40%,
 .paper-d{font-size:11px;text-align:center;margin:4px 0 10px;color:#5a5040;font-family:var(--f)}
 .paper-a{border-top:1px solid #b8ad94;padding:7px 0} .paper-a b{display:block;font-size:14px;line-height:1.25} .paper-a span{display:block;font-size:12px;line-height:1.35;color:#3a3428;margin-top:2px}
 .paper-a.lead b{font-size:19px} .paper-cal{margin-top:8px;padding:6px 8px;background:#1d1a14;color:#efe8d4;font-size:12px;font-family:var(--f);border-radius:3px}
+#coldopen{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 60%,#1f3a2a 0%,#0a0f0c 70%);display:flex;align-items:center;justify-content:center;pointer-events:none;transition:background .4s,opacity .8s}
+#coldopen.dark{background:#000} #coldopen.flash{background:#fff4dc} #coldopen.out{opacity:0}
+#coldopen .co-t{color:#e6cf9a;font:400 20px Georgia,serif;letter-spacing:.04em;text-align:center;padding:0 24px} #coldopen .co-t.big{font-size:34px;color:#fff}
 </style>
 </head>
 <body>
@@ -8847,7 +8850,7 @@ const MARKS = [
   ['teater', () => P.kino, 'Teateret', 'Alle spiller en rolle. Noen vet det ikke selv.', 'Jeg er redd de har lagt merke til meg. Jeg gjemmer boka bak den løse steinen ved kjøkkentrappa.'],
   ['vestre', () => spotNear(-478, 15), 'Vestre Strandgate', 'Ved den gamle strandkanten gikk brannen ikke lenger.', 'Hvis noen finner dette: byen ble bygget på aske og løgner. Men folkene i den er gode. Husk det.'],
 ];
-const FYR_MSG0 = ['Velkommen hjem. Du husker ikke meg, men jeg husker deg.', 'Hvorfor tror du leiligheten sto tom i seks år?', 'Ikke stol på den som alltid har kaffe klar.'];
+const FYR_MSG0 = ['Velkommen hjem. Du husker ikke meg, men jeg husker deg.', 'Ikke stol på den som alltid har kaffe klar.'];
 const REWARD = [
   [6, 'Fyrlykta: «Seks av fire og tjue. Du er flinkere enn faren din.» En konvolutt med 2 000 kr lå i postkassen.', () => { PHONE.label = 'Fyrlykta'; STORY.money += 2000; }],
   [12, 'Fyrlykta: «Halvveis. Byarkivet har et kart du trenger.» Byarkivets kart er lagt i inventaret.', () => { if (!has('byarkiv')) PHONE.inv.push({ id: 'byarkiv', n: 'Byarkivets kart', d: 'Viser omtrent hvor lysmerkene fra Fyrlykta-meldingene ligger, på det store kartet.', type: 'gear' }); }],
@@ -8974,6 +8977,46 @@ PH_APPS.splice(6, 0, ['lore', 'Fyrlykta', '#7a5a1a', 'M10 21h4 M9 21l1-12h4l1 12
 { const _se = sideEnd; sideEnd = function(ok){ if (ok) evAdd('jobb'); _se(ok); }; }
 { const _ocp = ownCarPlace; ownCarPlace = function(){ const had = PHONE.extra && PHONE.extra.__car; _ocp(); if (PHONE.extra && PHONE.extra.car && !had){ PHONE.extra.__car = 1; evAdd('bil'); } }; }
 { const _dr = driveUpdate; driveUpdate = function(dt){ _dr(dt); if (DRIVE.on && Math.abs(DRIVE.v) > 22 && PHONE.extra){ const L = lo(); if (!L.ev.some(e => e.k === 'fart' && e.d === L.day)) evAdd('fart'); } }; }
+
+/* ====================== akt 1-kroker (LORE del 4) ====================== */
+/* kald åpning ved nytt spill: et glimt fram i tid til pokerbordet, lysene går, et skudd, «Tre uker tidligere» */
+function coldOpen(){
+  const el = document.createElement('div'); el.id = 'coldopen'; el.innerHTML = '<div class="co-t">Casino Lumière. Pokerrommet.</div>'; document.body.appendChild(el);
+  const t = el.firstChild, step = (ms, f) => new Promise(r => setTimeout(() => { f(); r(); }, ms));
+  (async () => { await step(1600, () => { t.textContent = 'Lacroix legger kortene på bordet. Han smiler.'; });
+    await step(1800, () => { t.textContent = ''; el.classList.add('dark'); });
+    await step(500, () => { el.classList.add('flash'); try { if (SND.ctx){ const c = SND.ctx, n = c.createBufferSource(), b = c.createBuffer(1, c.sampleRate * 0.4, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (c.sampleRate * 0.05)); n.buffer = b; const g = c.createGain(); g.gain.value = 0.6; n.connect(g); g.connect(c.destination); n.start(); } } catch (e) {} });
+    await step(250, () => el.classList.remove('flash'));
+    await step(1400, () => { t.textContent = 'Tre uker tidligere'; t.classList.add('big'); });
+    await step(2200, () => el.classList.add('out'));
+    await step(900, () => el.remove()); })();
+}
+{ const _sg5 = startGame; startGame = function(cont){ _sg5(cont); if (!cont && !window.__noConfirm && !navigator.webdriver) coldOpen(); }; }
+/* etter oppdrag 2: Fyrlykta spør om leiligheten. Etter oppdrag 4: Ingrid sees ved Tollboden om natta, og benekter det senere */
+{ const _sm = startMission; startMission = function(i, tp){ _sm(i, tp); if (!PHONE.extra || STORY.loading) return; const L = lo();
+  if (i === 2 && !L.h2){ L.h2 = 1; setTimeout(() => phoneMsg('fyrlykta', 'Hvorfor tror du leiligheten sto tom i seks år?', { name: 'Ukjent nummer' }), 20000); if (!CONTACTS.some(c => c.id === 'fyrlykta')) CONTACTS.push({ id: 'fyrlykta', n: 'Ukjent nummer', d: 'Kaller seg Fyrlykta' }); }
+  if (i === 5 && L.ingridSeen && !L.ingridLie){ L.ingridLie = 1; setTimeout(() => phoneMsg('ingrid', 'Tollboden? I natt? Jeg var hjemme og sov. Du trenger hvile, du også.'), 9000); }
+  if (STORY.done && !L.photo){ L.photo = 1; (L.clues = hx().clues || (hx().clues = [])).push({ n: 'Fotografiet fra pokerbordet', d: 'Et gammelt bilde av et barn ved Odderøya fyr, 1983. På baksiden: «Han kom hjem.» Det er faren din.' });
+    PHONE.inv.push({ id: 'foto1983', n: 'Gammelt fotografi', d: 'Et barn ved Odderøya fyr, 1983. Lå på pokerbordet etter at Vera forsvant.', type: 'clue' });
+    setTimeout(() => phoneMsg('fyrlykta', 'Du fant bildet. Nå vet du hvorfor du ble kalt hjem. Kapittel 2 begynner på Flekkerøya.', { name: 'Ukjent nummer' }), 6000); storySave(); } }; }
+const HOOK = { ing: null };
+function hooksTick(dt){
+  if (!PHONE.extra || !P.torvet) return; const L = lo();
+  /* Ingrid ved Tollboden: natt, etter oppdrag 4, når du er i nærheten */
+  const night = G.hour > 22.5 || G.hour < 3.5, tb = LORE.tb || (LORE.tb = spotNear(-117, 150));
+  if (!L.ingridSeen && STORY.idx >= 4 && night && !G.inside && AV.ready && !HOOK.ing && Math.hypot(tb.x - PL.x, tb.z - PL.z) < 60){
+    const rec = insideBld(tb.x + 4, tb.z, 3) || nearBld(tb.x, tb.z)[0], d = rec ? doorOn(rec, tb.x, tb.z) : null; if (d){ const av = new Avatar('f', { hat: false }); HOOK.ing = { av, x: d.x + d.ux * 10, z: d.z + d.uz * 10, d, t: 0 }; } }
+  if (HOOK.ing){ const h = HOOK.ing, dx = h.d.x - h.x, dz = h.d.z - h.z, dd = Math.hypot(dx, dz); h.t += dt;
+    if (dd > 0.4){ h.x += dx / dd * 1.4 * dt; h.z += dz / dd * 1.4 * dt; h.av.place(h.x, h.z, Math.atan2(dx, dz), 1.4); h.av.update(dt); if (h.t > 1 && !h.said){ h.said = 1; peopleSay('', 'Er ikke det … Ingrid? Hva gjør hun her midt på natta?'); } }
+    else { h.av.dispose(); HOOK.ing = null; L.ingridSeen = 1; L.clues = hx().clues || (hx().clues = []); hx().clues.push({ n: 'Ingrid ved Tollboden', d: 'Midt på natta gikk Ingrid inn en dør i Tollbodgata. Hun så seg over skulderen først.' }); storySave(); } }
+  /* Christiansholm: en jerndør med fyrsymbol, låst til akt 3 */
+  if (STORY.idx >= 4 && P.fort && !G.inside){ if (!LORE.door){ const rec = insideBld(P.fort.x, P.fort.z, 30) || nearBld(P.fort.x, P.fort.z)[0], d = rec && doorOn(rec, P.fort.x, P.fort.z);
+      if (d){ const g = new THREE.Group(); g.position.set(d.wx + d.nx * 0.05, GROUND, d.wz + d.nz * 0.05); g.rotation.y = Math.atan2(d.nx, d.nz); const iron = new THREE.MeshPhongMaterial({ color: 0x2a2c2e, shininess: 40 });
+        const door = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.1, 0.08).translate(0, 1.05, 0), iron); g.add(door); const sym = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.03, 18).rotateX(Math.PI / 2), new THREE.MeshPhongMaterial({ color: lin('#c9a45c'), shininess: 90, emissive: lin('#2a1a08') })); sym.position.set(0, 1.35, 0.06); g.add(sym);
+        scene.add(g); LORE.door = { x: d.x, z: d.z }; } else LORE.door = { x: 1e9, z: 1e9 }; }
+    if (Math.hypot(LORE.door.x - PL.x, LORE.door.z - PL.z) < 1.6 && !UI.dlg && !HL.open){ UI.hint('Jerndør med fyrsymbol [E]'); if (IN.act){ IN.act = false; infoPanel('Kruttårnet', '<p>En tung jerndør inn til det indre kruttårnet. I stedet for nøkkelhull sitter det et fyrsymbol i messing, akkurat som på lysmerkene.</p><p class="pnl-note">Døra er låst. Kanskje du finner ut hvordan den åpnes senere.</p>'); } } }
+}
+{ const _lt = loreTick; loreTick = function(dt){ _lt(dt); try { hooksTick(dt); } catch (e) { console.warn('[kroker]', e); } }; }
 
 </script>
 </body>

@@ -306,3 +306,10 @@ Fyrlykta-appen i telefonen viser antall lysmerker, hvor Fyrlykta har pekt, infor
 **MÅ VERIFISERES:** hvor Mølla i Posebyen og Tollboden ligger. De er ikke i OSM-dataene, så merkene står «i Posebyen» og «i Tollbodgata» foreløpig.
 
 **Ikke gjort ennå (neste punkter i del 8):** krokene i akt 1, sideoppdragene, akt 2, varme, akt 3 og de faste hendelsene i kalenderen (konsert, gatemarked, fyrmønsteret kl. 02:14).
+
+## LORE del 8 punkt 5: krokene i akt 1
+- **Kald åpning** ved nytt spill: et kort glimt fram i tid til pokerrommet. Lacroix smiler, lysene går, det smeller, og så kommer «Tre uker tidligere». Det er et svart overlegg med tekst og et kort smell, som tar cirka 8 sekunder og ikke stopper spillet.
+- **Etter oppdrag 2:** Fyrlykta skriver «Hvorfor tror du leiligheten sto tom i seks år?».
+- **Etter oppdrag 4:** kommer du i nærheten av Tollbodgata om natta, ser du Ingrid gå inn en dør. Det havner som spor på tavla. Når oppdrag 6 starter, skriver hun at hun var hjemme og sov.
+- **Oppdrag 5 og senere:** en jerndør med fyrsymbol inn til det indre kruttårnet på Christiansholm. Den er låst, og skal åpnes i akt 3.
+- **Etter finalen:** et gammelt fotografi av et barn ved Odderøya fyr i 1983 (oppdiktet) havner i inventaret og på tavla. Fyrlykta sier at kapittel 2 begynner på Flekkerøya.
