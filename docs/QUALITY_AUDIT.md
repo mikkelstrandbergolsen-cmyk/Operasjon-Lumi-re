@@ -385,3 +385,33 @@ Dette er høyere enn Torvet. Det må måles på iPhone, og husene bør trolig sl
 - Turen tar 27 minutter spilltid. Det er ikke en ekte rutetid.
 
 Bilder: `docs/screenshots/flekkeroya/`.
+
+
+## Ytelse: Odderøya og Flekkerøya (12.12.2026)
+
+**Funn:** I headless bruker Odderøya bare 3–4 ms CPU per bilde. En rute på fire minutter over øya hadde ett hakk på 48 ms. Laggen kunne ikke gjenskapes her. Trolig er det GPU-en på maskinen som ikke henger med. Det meste av trekantene kom fra figurene: hver kropp hadde 12 600 trekanter, og skyggene tegnet dem en gang til.
+
+**Tiltak:**
+- **Forenklet kropp (`BodyLo`, 2 600 trekanter)** for figurer lenger unna enn 10 m. Den bruker de samme punktene, klessonene og vektene som hele kroppen, så klær og farger er like. Forenklingen er skrevet selv i `tools/decimate.py` (QEM, bare numpy).
+- **Dynamisk oppløsning:**
+  - Pikselforholdet senkes i trinn på 0,25 når snittet er under 45 fps, ned til 0,75.
+  - Det heves igjen når snittet er over 57 fps.
+  - Et nivå som var for tungt, sperres i 30 s, så oppløsningen ikke pendler.
+- **Avstandskulling:**
+  - Bygg og store bakkelag bak tåka tegnes ikke.
+  - Veier stopper ved 900 m og markeringer ved 500 m.
+- **Flekkerøya:** Byggrutene er 420 m og bakkerutene 400 m, fordi småhusene ga mange små tegnekall.
+
+**Målt (headless, kl. 13):**
+
+| Sted | Før | Etter |
+|---|---|---|
+| Torvet, Mac | 942 kall / 1,29 mill. | 946 / 0,78 mill. |
+| Markens, Mac | 567 / 0,97 mill. | 514 / 0,55 mill. |
+| Odderøya, Mac | 136 / 0,77 mill. | 144 / 0,42 mill. |
+| Flekkerøy sentrum, Mac | 1214 / 1,59 mill. | 735 / 1,12 mill. |
+| Flekkerøy sentrum, iPhone | 426 kall | 266 kall |
+
+**Ikke testet:** ekte iPhone og Claude-appen på Mac. Den dynamiske oppløsningen merkes bare på maskiner som faktisk er trege.
+
+Bilder: `docs/screenshots/ytelse-for/` og `ytelse-etter/`. `kropp_full_mot_forenklet.jpg` viser hel og forenklet kropp på 5 m.

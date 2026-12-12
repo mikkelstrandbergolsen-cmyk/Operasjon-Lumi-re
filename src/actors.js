@@ -93,8 +93,8 @@ class Avatar {
   constructor(k, look = {}){
     if (!AV.ready){ this.k = k; this.simple = true; this.g = simpleFigure(k, look); this.g.scale.setScalar((look.height || 1.78) / 1.78); scene.add(this.g); this.ph = Math.random() * 6; this.st = 'idle'; this.mats = {}; return; }
     const T = AV.tpl[k]; this.k = k; this.root = THREE.SkeletonUtils.clone(T.root); this.mats = {}; this.parts = {};
-    this.root.traverse(o => { if (o.isBone && o.name === 'Head') this.head = o; if (!o.isMesh) return; o.castShadow = G.gfx !== 'low'; o.frustumCulled = false; this.parts[o.name] = o;
-      const n = o.material.name; if (n === 'Body') o.material = this.mats.Body = avBodyMat(o.material); else if (n === 'Hair' || n === 'Brow') o.material = this.mats.Hair || (this.mats.Hair = o.material.clone()); });
+    this.root.traverse(o => { if (o.isBone && o.name === 'Head') this.head = o; if (!o.isMesh) return; o.castShadow = G.gfx !== 'low'; o.frustumCulled = false; this.parts[o.name] = o; if (o.name === 'BodyLo') o.visible = false;   // BodyLo deler materiale med Body
+      const n = o.material.name; if (n === 'Body') o.material = this.mats.Body || (this.mats.Body = avBodyMat(o.material)); else if (n === 'Hair' || n === 'Brow') o.material = this.mats.Hair || (this.mats.Hair = o.material.clone()); });
     this.root.traverse(o => { if (!o.isBone) return; if (/^upperarm_/.test(o.name)) o.scale.set(0.86, 1, 0.86); else if (/^thigh_/.test(o.name)) o.scale.set(0.92, 1, 0.92); else if (/^neck_01$/.test(o.name)) o.scale.set(0.92, 1, 0.92); });
     this.mats.Hat = new THREE.MeshStandardMaterial({ color: 0x3a3a3c, roughness: 0.85 });
     const hat = this.hat = new THREE.Group(); hat.add(new THREE.Mesh(AV.hatGeo, this.mats.Hat), new THREE.Mesh(AV.bandGeo, AV.bandMat)); hat.matrixAutoUpdate = false; hat.matrix.copy(T.hatM);
@@ -125,7 +125,8 @@ class Avatar {
     this.set(speed > 3.2 ? 'run' : speed > 0.25 ? 'walk' : 'idle'); this.act.walk.timeScale = Math.max(0.6, Math.min(1.6, speed / 1.45)); this.act.run.timeScale = Math.max(0.7, Math.min(1.25, speed / 5.4)); }
   update(dt){ if (this.simple){ this.ph += dt * (this.sp || 0) * 3.2; const w = Math.min(1, (this.sp || 0) / 2) * 0.6, u = this.g.userData; u.lg[0].rotation.x = Math.sin(this.ph) * w; u.lg[1].rotation.x = -Math.sin(this.ph) * w; u.ar[0].rotation.x = -Math.sin(this.ph) * w; u.ar[1].rotation.x = Math.sin(this.ph) * w; return; } this.mixer.update(dt);
     // detaljnivå: små deler og skygge bare nær kameraet
-    if ((this.lt = (this.lt || 0) - dt) < 0){ this.lt = 0.4 + Math.random() * 0.2; const d = this.g.getWorldPosition(AVP).distanceTo(camera.position), near = d < 24, sh = d < 34 && G.gfx !== 'low';
+    if ((this.lt = (this.lt || 0) - dt) < 0){ this.lt = 0.4 + Math.random() * 0.2; const d = this.g.getWorldPosition(AVP).distanceTo(camera.position), near = d < 24, sh = d < 34 && G.gfx !== 'low', lo = d > 10 && !!this.parts.BodyLo;
+      if (lo !== this.lo){ this.lo = lo; this.parts.Body.visible = !lo; this.parts.BodyLo.visible = lo; }   // forenklet kropp (2 600 mot 12 600 trekanter) lenger unna enn 10 m
       if (near !== this.near){ this.near = near; for (const n of ['Eyes', 'Brows']) if (this.parts[n]) this.parts[n].visible = near; }
       if (sh !== this.sh){ this.sh = sh; for (const n in this.parts) this.parts[n].castShadow = sh; this.hat.children[0].castShadow = sh; } } }
   dispose(){ if (this.g.parent) this.g.parent.remove(this.g); else scene.remove(this.g);

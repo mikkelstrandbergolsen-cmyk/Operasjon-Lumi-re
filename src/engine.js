@@ -40,13 +40,18 @@ function groundY(x, z){ return GROUND + terrD(x, z); }
   THREE.Frustum.prototype.intersectsObject = function(o){ const g = o.geometry; if (!TERR.H || !g || TERR.u.s.value.z < 0.5 || !o.material || o.material.isShaderMaterial || (o.material.defines && 'NO_TERRAIN' in o.material.defines)) return io.call(this, o);
     if (g.boundingSphere === null) g.computeBoundingSphere(); sph.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); sph.center.y += terrD(sph.center.x, sph.center.z); return this.intersectsSphere(sph); }; }
 /* deler en stor, ikke-indeksert bakkemesh i ruter på T meter så ruter utenfor bildet hoppes over */
-function tileMesh(mesh, T = 200){ const g = mesh.geometry; if (!TERR.H || g.index) return mesh; const names = Object.keys(g.attributes), A = names.map(k => g.attributes[k]), P = g.attributes.position.array, tiles = new Map();
+function tileMesh(mesh, T = REGION === 'flekk' ? 400 : 200){ const g = mesh.geometry; if (!TERR.H || g.index) return mesh; const names = Object.keys(g.attributes), A = names.map(k => g.attributes[k]), P = g.attributes.position.array, tiles = new Map();
   for (let t = 0; t < P.length / 9; t++){ const cx = (P[t * 9] + P[t * 9 + 3] + P[t * 9 + 6]) / 3, cz = (P[t * 9 + 2] + P[t * 9 + 5] + P[t * 9 + 8]) / 3, k = Math.floor(cx / T) + ',' + Math.floor(cz / T); if (!tiles.has(k)) tiles.set(k, []); tiles.get(k).push(t); }
   if (tiles.size < 2) return mesh; const grp = new THREE.Group();
   for (const list of tiles.values()){ const ng = new THREE.BufferGeometry(); A.forEach((a, k) => { const n = a.itemSize, out = new Float32Array(list.length * 3 * n); list.forEach((t, i) => out.set(a.array.subarray(t * 3 * n, t * 3 * n + 3 * n), i * 3 * n)); ng.setAttribute(names[k], new THREE.BufferAttribute(out, n)); });
     ng.computeBoundingSphere(); const m = new THREE.Mesh(ng, mesh.material); m.renderOrder = mesh.renderOrder; m.receiveShadow = mesh.receiveShadow; m.castShadow = mesh.castShadow; grp.add(m); }
   g.dispose(); grp.userData.tiled = true; return grp; }
-function terrTiles(){ if (!TERR.H) return; for (const m of [...(W.terrMeshes || []), W.terrBase]){ if (!m || !m.parent) continue; const t = tileMesh(m); if (t !== m){ const p = m.parent; p.remove(m); p.add(t); } } }
+function terrTiles(){ if (!TERR.H) return; for (const m of [...(W.terrMeshes || []), W.terrBase]){ if (!m || !m.parent) continue; const t = tileMesh(m); if (t !== m){ const p = m.parent; p.remove(m); p.add(t); const L = m.userData.L || 0; for (const c of t.children) cullAdd(c, m === W.terrBase || m.userData.big ? 0 : L >= 10 ? 500 : 900); } } }
+/* avstandskulling: bygg og bakkeruter bak tåka tegnes ikke (max 0 = tåkegrensen), små bakkelag stopper ved 900 m */
+const CULL = { list: [], t: 0 };
+function cullAdd(m, max){ const g = m.geometry; if (!g) return; if (!g.boundingSphere) g.computeBoundingSphere(); const s = g.boundingSphere; if (!s || !isFinite(s.radius)) return; CULL.list.push({ m, x: s.center.x, z: s.center.z, r: s.radius, max }); }
+function cullTick(dt){ if ((CULL.t -= dt) > 0 || !CULL.list.length) return; CULL.t = 0.3; const cx = camera.position.x, cz = camera.position.z, ff = scene.fog ? scene.fog.far + 60 : 4000;
+  for (const c of CULL.list){ const d = Math.hypot(c.x - cx, c.z - cz) - c.r; c.m.visible = d < (c.max ? Math.min(c.max, ff) : ff); } }
 function noTerrain(m){ m.defines = Object.assign(m.defines || {}, { NO_TERRAIN: '' }); m.needsUpdate = true; return m; }
 /* skråningsnormaler for statiske bakkelag regnes ut én gang her i stedet for i shaderen */
 function terrNormalsGeo(g){ if (!TERR.H || !g || !g.attributes.normal) return g; const P = g.attributes.position.array, N = g.attributes.normal.array;
@@ -308,7 +313,7 @@ function mergeGeos(geos){
 }
 function mat(map, opt = {}){ const o = Object.assign({ map }, opt); delete o.off; delete o.layer; const m = new THREE.MeshLambertMaterial(o); if (opt.off){ m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4 * opt.off; m.depthWrite = false; } return m; }
 /* bakkelag: tegnes etter bakken uten å skrive dybde, så de aldri flimrer mot hverandre */
-function groundLayer(mesh, layer){ if (TERR.H && mesh.geometry) mesh.geometry = terrNormalsGeo(tinClip(mesh.geometry, 0.15)); (W.terrMeshes || (W.terrMeshes = [])).push(mesh); mesh.renderOrder = 10 + layer; mesh.receiveShadow = true; return mesh; }
+function groundLayer(mesh, layer){ mesh.userData.L = layer; if (TERR.H && mesh.geometry) mesh.geometry = terrNormalsGeo(tinClip(mesh.geometry, 0.15)); (W.terrMeshes || (W.terrMeshes = [])).push(mesh); mesh.renderOrder = 10 + layer; mesh.receiveShadow = true; return mesh; }
 /* bånd langs en linje (gater, fortau, brygger); off = sideforskyvning */
 /* fortau: bånd i biter på 2 m, og biter som havner inne i et hus tegnes ikke */
 let _bGrid = null;
@@ -351,7 +356,7 @@ function buildGround(){
   TX.waterN.repeat.set(60, 60);
   const water = new THREE.Mesh(new THREE.PlaneGeometry(9000, 9000).rotateX(-Math.PI / 2), wm); water.position.set((BB[0] + BB[2]) / 2, 0, (BB[1] + BB[3]) / 2); water.receiveShadow = true; noTerrain(wm); scene.add(water); W.water = wm;
   // land med kaimur ned i vannet
-  const lg = terrFlat(C.land, GROUND, 0.2), lm = groundLayer(new THREE.Mesh(lg, mat(TX.ground)), 0); lm.material.depthWrite = false;
+  const lg = terrFlat(C.land, GROUND, 0.2), lm = groundLayer(new THREE.Mesh(lg, mat(TX.ground)), 0); lm.material.depthWrite = false; lm.userData.big = true;
   /* bunn: usynlig, grov kopi 2 m under bakken som bare skriver dybde, så bakketopper skjuler bakkelag som ligger bak */
   if (TERR.H){ const base = new THREE.Mesh(terrFlat(C.land, GROUND - 2, 1.5), new THREE.MeshBasicMaterial({ colorWrite: false })); base.renderOrder = -5; scene.add(base); W.terrBase = base; } lm.receiveShadow = true; scene.add(lm);
   const gb = new GB(), wc = lin('#ffffff');
@@ -366,7 +371,7 @@ function buildGround(){
   const byK = {}; for (const a of C.areas) (byK[a.k] = byK[a.k] || []).push([a.r, a.h]);
   const AM = { grass: [TX.grass, 0.05], wood: [TX.wood, 0.05], plaza: [TX.cobble, 0.09], beach: [TX.sand, 0.04], rock: [TX.rock, 0.04], pitch: [TX.grass, 0.06], parking: [TX.road, 0.07], quay: [TX.quay, 0.03] };
   const ORD = { quay: 1, parking: 2, beach: 2, rock: 2, wood: 3, grass: 3, pitch: 4, plaza: 5 };
-  for (const k in byK){ const [t, y] = AM[k] || [TX.ground, 0.03]; const m = groundLayer(new THREE.Mesh(terrFlat(byK[k], GROUND + 0.02, 0.2), mat(t, { off: ORD[k] || 1 })), ORD[k] || 1); scene.add(m); if (k === 'parking'){ m.material.map = TX.flat.clone(); m.material.map.repeat.set(1 / 4, 1 / 4); m.material.map.needsUpdate = true; } }
+  for (const k in byK){ const [t, y] = AM[k] || [TX.ground, 0.03]; const m = groundLayer(new THREE.Mesh(terrFlat(byK[k], GROUND + 0.02, 0.2), mat(t, { off: ORD[k] || 1 })), ORD[k] || 1); m.userData.big = true; scene.add(m); if (k === 'parking'){ m.material.map = TX.flat.clone(); m.material.map.repeat.set(1 / 4, 1 / 4); m.material.map.needsUpdate = true; } }
   // brygger
   const pg = new GB(); for (const p of C.piers) ribbon(pg, p.p, Math.max(2.5, p.w), GROUND + 0.02, 0, 0, 2, WHITE);
   { const g = pg.build(); const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * 1.5); const m = new THREE.Mesh(g, mat(TX.deck)); m.receiveShadow = true; scene.add(m); }
@@ -583,6 +588,7 @@ function facadeDetail(gbOf, st, a, c, nx, nz, L, base, eave, col){
       for (const sd of [-hw, hw]){ const q = [P(sd, 0, y), P(sd, o, y), P(sd, o, y + 1.0), P(sd, 0, y + 1.0)], sh = rail.clone().multiplyScalar(0.8); const w0 = g.vert(...q[0], ux, 0, uz, 0, 0, sh), w1 = g.vert(...q[1], ux, 0, uz, 0, 0, sh), w2 = g.vert(...q[2], ux, 0, uz, 0, 0, sh), w3 = g.vert(...q[3], ux, 0, uz, 0, 0, sh); g.quad(w0, w1, w2, w3); } }
   }
 }
+const BTILE = REGION === 'flekk' ? 420 : 220;   // spredte småhus på Flekkerøya: større ruter gir færre tegnekall
 function buildBuildings(){
   const GBs = {}; let TILE = ''; const gbOf = k => GBs[k + TILE] || (GBs[k + TILE] = Object.assign(new GB(), { mk: k }));
   const colTmp = new THREE.Color();
@@ -593,7 +599,7 @@ function buildBuildings(){
       const rec = { r, bb, h: b.h, b }; W.bld.push(rec); for (let gx = Math.floor(bb[0] / CELL); gx <= Math.floor(bb[2] / CELL); gx++) for (let gz = Math.floor(bb[1] / CELL); gz <= Math.floor(bb[3] / CELL); gz++){ const k = gx * 10007 + gz; if (!W.bIndex.has(k)) W.bIndex.set(k, []); W.bIndex.get(k).push(rec); } return; }
     const st = styleOf(b), base = GROUND + (b.m || 0), top = GROUND + b.h; let r = b.r.slice(); if (signedArea(r) < 0) r.reverse();
     if (TERR.H){ let lo = 1e9; for (let i = 0; i < r.length; i++){ const a = r[i], c = r[(i + 1) % r.length], n = Math.max(1, Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 2)); for (let k = 0; k <= n; k++) lo = Math.min(lo, terrD(a[0] + (c[0] - a[0]) * k / n, a[1] + (c[1] - a[1]) * k / n)); } TERR.anchor = lo; b.gy = lo; }
-    TILE = '|' + Math.floor(r[0][0] / 220) + ',' + Math.floor(r[0][1] / 220);
+    TILE = '|' + Math.floor(r[0][0] / BTILE) + ',' + Math.floor(r[0][1] / BTILE);
     const col = lin(st.col);
     const ob = obb(r), rectish = ob && Math.abs(signedArea(r)) / ob.A > 0.82, w = ob ? ob.mxv - ob.mnv : 0, l = ob ? ob.mxu - ob.mnu : 0;
     const gable = st.roof === 'gable' && rectish && Math.min(w, l) < 22 && (b.h < 24 || b.pt);
@@ -678,7 +684,7 @@ function buildBuildings(){
     shop: new THREE.MeshLambertMaterial({ map: TX.shop.map, vertexColors: true, emissiveMap: TX.shop.em, emissive: 0x000000 }),
     tile: new THREE.MeshLambertMaterial({ map: TX.tile, vertexColors: true, side: THREE.DoubleSide }), trim: new THREE.MeshLambertMaterial({ map: TX.flat, vertexColors: true, color: 0xdddddd, side: THREE.DoubleSide }), flat: new THREE.MeshLambertMaterial({ map: TX.flat, vertexColors: true, side: THREE.DoubleSide }) };
   W.bmats = mats;
-  for (const k in GBs){ const m = new THREE.Mesh(GBs[k].build(), mats[GBs[k].mk]); m.castShadow = true; m.receiveShadow = true; scene.add(m); }
+  for (const k in GBs){ const m = new THREE.Mesh(GBs[k].build(), mats[GBs[k].mk]); m.castShadow = true; m.receiveShadow = true; scene.add(m); cullAdd(m, 0); }
 }
 /* kollisjon mot bygg: skyver et punkt med radius rad ut av alle bygg */
 function pip(x, z, r){ let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++){ const a = r[i], b = r[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }

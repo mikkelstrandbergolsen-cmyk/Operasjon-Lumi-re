@@ -66,7 +66,7 @@ function loop(t){
   cameraUpdate(dt);
   sun.position.set(PL.x + G.sunDir.x * 300, G.sunDir.y * 300, PL.z + G.sunDir.z * 300); sun.target.position.set(PL.x, GROUND, PL.z); { const ty = terrD(PL.x, PL.z); sun.position.y += ty; sun.target.position.y += ty; } const hv = homeView(); TERR.u.s.value.z = G.inside && !hv ? 0 : 1;
   renderFrame(G.inside && !hv ? curInt().scene : scene);
-  if (PHONE.snap) phoneSnap(); fpsTick(dt); document.body.classList.toggle('cine', !!(UI.dlg || STORY.cine));
+  if (PHONE.snap) phoneSnap(); fpsTick(dt); dynRes(dt); if (!G.inside) cullTick(dt); document.body.classList.toggle('cine', !!(UI.dlg || STORY.cine));
   UI.hud(); if ((frames & 3) === 0) UI.mini(); frames++;
   if ((frames & 255) === 0 && !G.paused && !lobbyOn){ PL._sx = PL.x; storySave(); }
 }

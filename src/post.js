@@ -89,3 +89,18 @@ function renderFrame(sc){
     const s = this.g.scale.y || 1; this.blob.position.y = (GROUND + 0.03 - this.g.position.y) / s; this.blob.rotation.y = 0; }; }
 { const _cm = carModel; carModel = function(...a){ const g = _cm(...a); envify(g); if (G.gfx !== 'low'){ const b = blobMesh(2.4, 5.0); b.position.y = -0.02; g.add(b); } return g; }; }
 { const _bm = busModel; busModel = function(...a){ const g = _bm(...a); envify(g); if (G.gfx !== 'low'){ const b = blobMesh(3.2, 12.5); b.position.y = 0.0; g.add(b); } return g; }; }
+
+/* dynamisk oppløsning: senk pikselforholdet når bildene tar for lang tid (under ca. 45 fps), og hev det igjen når det er luft.
+   Hjelper mest på retina-skjermer og iPhone, der GPU-en må fylle mange piksler (vann, himmel, etterbehandling). */
+const DYN = { t: 0, n: 0, ok: 0, pr: 0, max: 0, min: 0, block: 99, bt: 0 };
+function dynRes(dt){
+  if (!renderer || lobbyOn || G.paused || document.hidden) { DYN.t = DYN.n = 0; return; }
+  if (!DYN.max){ DYN.max = DYN.pr = renderer.getPixelRatio(); DYN.min = Math.max(0.7, Math.min(1, DYN.max) * 0.75); }
+  DYN.bt -= dt; if (DYN.bt <= 0) DYN.block = 99;
+  DYN.t += Math.min(dt, 0.1); DYN.n++; if (DYN.t < 1.5) return;
+  const avg = DYN.t / DYN.n; DYN.t = DYN.n = 0; let pr = DYN.pr;
+  if (avg > 1 / 45 && pr > DYN.min){ DYN.block = pr; DYN.bt = 30; pr = Math.max(DYN.min, pr - 0.25); DYN.ok = 0; }   // nivået som var for tungt, sperres i 30 s
+  else if (avg < 1 / 57 && pr < DYN.max && pr + 0.25 < DYN.block){ if (++DYN.ok >= 3){ pr = Math.min(DYN.max, pr + 0.25); DYN.ok = 0; } }
+  else DYN.ok = 0;
+  if (pr !== DYN.pr){ DYN.pr = pr; renderer.setPixelRatio(pr); dispatchEvent(new Event('resize')); }   // resize-lytterne setter størrelse på lerret og renderkjede
+}

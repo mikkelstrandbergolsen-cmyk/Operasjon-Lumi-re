@@ -12,6 +12,8 @@ Overflødige UV-sett og fargekanaler fjernes, og teksturene skaleres ned til JPE
 import sys, os, json, struct, io, base64
 import numpy as np
 from PIL import Image
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from decimate import decimate   # forenklet kropp (BodyLo) for figurer langt unna
 
 SRC = sys.argv[1]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -135,6 +137,9 @@ def build(k):
       D4 = np.zeros((len(D), 4), np.int16); D4[:, :3] = np.round(np.clip(D / 0.1, -1, 1) * 32767)
       S4 = np.zeros((len(SN), 4), np.int8); S4[:, :3] = np.round(SN * 127)
       a['_SMOOTHD'] = O.add(D4, 34962, normalized=True); a['_SMOOTHN'] = O.add(S4, 34962, normalized=True)
+      lo = decimate(acc_(p['attributes']['POSITION']), idx.astype(np.int64), 2600).astype(idx.dtype)
+      print('  BodyLo', len(idx) // 3, '->', len(lo) // 3, 'trekanter')
+      return {'attributes': a, 'indices': O.add(idx, 34963), 'lo': O.add(lo, 34963)}
     return {'attributes': a, 'indices': O.add(idx, 34963)}
   ident = np.arange(len(jn))
   matmap = {'MI_Hair_1': m_brow, 'MI_Hair_2': m_brow, 'MI_Eyes': m_eye}
@@ -145,7 +150,10 @@ def build(k):
       mn = g['materials'][p['material']]['name']; isb = mn.startswith('MI_Superhero')
       q = prim(acc, p, ident, zone_=isb); q['material'] = m_body if isb else matmap[mn]; ps.append(q)
     nm = 'Body' if any(q['material'] == m_body for q in ps) else ('Eyes' if ps[0]['material'] == m_eye else 'Brows')
+    lo = [{'attributes': q['attributes'], 'indices': q.pop('lo'), 'material': q['material']} for q in ps if 'lo' in q]
     meshes.append({'name': nm, 'primitives': ps}); nodes.append({'name': nm, 'mesh': len(meshes) - 1, 'skin': 0}); nodes[arm].setdefault('children', []).append(len(nodes) - 1)
+    if lo:   # samme punkter og attributter, bare færre trekanter
+      meshes.append({'name': 'BodyLo', 'primitives': lo}); nodes.append({'name': 'BodyLo', 'mesh': len(meshes) - 1, 'skin': 0}); nodes[arm].setdefault('children', []).append(len(nodes) - 1)
   for h in hairs:
     hg, hacc = load(os.path.join(HAIR, h)); hn = [hg['nodes'][j]['name'] for j in hg['skins'][0]['joints']]
     jmap = np.array([jn.index(x) for x in hn])
