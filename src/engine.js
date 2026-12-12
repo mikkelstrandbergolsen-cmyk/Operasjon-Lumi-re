@@ -37,7 +37,7 @@ function tinStep(){ return TERR_META.dx * TIN; }
 function groundY(x, z){ return GROUND + terrD(x, z); }
 /* synsfeltet: kulen rundt et objekt flyttes opp med bakken der den står, så løftede ting ikke sorteres bort feil */
 { const sph = new THREE.Sphere(), io = THREE.Frustum.prototype.intersectsObject;
-  THREE.Frustum.prototype.intersectsObject = function(o){ const g = o.geometry; if (!TERR.H || !g || TERR.u.s.value.z < 0.5 || (o.material && o.material.defines && 'NO_TERRAIN' in o.material.defines)) return io.call(this, o);
+  THREE.Frustum.prototype.intersectsObject = function(o){ const g = o.geometry; if (!TERR.H || !g || TERR.u.s.value.z < 0.5 || !o.material || o.material.isShaderMaterial || (o.material.defines && 'NO_TERRAIN' in o.material.defines)) return io.call(this, o);
     if (g.boundingSphere === null) g.computeBoundingSphere(); sph.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); sph.center.y += terrD(sph.center.x, sph.center.z); return this.intersectsSphere(sph); }; }
 /* deler en stor, ikke-indeksert bakkemesh i ruter på T meter så ruter utenfor bildet hoppes over */
 function tileMesh(mesh, T = 200){ const g = mesh.geometry; if (!TERR.H || g.index) return mesh; const names = Object.keys(g.attributes), A = names.map(k => g.attributes[k]), P = g.attributes.position.array, tiles = new Map();
@@ -732,9 +732,9 @@ function buildTrees(){
 /* ---------------- himmel og lys etter klokkeslett ---------------- */
 let skyMesh;
 function buildSky(){
-  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3() }, sunCol: { value: new THREE.Color() } },
+  const m = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3() }, sunCol: { value: new THREE.Color() }, lin: { value: 0 } },
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }',
-    fragmentShader: 'uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir; uniform vec3 sunCol; varying vec3 vP; void main(){ float h = max(vP.y, 0.0); vec3 c = mix(hor, top, pow(h, 0.55)); float s = max(dot(vP, sunDir), 0.0); c += sunCol * (pow(s, 600.0) * 4.0 + pow(s, 12.0) * 0.35); c = mix(c, hor * 0.7, step(vP.y, 0.0) * 0.6); gl_FragColor = vec4(c, 1.0); }' });
+    fragmentShader: 'uniform vec3 top; uniform vec3 hor; uniform vec3 sunDir; uniform vec3 sunCol; uniform float lin; varying vec3 vP; void main(){ float h = max(vP.y, 0.0); vec3 c = mix(hor, top, pow(h, 0.55)); float s = max(dot(vP, sunDir), 0.0); c += sunCol * (pow(s, 600.0) * 4.0 + pow(s, 12.0) * 0.35); c = mix(c, hor * 0.7, step(vP.y, 0.0) * 0.6); c = mix(c, pow(max(c, vec3(0.0)), vec3(2.2)), lin); gl_FragColor = vec4(c, 1.0); }' });
   skyMesh = new THREE.Mesh(new THREE.SphereGeometry(3000, 32, 16), m); skyMesh.renderOrder = -10; skyMesh.frustumCulled = false; scene.add(skyMesh);
 }
 function lerpC(a, b, t){ return new THREE.Color(a).lerp(new THREE.Color(b), t); }

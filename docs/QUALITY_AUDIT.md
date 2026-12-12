@@ -171,3 +171,13 @@ Til slutt i fasen:
 ### Ytelse etter terrenget (Odderøya hakket)
 - Bakkelagene er delt i ruter på 200 m, så ruter utenfor bildet hoppes over. Synsfelt-sjekken tar hensyn til terrengløftet (`Frustum.intersectsObject`), og terrenghøyden regnes én gang per hjørne i stedet for to.
 - Audit, trekanter tegnet (iPhone): Odderøya 469k → 209k, Torvet 594k → 382k (før terrenget: 439k). Draw calls øker med cirka 100 på grunn av rutene.
+
+### 3.1 Lys og bildebehandling (src/post.js)
+- Miljøkart fra himmelen (kubekart, 128 px på middels og 256 px på høy; PMREM kolliderer med Phong-materialene i r128). Lages på nytt hver halvtime i spillet. Vinduer (maske laget fra fasadeteksturen), glassbygg, butikkvinduer, vann og billakk speiler himmelen.
+- Høy grafikk: renderkjede med MSAA, egen enkel bloom (halv oppløsning, to uskarpe runder; three.js' UnrealBloomPass ga svart bilde), svak noir-gradering i sRGB og vignett. Bloom er svak om dagen og sterk om natta og i kasinoet.
+- Middels: miljøkart og tone mapping, ingen renderkjede. Lav: som før.
+- Kontaktskygger: myke flekker under folk, biler og busser (ikke på lav).
+- Himmelen skriver rå farge, så i renderkjeden får den en lineær utgang (`lin`) for å se lik ut.
+- Synsfelt-sjekken for terrenget hopper over ShaderMaterial (fullskjermflater og himmel løftes ikke).
+- Ikke gjort ennå: SSAO (for dyrt på mobil, vurderes på høy senere), skyggekart som følger spilleren tettere, three.js-oppgradering (spør Mikkel først).
+- Bilder: `docs/screenshots/grafikk-3.1-for/` og `grafikk-3.1-etter/`.

@@ -7,7 +7,7 @@ async function boot(){
   await loading('Starter grafikk…', 0.05); initRenderer(); await terrainLoad();
   await loading('Bygger kysten, kaiene og gatene…', 0.15); makeTextures(); buildSky(); buildGround(); buildRoads();
   await loading('Reiser ' + C.bld.length + ' bygg i ekte størrelse…', 0.35); buildBuildings(); buildLandmarks(); landmarksOnTerrain(); buildMarkings();
-  await loading('Planter trær og legger kart…', 0.55); buildMasks(); try { buildFiskebrygga(); } catch (e){ console.warn('[fiskebrygga]', e); } try { buildFountains(); } catch (e){ console.warn('[fontener]', e); } buildTrees(); try { buildSeason(); } catch (e){ console.warn('[årstid]', e); } terrTiles(); setTime(G.hour);
+  await loading('Planter trær og legger kart…', 0.55); buildMasks(); try { buildFiskebrygga(); } catch (e){ console.warn('[fiskebrygga]', e); } try { buildFountains(); } catch (e){ console.warn('[fontener]', e); } buildTrees(); try { buildSeason(); } catch (e){ console.warn('[årstid]', e); } terrTiles(); try { postInit(); } catch (e){ console.warn('[post]', e); } setTime(G.hour);
   await loading('Lager kart og ruter…', 0.65); prepLanes(); buildPathGrid(); UI.buildMap(); UI.mapInit && UI.mapInit(); places(); pickHome(); pickCasino();
   await loading('Vekker innbyggerne (motion capture)…', 0.8); try { await avLoad(); } catch (e) { console.warn('[avatar]', e); }
   lookLoad(); PL.av = new Avatar(PL.k, PL.look); if (!AV.ready) console.warn('[avatar] bruker enkle figurer');
@@ -47,7 +47,7 @@ function loop(t){
   if (lobbyOn){
     const a = G.t * 0.045, R0 = 520; camera.position.set(-40 + Math.cos(a) * R0, 210, 260 + Math.sin(a) * R0); camera.lookAt(-40, 0, 260);
     sun.position.set(camera.position.x + G.sunDir.x * 400, G.sunDir.y * 400, camera.position.z + G.sunDir.z * 400); sun.target.position.set(-40, 0, 260);
-    renderer.render(scene, camera); return;
+    renderFrame(scene); return;
   }
   if (!G.paused){
     playerUpdate(dt); npcUpdate(dt); carsUpdate(dt); busUpdate(dt); storyUpdate(dt); signalsUpdate(G.t); fountainsUpdate(dt); seasonUpdate(dt);
@@ -61,7 +61,7 @@ function loop(t){
   IN.act = false; IN.photo = false;
   cameraUpdate(dt);
   sun.position.set(PL.x + G.sunDir.x * 300, G.sunDir.y * 300, PL.z + G.sunDir.z * 300); sun.target.position.set(PL.x, GROUND, PL.z); { const ty = terrD(PL.x, PL.z); sun.position.y += ty; sun.target.position.y += ty; } TERR.u.s.value.z = G.inside ? 0 : 1;
-  renderer.render(G.inside ? curInt().scene : scene, camera);
+  renderFrame(G.inside ? curInt().scene : scene);
   UI.hud(); if ((frames & 3) === 0) UI.mini(); frames++;
   if ((frames & 255) === 0 && !G.paused && !lobbyOn){ PL._sx = PL.x; storySave(); }
 }
